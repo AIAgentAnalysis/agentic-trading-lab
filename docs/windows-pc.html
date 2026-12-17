@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What runs on my Windows PC? | Agentic Trading Lab</title>
+<style>
+  :root {
+    font: 15px/1.4 system-ui, sans-serif;
+    --ink:#142c41; --muted:#475f72; --teal:#006e60; --navy:#10283d; --line:#cddce4;
+    color:var(--ink); background:#f3f6f7;
+  }
+  * {box-sizing:border-box}
+  body,h1,h2,p,ol {margin:0}
+  body {max-width:1440px; margin:auto; padding:18px 2.5%}
+  h1 {font-size:clamp(1.6rem,2.6vw,2.2rem); letter-spacing:-.04em; line-height:1.2}
+  h2 {font-size:1.1rem}
+  a {color:var(--teal); text-underline-offset:3px; font-weight:650}
+  button {font:inherit; cursor:pointer; color:inherit}
+  :focus-visible {outline:3px solid #dc8210; outline-offset:3px}
+  .bar,nav {display:flex; align-items:center; flex-wrap:wrap; gap:8px 20px}
+  .bar {justify-content:space-between}
+  .label {font-size:.76rem; font-weight:750; letter-spacing:.1em; text-transform:uppercase; color:var(--teal)}
+  nav {font-size:.9rem}
+  nav button {border:1px solid var(--line); background:white; border-radius:8px; padding:6px 12px}
+  header p {margin-top:5px; color:var(--muted)}
+  .milestones,footer {display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  .milestones>div {padding:11px 16px; border-radius:10px; border-left:4px solid var(--teal); background:#def6ee}
+  .milestones>div+div {background:#e5efff; border-color:#2762a0}
+  .milestones p,footer {font-size:.91rem}
+  .pc {background:white; border:1px solid #9bb3c2; padding:13px 16px; border-radius:16px; margin-top:14px}
+  .pc h2 {display:flex; align-items:center; gap:9px}
+  .pc .label {background:#fff0d3; color:#80500d; border-radius:6px; padding:4px 9px}
+  .windows {width:18px; height:18px; fill:#205da5}
+  .browser {display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 3%; font-size:.88rem}
+  .browser span {text-align:center; color:var(--muted)}
+  .browser b {color:#174f89}
+  .startup {font-size:.87rem; background:#ebf2f7; padding:7px 12px; border-radius:8px; margin-top:10px}
+  .linux {border-radius:12px; padding:13px 16px; color:white; background:var(--navy)}
+  .linux .bar {color:#c6dcf1; font-size:.89rem}
+  .linux strong {color:white}
+  ol {list-style:none; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:22px; padding:0; margin-top:12px}
+  li {position:relative}
+  li+li::before {content:"\2192"; color:#9adacb; position:absolute; top:calc(50% - .8em); left:-22px; width:22px; text-align:center; font-size:1.25rem}
+  .step {background:#1e405b; border:1px solid #5a7992; border-radius:10px; text-align:left; width:100%; height:100%; padding:11px; display:flex; flex-direction:column; gap:4px}
+  .step:hover {border-color:white}
+  .step[aria-pressed=true] {background:#d9faf0; color:#124a43; border-color:#83efd5}
+  .step span {font-size:.8rem; font-weight:650; color:#9cede0}
+  .step small {font-size:.87rem; color:#d7e7f4}
+  .step[aria-pressed=true] :is(span,small) {color:#205c54}
+  .feedback {width:calc((100% + 22px) / 3); margin-left:calc((100% + 22px) * 5 / 12 - 11px); position:relative; text-align:center; color:#9cede0; border:solid currentColor; border-width:0 2px 2px; border-radius:0 0 10px 10px; padding:6px 4px; font-size:.83rem}
+  .feedback::before {content:""; position:absolute; top:1px; left:-6px; width:8px; height:8px; border:solid currentColor; border-width:2px 2px 0 0; transform:rotate(-45deg)}
+  .walk {display:flex; gap:14px; align-items:center; font-size:.91rem; margin-top:11px}
+  .walk p {flex:1; color:var(--muted)}
+  .walk b {color:var(--ink)}
+  .walk button {background:var(--teal); color:white; border-radius:8px; padding:8px 14px; border:0; font-weight:650}
+  footer {color:var(--muted)}
+  footer b {color:var(--ink)}
+  footer p {padding-inline:5px}
+  @media screen and (max-width:1120px) {
+    ol {grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px}
+    li:nth-child(4) {grid-column:3; grid-row:2}
+    li:nth-child(5) {grid-column:2; grid-row:2}
+    li:nth-child(6) {grid-column:1; grid-row:2}
+    li:nth-child(4)::before {content:"\2193"; left:calc(50% - 11px); top:-26px}
+    li:nth-child(n+5)::before {content:"\2190"; left:auto; right:-23px}
+    .feedback {width:auto; margin:9px 0 0; border:0; padding:0}
+    .feedback::before {display:none}
+  }
+  @media screen and (max-width:700px) {
+    body {padding:14px 4%}
+    .milestones,footer,ol {grid-template-columns:1fr}
+    .pc,.linux {padding:12px}
+    .browser,.walk {align-items:start; flex-direction:column; gap:5px}
+    .browser span {text-align:left}
+    .linux li:nth-child(n) {grid-column:auto; grid-row:auto}
+    .linux li+li::before {content:"\2193"; left:calc(50% - 11px); top:-26px}
+    .step {gap:1px}
+    .walk button {margin-top:5px}
+  }
+  @page {size:A4 landscape; margin:9mm}
+  @media print {
+    :root {font-size:10pt; background:white; print-color-adjust:exact}
+    body {padding:0}
+    nav,.walk,.hint {display:none}
+    .linux,.step,.step[aria-pressed=true] {background:white; color:var(--ink); border:1px solid #7793a7}
+    .linux .bar,.linux strong,.step span,.step small,li+li::before,.feedback {color:var(--ink)}
+    .step {padding:8px}
+    a {color:inherit; text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="label">Agentic Trading Lab &nbsp; / &nbsp; Windows &nbsp; / &nbsp; Paper only</div>
+    <nav aria-label="Reference">
+      <a href="../DEPLOYMENT.md">Codex instructions</a>
+      <a href="lab-explorer.html#tools">Tool choices</a>
+      <a href="lab-explorer.html#connections">All tools: OmniRoute, n8n &amp; agents</a>
+      <button type="button" id="print">Print / PDF</button>
+    </nav>
+  </div>
+  <h1>What runs on my Windows PC?</h1>
+  <p>The goal is a <strong>private paper-trading app</strong>. Codex helps set it up; it does not run the trading day. See the <a href="lab-explorer.html#connections">complete tool diagram</a> for AI accounts, workflows and agent connections.</p>
+</header>
+<main>
+  <div class="milestones">
+    <div>
+      <h2>Today &middot; D0 guide + Python example</h2>
+      <p>The <a href="lab-explorer.html">offline guide</a> needs only a browser. The separate <a href="../README.md#check-the-existing-python-worker">Python example</a> simulates the journal. The page never starts it.</p>
+    </div>
+    <div>
+      <h2>Next build &middot; D1 &middot; Extend the worker</h2>
+      <p>Use the <a href="../DEPLOYMENT.md#implement-d1">D1 prompt for Codex</a>. Package the existing simulator and PostgreSQL with Compose. Test recovery and dated note retrieval.</p>
+    </div>
+  </div>
+  <section class="pc" aria-labelledby="pc-title">
+    <div class="bar">
+      <h2 id="pc-title"><svg class="windows" viewBox="0 0 18 18" aria-hidden="true"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Windows PC &middot; future layout</h2>
+      <span class="label">Planned &middot; no services started here</span>
+    </div>
+    <p class="startup"><b>Start services in this order:</b> database (05) &rarr; one Python worker (02&ndash;04) &rarr; dashboard (06) &rarr; scheduler (01), with its timer off until checks pass.</p>
+    <div class="browser">
+      <b>&darr; Browser: controls on port 1880</b>
+      <span>Local access only (127.0.0.1) &middot; no connection to the development PC</span>
+      <b>&uarr; Browser: results on port 8501</b>
+    </div>
+    <div class="linux">
+      <div class="bar">
+        <strong>Ubuntu inside WSL2 &middot; Docker Compose preferred for services</strong>
+        <span class="hint">Select a step for a fictional example</span>
+      </div>
+      <ol aria-label="Proposed paper run">
+        <li><button type="button" class="step" aria-pressed="true" data-example="On a trading day, the timer requests run 21. A retry uses the same ID. Closing Codex does not stop this workflow; putting the host to sleep can.">
+          <span>01 &middot; Node-RED</span><b>Start one run</b><small>One timer calls FastAPI. n8n can replace Node-RED, not run alongside it.</small>
+        </button></li>
+        <li><button type="button" class="step" aria-pressed="false" data-example="At 09:00 IST, all required prices have arrived. Python freezes the snapshot. If a required price arrived at 09:10 instead, the worker would block new entries.">
+          <span>02 &middot; FastAPI + Python</span><b>Check inputs</b><small>Read permitted files or quotes. Reject stale inputs. Freeze a dated snapshot.</small>
+        </button></li>
+        <li><button type="button" class="step" aria-pressed="false" data-example="The research role finds two similar settled cases. A numerical model estimates the chance of a higher next open. A critic checks contrary evidence. No chatbot predicts the price.">
+          <span>03 &middot; Python agents</span><b>Research &amp; predict</b><small>Analyst and critic recall settled cases. scikit-learn forecasts. Save before the result.</small>
+        </button></li>
+        <li><button type="button" class="step" aria-pressed="false" data-example="Suppose the estimated gross gain is INR 20 and costs are INR 24. The expected net is minus INR 4, so skip. No shares change hands and no fees are charged.">
+          <span>04 &middot; Python rules</span><b>Simulate or skip</b><small>Enforce cash, costs and risk limits. Only virtual fills. No order connection.</small>
+        </button></li>
+        <li><button type="button" class="step" aria-pressed="false" data-example="The ledger records why the trade was skipped. When the next opening price arrives, score the forecast separately. Only settled outcomes can inform a later decision.">
+          <span>05 &middot; PostgreSQL</span><b>Keep the record</b><small>One persistent ledger links forecasts, skips, fills and later outcomes.</small>
+        </button></li>
+        <li><button type="button" class="step" aria-pressed="false" data-example="The dashboard shows a skip and INR 0 realised profit, not a loss of INR 4. Later experiments compare models in MLflow; only a validated change can replace the current model.">
+          <span>06 &middot; Streamlit</span><b>Show results</b><small>Read committed records. Display positions, costs and reasons for skipping.</small>
+        </button></li>
+      </ol>
+      <div class="feedback">05 &rarr; 03 &nbsp; Settled results feed a later run</div>
+    </div>
+    <div class="walk">
+      <p aria-live="polite" id="example"></p>
+      <button type="button" id="next">Next step &rarr;</button>
+    </div>
+    <noscript>The diagram is a plan. Enable JavaScript to explore each example.</noscript>
+  </section>
+  <footer>
+    <p><b>Second brain:</b> Obsidian edits Markdown. PostgreSQL searches dated notes. pgvector adds similarity search with approved embeddings. <a href="lab-explorer.html#memory">A cited RAG summary</a> needs a separately approved reader. No model is connected.</p>
+    <p><b>How we get there:</b> D2 replays licensed history. D3 connects the services above. D4 adds authorised read-only prices, never real orders. On Linux, omit WSL2. <a href="../DEPLOYMENT.md">Codex follows DEPLOYMENT.md</a>, not the future diagram.</p>
+  </footer>
+</main>
+<script>
+  "use strict";
+  const steps = [...document.querySelectorAll(".step")];
+  const next = document.getElementById("next");
+  let current = 0;
+  function selectStep(index) {
+    current = index;
+    steps.forEach((step,i) => step.setAttribute("aria-pressed",i===index));
+    const title = document.createElement("b");
+    title.textContent = `Example ${index+1}/${steps.length} · ${steps[index].querySelector("b").textContent}. `;
+    document.getElementById("example").replaceChildren(title,steps[index].dataset.example);
+    next.textContent = index===steps.length-1 ? "Restart example" : "Next step →";
+  }
+  steps.forEach((step,index) => step.onclick = () => selectStep(index));
+  next.onclick = () => selectStep((current+1)%steps.length);
+  document.getElementById("print").onclick = () => window.print();
+  selectStep(0);
+</script>
+</body>
+</html>

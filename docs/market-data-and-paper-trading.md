@@ -5,6 +5,12 @@ Start with daily decisions. A live feed means receiving prices as the market mov
 not sending orders. The [interactive guide](lab-explorer.html#sources) illustrates
 the design; its charts and scores are fictional.
 
+**Deploying a checkout?** Follow the [Windows and Linux handoff](../DEPLOYMENT.md)
+for today's offline release. The [end-to-end diagram](lab-explorer.html#map)
+and service contracts below describe later engineering work, not commands to
+start a trading service. OpenSpec and coding assistants help develop the
+software; neither is required during a market session.
+
 ## What to do first
 
 1. **Spend ₹0 now.** Check the [fictional trade](../vault/Example.md) and the
@@ -23,11 +29,13 @@ the design; its charts and scores are fictional.
    both ten years of NSE/BSE stock bars and ongoing private paper fills. Public
    charts, free libraries and downloadable files do not confer those rights.
 
-**Implemented:** manual accounting roles, a browser illustration and a one-time
-macro snapshot in the working copy. **Not implemented:** equity collection,
-streaming, databases, scheduler, trained model, persistent memory, simulator or
-automatic promotion. The rest of this guide is a build specification. No
-broker login, subscription, purchase or market order is part of this work.
+**Implemented:** manual accounting roles, offline illustrations, a
+[Python round-trip example](../README.md#check-the-existing-python-worker),
+ledger stores, optional HTTP routes and a macro CSV checker. The research PC
+has a one-time macro snapshot. **Still to build or verify:** the Compose
+deployment, PostgreSQL recovery and dated retrieval, equity collection,
+streaming, scheduling, forecasting and automatic promotion. The rest of this
+guide is a design, not evidence that those services are running.
 
 ## Provider comparison
 
@@ -142,30 +150,29 @@ then use it for exploration and import tests only, not a claimed result.
 ## Build one engine with two clocks
 
 ```text
-Licensed history ──┐                         n8n (:5678) → FastAPI (:8000) → LangGraph/Python worker
-Live observations ─┴→ adapter → validate/rights → frozen files → Parquet + DuckDB (snapshot_hash)
-                                                                      ↓ as of 09:00 IST
-    PostgreSQL (checkpoints · ledger · FTS/pgvector · model ptrs) → exact filter → bounded context
-            ↑                                                              │
-            │       ┌── optional permitted text → OmniRoute (:20128) → local-private (Ollama/llama.cpp)
-            │       │                                                └─ public-research (approved APIs)
-            │       ↓
-            ├── settlement ledger ← paper broker ← deterministic risk gate ← numerical model
-            │       ├→ Streamlit (:8501, read only)
-            │       ├→ evaluator → vault/lessons/ (draft) ↔ Obsidian review → eligible indexer (available_from < cutoff) ─┐
-            │       └→ MLflow challengers → shadow comparison → gated keep/switch/revert pointer ─────────────────────────┴→ next run
-Runtime services (n8n, FastAPI, OmniRoute, PostgreSQL, simulator) ──→ Prometheus → Grafana (separate from MLflow)
+Licensed history ──┐                      Node-RED → FastAPI → Python worker
+Live observations ─┴→ adapter → validate → frozen files → Parquet + DuckDB
+                                                ↓ as of 09:00 IST
+PostgreSQL cases + dated notes → retrieve → features → model → forecast log
+        ↑                                                      ↓
+        └─ outcomes ← reconcile ← paper ledger ← simulate or skip ← risk
+               ├→ Streamlit (read only)
+               └→ MLflow experiments → shadow comparison → keep/switch/revert
 ```
 
-The secondary brain is a connected set of stores, not one autonomous database. Parquet/DuckDB owns frozen facts and snapshot hashes; PostgreSQL owns run checkpoints, event envelopes, exact case retrieval, the paper ledger and active/recovery model pointers; `vault/` Markdown stores linked lessons (optionally reviewed and linked in Obsidian or VS Code); `FTS + pgvector` is a derived index over cutoff-safe (`available_from < cutoff`, `status: eligible`) records; and MLflow stores experiments and model artefacts. Settlement writes factual outcomes to PostgreSQL and MLflow automatically so unattended runs keep moving, while human Obsidian review stays non-blocking. All paths carry one `run_id`, `snapshot_hash`, `cutoff` and `evidence_ids`, inside a strict paper-only boundary with no live broker orders.
+### Run identity and model boundary
 
-Start with a PostgreSQL outbox/event table for local paper trading. Add Kafka only when multiple independent workers or high-volume streams justify a separate event bus. Kafka can publish, retain and process event streams, but it is not the source of truth for cash, holdings or model promotion.
+Keep `run_id`, `snapshot_hash`, cutoff and `evidence_ids` linked across future
+stages. A retry is not a new economic event. Keep any future notification
+outbox transactional with the originating record; a separate event bus is
+unnecessary for one local worker. PostgreSQL owns balances, run state and
+model pointers. Search indexes and Markdown drafts are derived, never the
+authority for cash or promotion. Settlement must not wait for a note review.
 
-### Model gateway boundary
-
-For the first implementation, **OmniRoute is the selected local gateway** and the worker talks to it through an OpenAI-compatible interface. Keep two explicit route policies: `local-private` may call only a local model; `public-research` may call an approved hosted provider with an evidence ID and schema. Use fixed model aliases for replay and evaluation. Reserve automatic route selection for non-critical research and postmortems, where a provider change does not alter the numerical forecast.
-
-LiteLLM remains a replaceable alternative behind the same interface. Do not run both routers in series at first: double routing makes provider choice, costs and reproducibility harder to audit. A router can choose or recover a model; it cannot validate market timing, calculate risk, write a fill or promote a model.
+If an approved reader is added, record the model, provider, route, schema
+and evidence IDs. Pin the route for comparisons. Never route private
+material to a hosted provider as a fallback. The development gateway
+does not grant the worker access to models.
 
 ### 1. Acquire and validate before training
 
@@ -225,6 +232,58 @@ analysis should return event type, timestamp, source ID and uncertainty, not
 prices or orders. Do not let a modern model's knowledge of later events leak
 into historical features. Keep such analysis forward-only if this cannot be ruled out.
 
+#### Retrieval from the first build
+
+Start with a small **fictional** corpus in D1 alongside the journal. Design
+for retrieval-augmented generation (RAG) now; the offline test is still
+useful without generation. [Obsidian](https://help.obsidian.md/data-storage)
+edits Markdown files. It is neither a vector database nor an AI service.
+
+1. **Capture.** Index only permitted notes and filings. Split by section,
+   retaining the issuer ID, source, revision, publication and first-seen
+   times, document hash, heading and evidence ID. Keep dated versions:
+   today's rewrite of last year's note was not available last year.
+2. **Filter before ranking.** Apply permissions, issuer, trading horizon,
+   availability cutoff and revision rules to **both** search paths. Only
+   index eligible lessons for retrieval, never drafts. Require
+   `available_from < cutoff` for the version used, with availability no
+   earlier than publication, receipt and eligibility. Past decisions must
+   have settled before the cutoff. Exact prices and balances
+   come from structured records, not from a generated answer.
+3. **Compare two searches.** Use PostgreSQL full-text search for exact
+   terms and identifiers with explicit identifier filters. For meaning,
+   test [pgvector hybrid search](https://github.com/pgvector/pgvector#hybrid-search)
+   in the same database. For example, “weaker rupee” might retrieve
+   “higher dollar-denominated lease costs” even without matching words.
+   Merge the two ranked lists with reciprocal rank fusion, which rewards
+   high ranks without assuming the scores have the same scale. Test a
+   reranker only if the best evidence still lands too low.
+4. **Separate model permissions.** pgvector stores and compares vectors;
+   it does not create them. No local language model is required. Without
+   an approved embedding service, use text search and label it as such.
+   Hand-written test vectors can check the plumbing, not semantic quality.
+   If permitted, evaluate embeddings on real query languages, company
+   aliases and financial terminology. Version the model, dimensions and
+   chunking rules. Re-embed into a separate index when changing models;
+   never compare vectors from different embedding spaces.
+5. **Generate only if separately authorised.** Pass only eligible excerpts
+   and IDs to the reader. Require verifiable citations, abstain on missing
+   evidence, and keep the output out of accounting and risk policy.
+   If no reader is authorised, return ranked passages without a summary.
+6. **Evaluate before using in forecasts.** Use fixed questions with known
+   relevant documents, including a late filing, ambiguous company name and
+   no-answer case. Compare text-only, vector-only and hybrid retrieval on
+   recall at five, citation correctness, 95th-percentile latency and cost.
+   Require zero restricted or future passages. In D2 compare forecasts
+   with and without retrieved context on the same unseen sessions. Better
+   search is not evidence of better returns.
+
+For multi-hop questions such as *oil → airline costs → hedged exposure*,
+store dated, sourced edges in PostgreSQL and construct the eligible graph
+with NetworkX. Compare graph-assisted retrieval to hybrid search on those
+questions before adding a graph database. Graph-based retrieval does not
+require a specific GraphRAG product.
+
 ### 3. Replay without future knowledge
 
 For the ten-year illustration, **train 2017 Q4–2019 Q3, tune 2019 Q4, test
@@ -281,7 +340,7 @@ virtual book with zero positions; never carry over simulated profits.
 
 ### 5. Automate, observe and recover
 
-**n8n is the one scheduler.** It calls private FastAPI `POST /runs` with
+Node-RED is the **one** scheduler. It calls private FastAPI `POST /runs` with
 run ID, session, cutoff, mode, book and experiment version. Poll `GET /runs/{id}`.
 The Python worker checkpoints each stage. Persist pause/resume/cancel requests
 and check them between stages. Reject changed inputs under the same ID.
@@ -291,13 +350,11 @@ after a crash. Only the simulator writes accounting entries. SQLite is an
 isolated test option, not a second operational ledger.
 
 Streamlit reads committed forecasts, reasons for skips, data age, costs,
-unresolved positions, net performance and drawdown. Separately from MLflow,
-Prometheus → Grafana monitors runtime health (stale feeds, failed jobs,
-latency and gateway status) from n8n, FastAPI, OmniRoute, PostgreSQL and the
-simulator. Start natively on Windows (Python `venv`, local PostgreSQL,
-Node.js `n8n` and `OmniRoute` on localhost), or package with Docker Compose
-and persistent volumes if moving to Linux or a private VPS later. Move to a
-VPS only if uptime, data rights and availability justify it.
+unresolved positions, net performance and drawdown. Add Prometheus → Grafana
+for stale feeds, failed jobs and latency when unattended. Prefer
+[Docker Compose for supported services](../DEPLOYMENT.md#what-goes-inside-docker)
+from D1, with persistent storage and tested backups. Move to a VPS only if data rights
+and availability justify it.
 
 **Example automatic acceptance policy, not a validated trading rule:** record
 outcomes daily; queue at most one challenger per monthly review. Run separate

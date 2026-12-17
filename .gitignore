@@ -8,5 +8,6 @@ __pycache__/
 /data/
 /models/
 /mlruns/
+/handoff/REPORT-*.txt
 vault/*
 !vault/Example.md

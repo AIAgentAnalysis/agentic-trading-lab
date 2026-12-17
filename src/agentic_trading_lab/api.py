@@ -1,4 +1,4 @@
-"""Internal HTTP API contract (FastAPI when installed) for n8n -> worker calls."""
+"""Internal HTTP API contract (FastAPI when installed) for paper worker calls."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def create_app(service: PaperLedgerService | None = None):
     app = FastAPI(
         title="Agentic Trading Lab Worker (Paper Only)",
         version="0.1.0",
-        description="Deterministic Milestone 1 paper-trading worker for localhost n8n scheduling.",
+        description="Deterministic Milestone 1 paper-trading worker for local simulation.",
     )
 
     class TradePayload(BaseModel):

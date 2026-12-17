@@ -1,8 +1,78 @@
 # Agentic Trading Lab
 
 Practise Indian equity paper trading with fictional prices and virtual rupees.
-This starter has two read-only Copilot roles and a Markdown exercise. It does
-not fetch prices, run autonomous agents, connect to a broker or place orders.
+This repository contains an offline guide, two read-only Copilot roles and
+a **Milestone 1 Python simulator** with a CLI, optional FastAPI routes and
+PostgreSQL and SQLite test backends. It does not fetch prices, run autonomous
+agents, connect to a broker or place orders.
+
+## Opening this project on another PC
+
+**For you:** start with the [tool choices and installation locations](DEPLOYMENT.md#tool-choices-and-installation-locations)
+or the [browser comparison table](docs/lab-explorer.html#tools). From the
+first worker release, prefer [Docker Compose for services](DEPLOYMENT.md#what-goes-inside-docker)
+on WSL2 or native Linux. Keep the desktop tools native. A tested direct
+installation remains an alternative. Neither backend ships today.
+For the full picture, open the [tool connection diagram](docs/lab-explorer.html#connections).
+Compare Node-RED with n8n, trace a coding request through optional OmniRoute,
+and select any tool to see its role. The [Windows one-pager](docs/windows-pc.html)
+is a smaller host view, not the complete architecture.
+
+**For Codex on the target PC:** start with [DEPLOYMENT.md](DEPLOYMENT.md).
+Send the full commit ID and choose **one** prompt:
+
+- [Implement D1](DEPLOYMENT.md#implement-d1) to extend the existing worker
+  on a new branch with Compose, PostgreSQL integration and recovery tests,
+  pgvector and dated note search. Do not start a second implementation.
+- [Verify D0 only](DEPLOYMENT.md#verify-d0-only) to check this offline
+  guide and exercise without installing or building anything.
+
+This baseline does not contain a runnable trading stack. The D1 prompt is
+an implementation assignment, not a command to start existing services.
+
+**For the return trip:** Codex fills a copy of the [report template](handoff/REPORT.template.txt)
+on PC B. Review the sanitised report and transfer it manually to PC A for
+analysis. Git carries reviewed instructions and code, **not** completed
+reports. See [the handoff steps](DEPLOYMENT.md#temporary-transfer-between-workspaces).
+
+The [deployment view](docs/lab-explorer.html#workspace) separates the
+temporary two-PC handoff from the planned trading system. For spec-driven
+development (SDD), the [OpenSpec acceptance scenarios](openspec/specs/offline-starter/spec.md)
+describe what a fresh checkout must do. The CLI is optional, not a runtime
+dependency.
+
+## Check the existing Python worker
+
+From the repository root, use Python 3.12+ with SQLite support. No package
+installation, credentials, PostgreSQL server or network is needed for these
+exercise checks. Use a fresh terminal for the temporary import path.
+
+```sh
+# Linux / WSL2
+python3 -B -m unittest discover -s tests -v
+PYTHONPATH=src python3 -B -m agentic_trading_lab run-example
+```
+
+```powershell
+# Native Windows with the Python launcher (select your installed 3.12+ version)
+py -3.13 -B -m unittest discover -s tests -v
+$env:PYTHONPATH = "src"
+py -3.13 -B -m agentic_trading_lab run-example
+```
+
+The [tests](tests/test_milestone1.py) check the journal, retry and duplicate
+event rules and invalid inputs. The optional macro check skips when local
+data is absent. The CLI runs the same exercise twice in memory. Expect
+`sqlite-test-only`, `SETTLED`, INR 94,988 after entry, INR 99,996 after exit,
+net INR -4, `retry_idempotent_replay: true` and exactly two ledger events.
+This does **not** verify PostgreSQL, restart recovery or API behaviour.
+
+The [package manifest](pyproject.toml) defines optional `db` and `api`
+dependencies. The API reads `DATABASE_URL` from the process environment;
+without it the current API uses the SQLite test store. The CLI exercise
+defaults to memory. Do not put credentials on a command line or commit
+local configuration. The configuration example is a template, not an
+automatically loaded settings file.
 
 ## Market data and paper trading
 
@@ -11,7 +81,7 @@ for Indian data fees, private-use restrictions, historical imports, model
 training, forward testing and automated recovery. The [Sources view](docs/lab-explorer.html#sources)
 summarises the choices. No account or purchase is needed to explore the design.
 
-The local working copy has a one-time **2016–2025 Federal Reserve snapshot**
+The original research PC has a one-time **2016–2025 Federal Reserve snapshot**
 of INR per USD and US Treasury yields, not NSE/BSE stock prices. The
 [source links, checksums and timing limitations](docs/market-data-and-paper-trading.md#what-was-collected)
 describe how to verify it. Data and model directories are not included in Git.
@@ -30,21 +100,27 @@ one forecasting workflow can use two clocks:
   The proposed forward test uses a new virtual ledger, not backtest profits.
   Fresh data requires explicit permission for the intended use.
 
-The [tool guide](docs/lab-explorer.html#tools) starts with our picks. Clear
-filters for all alternatives. In the [system map](docs/lab-explorer.html#map),
-press **Play loop** to trace a fictional day. The guide also covers sources,
-memory, model evaluation, a dashboard, workspace setup and INR costs.
+The [system map](docs/lab-explorer.html#map) shows one proposed system:
+Node-RED starts and monitors runs via FastAPI, agent roles investigate
+evidence, and Python enforces risk and paper accounting. n8n is an
+alternative, not an additional scheduler. Try **One system** to trace a
+late price, slow reader or retry. Select **Daily loop** and **Play loop**
+for a fictional day. The [tool guide](docs/lab-explorer.html#tools) starts
+with our picks. Clear filters for alternatives.
 It works offline, saves nothing and does not train a model or access a feed.
 External reference links need internet.
 
+OmniRoute is an optional development gateway, not a way to turn every chat
+account into an API. No providers are connected. Native coding tools can
+stay on their approved routes. The paper worker does not need a language
+model. Start the research loop with Python functions. LangGraph can manage
+branching and retries; LangChain can integrate an approved model with tools.
+Neither is required for the numerical baseline or for viewing Markdown notes.
+
 ## Try it without installing anything
 
-From a Windows PowerShell terminal:
-
-```powershell
-Set-Location E:\workspace\agentic-trading-lab
-code -n .
-```
+Open the repository folder in your editor on Windows, WSL2 or Linux.
+The first step works without an assistant. Steps 2 and 3 are optional.
 
 1. Open [the example](vault/Example.md) in VS Code. Calculate the result by hand.
 2. With GitHub Copilot Chat access, select **paper-analyst** in the agent picker
@@ -61,22 +137,40 @@ them. Use fictional data and never include credentials or account details.
 
 ## Choose how to view the journal
 
-The vault is a folder, not a database or server. On Windows, use **one** of these options:
+The vault is a folder, not a database or server. **Obsidian is the preferred
+viewer from the first build**, not a prerequisite for the offline guide.
+The planned [retrieval workflow](docs/market-data-and-paper-trading.md#retrieval-from-the-first-build)
+indexes only approved notes, not everything the editor can open.
 
-- **VS Code:** built-in Markdown preview is enough for [the example](vault/Example.md) and private notes.
-- **Obsidian for Windows (recommended for browsing linked lessons):** download the Windows installer from [Obsidian](https://obsidian.md/download), choose **Open folder as vault**, and select `E:\workspace\agentic-trading-lab\vault`. No WSL or Docker container is required.
-- **Optional Linux / Docker in WSL2:** only needed if you prefer running the stack inside WSL2 or using the third-party [LinuxServer Obsidian image](https://docs.linuxserver.io/images/docker-obsidian/) (persist `/config` outside the repository, bind only `./vault` as `/vault`, publish HTTPS only on `127.0.0.1:3001:3001`, and configure authentication before use).
+- **VS Code:** built-in Markdown preview is enough for the exercise.
+- **Native Obsidian (preferred):** use an approved installation for your OS
+  and open the repository's `vault` folder. For Ubuntu in WSL2, download the
+  Linux **Debian amd64** package from [Obsidian](https://obsidian.md/download).
+  Install the local `.deb` with Ubuntu's package manager in WSL, not on Windows.
+  Launch `obsidian` as your normal Linux user. If the shell is pointing at an
+  unavailable display, try `DISPLAY=:0 obsidian` for that launch only.
+  Choose **Open folder as vault** and select the checkout's `vault` folder.
+  [WSLg](https://learn.microsoft.com/windows/wsl/tutorials/gui-apps) displays
+  the Linux window on Windows. Docker is not needed.
+- **Docker in WSL2 (optional browser access):** the
+  [LinuxServer Obsidian image](https://docs.linuxserver.io/images/docker-obsidian/)
+  is third-party software, not an official Obsidian server. Persist `/config`
+  outside the repository, bind only `./vault` as `/vault`, and match the
+  container's PUID/PGID to the WSL user's IDs. Publish HTTPS only on
+  `127.0.0.1:3001:3001` and open `https://localhost:3001`. Configure
+  authentication before use; the image has none by default. Do not expose it
+  publicly or mount the Docker socket. Open `/vault` inside the app.
 
 ## What would require more software?
 
 | Goal | Requirements |
 | --- | --- |
-| Simulate trades in code | Windows Python 3.13 (`venv`); PostgreSQL for checkpoints, ledger events and active model pointers. SQLite is optional for isolated unit tests only. |
-| Analyse historical prices | Licensed history, Parquet and DuckDB for reproducible `snapshot_hash` research inputs. |
-| Show a dashboard | Streamlit (`:8501`) reading committed PostgreSQL rows only. |
+| Simulate trades in code | Python 3.12+ with SQLite for isolated tests; PostgreSQL for the durable paper ledger. |
+| Analyse historical prices | Licensed history, Parquet and DuckDB for reproducible research snapshots. |
+| Show a dashboard | Streamlit in the project's Python virtual environment. |
 | Test numerical forecasts | pandas, NumPy and scikit-learn on earlier data only. Log comparisons in MLflow; test LightGBM as a challenger. |
-| Automate and inspect runs | n8n (`:5678`) calls FastAPI (`:8000`), which runs LangGraph and the Python worker; Prometheus + Grafana monitor runtime health separately from MLflow. |
-| Optional text & secondary brain | OmniRoute (`:20128`, replaceable by LiteLLM) separating private local (`Ollama` / `llama.cpp`) from approved public APIs; `PostgreSQL FTS + pgvector` over cutoff-safe lessons in `vault/`. Chat subscriptions (ChatGPT Go/Plus, Google AI Pro) do not grant API automation credits. |
+| Automate and inspect runs | Node-RED calls a Python worker through FastAPI once the offline workflow works. |
+| Interpret unstructured reports | Optional approved hosted API. Chat access alone does not authorize automation. |
 
 None of these extras are required for the example. No broker API key, real
 capital, or paid market feed is needed.
