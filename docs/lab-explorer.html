@@ -1,0 +1,1792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Trading Lab | Interactive architecture guide</title>
+<style>
+  :root {
+    --ink:#142c41; --muted:#4d6376; --line:#d6e0e6; --paper:#f3f6f7;
+    --navy:#10283d; --teal:#006e60; --blue:#205da5; --violet:#6941ad;
+    --mint:#def6ee; --sky:#e5efff; --lilac:#f0eafe; --amber:#89520b;
+    font:16px/1.52 system-ui, sans-serif; color:var(--ink); background:var(--paper);
+  }
+  * {box-sizing:border-box}
+  body,h1,h2,h3,h4,p,dl,dd,ol,ul {margin:0}
+  h1,h2,h3,h4 {line-height:1.2; letter-spacing:-.025em}
+  h1 {font-size:clamp(1.75rem,3vw,2.4rem)}
+  h2 {font-size:1.34rem} h3 {font-size:1.08rem}
+  p,dd,li {color:var(--muted)}
+  b,strong {color:var(--ink)}
+  a {color:var(--teal); text-underline-offset:3px}
+  button,input,select {font:inherit; color:inherit}
+  button,select {cursor:pointer}
+  button {border:0; background:transparent; padding:0}
+  :focus-visible {outline:3px solid #d48113; outline-offset:3px}
+  .wrap {width:min(1360px,94%); margin-inline:auto}
+  .row,.brand,.btn,.chip,.options,.bar,.nav,.heading {display:flex; align-items:center; gap:12px}
+  .bar,.heading {justify-content:space-between; flex-wrap:wrap}
+  .row,.options {flex-wrap:wrap}
+  .stack {display:grid; grid-template-columns:minmax(0,1fr); gap:18px; align-content:start}
+  .grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px}
+  .two {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card {background:white; border:1px solid var(--line); border-radius:16px; padding:22px; box-shadow:0 3px 10px #172d4310}
+  .card h2 + p,.card h3 + p,.card p+p,.card p+ul {margin-top:9px}
+  .card ul,.card ol {padding-left:1.2rem}
+  li+li {margin-top:7px}
+  .eyebrow,dt,.badge {font:700 .74rem/1.4 system-ui,sans-serif; letter-spacing:.092em; text-transform:uppercase}
+  .eyebrow {color:var(--teal); margin-bottom:6px}
+  .small,small {font-size:.875rem}
+  .chip,.badge {display:inline-flex; width:fit-content; border-radius:7px; background:var(--mint); color:var(--teal); padding:5px 10px; font-size:.8rem; font-weight:650; gap:6px}
+  .chip {letter-spacing:0; text-transform:none}
+  .badge {font-size:.69rem}
+  .blue {color:var(--blue); background:var(--sky)}
+  .purple {color:var(--violet); background:var(--lilac)}
+  .amber {color:var(--amber); background:#fff0d3}
+  .grey {color:var(--muted); background:#ebf0f4}
+  .btn {display:inline-flex; font-weight:650; text-decoration:none; color:white; background:var(--teal); border-radius:9px; padding:10px 15px; font-size:.92rem; justify-content:center}
+  .btn:hover {background:#04554b}
+  .outline,.options button {color:var(--ink); background:white; border:1px solid #bfcfd9}
+  .outline:hover,.options button:hover {background:#edf4f6}
+  .options {gap:7px}
+  .options button {border-radius:9px; padding:8px 13px; font-weight:600; font-size:.91rem}
+  .options button[aria-pressed=true] {background:var(--navy); color:white; border-color:var(--navy)}
+  .mark {width:1.3em; height:1.3em; flex:none; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+  header {background:white; border-bottom:1px solid var(--line)}
+  header .bar {min-height:76px; padding-block:12px}
+  .brand {font-weight:760; letter-spacing:-.035em; font-size:1.21rem}
+  .brand svg {width:42px; height:42px}
+  .brand span {color:var(--muted); font-size:.87rem; font-weight:500; letter-spacing:0; border-left:1px solid var(--line); padding-left:12px}
+  .nav {gap:8px; justify-content:space-between}
+  .nav a {display:flex; align-items:center; gap:6px; border-bottom:3px solid transparent; color:var(--muted); text-decoration:none; padding:12px 1px; font-size:.91rem; font-weight:630}
+  .nav a:hover,.nav a[aria-current] {color:var(--teal); border-color:var(--teal)}
+  .heading {padding-block:28px 22px}
+  .heading p {margin-top:7px; max-width:85ch}
+  .notice {border-left:4px solid #438979; padding:13px 16px; background:#e6f2ef; border-radius:0 10px 10px 0; color:#27544d; font-size:.94rem}
+  footer {margin-top:26px; border-top:1px solid var(--line); padding:17px 0 28px; color:var(--muted); font-size:.87rem}
+  .dark {background-color:var(--navy); color:white; border-color:transparent; background-image:radial-gradient(#7798ae32 1px,transparent 1px); background-size:15px 15px}
+  .dark p,.dark small {color:#c4d7e6}
+  .dark strong,.dark b {color:white}
+  .map {display:grid; grid-template-columns:minmax(0,1fr) minmax(295px,28%); gap:18px}
+  .board {padding:20px; display:flex; flex-direction:column; justify-content:center}
+  .board button {color:white; text-align:left; border-radius:10px; border:1px solid #577185; background:#19364f; width:100%}
+  .board button:hover {background:#284b64}
+  .board button[aria-pressed=true] {background:#ecfffa; color:#11483f; border-color:#9ef3de; box-shadow:0 0 0 3px #7be6cf35}
+  .board button[aria-pressed=true] small {color:#286458}
+  .rail {display:flex; align-items:center; gap:14px; padding:13px 17px}
+  .rail .mark {font-size:1.4rem}
+  .rail small {display:block; margin-top:2px}
+  .rail .end {margin-left:auto; font-size:1.2rem}
+  .lanes {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; margin-top:18px}
+  .lane {position:relative; --accent:#6ce5c8}
+  .lane:nth-child(2) {--accent:#98caff}
+  .lane:nth-child(3) {--accent:#d1b7ff}
+  .lane h2 {color:var(--accent); display:flex; align-items:center; gap:9px; font-size:1.1rem; margin-bottom:12px}
+  .lane h2 span {font-size:.76rem; border:1px solid currentColor; padding:4px; border-radius:6px}
+  .lane:not(:last-child)::after {content:"\2192"; position:absolute; right:-25px; top:48%; color:#b2c6d7; font-size:1.38rem}
+  .lane button {font-size:.91rem; font-weight:660; padding:11px 12px; display:flex; align-items:center; gap:10px; min-height:56px}
+  .lane button small {display:block; font-weight:450; font-size:.79rem; margin-top:3px}
+  .lane button+button {margin-top:12px; position:relative}
+  .lane button+button::before {content:""; width:2px; height:12px; background:#7891a9; position:absolute; top:-13px; left:22px}
+  .lane .mark {color:var(--accent)}
+  .lane button[aria-pressed=true] .mark {color:var(--teal)}
+  .wire {display:flex; color:var(--accent); justify-content:center; align-items:center; gap:8px; font-size:.8rem; font-weight:600; padding:10px 0}
+  .wire span {font-size:1.35rem}
+  .board .memory {border-color:#7ee0c9; background:#174848}
+  .return {text-align:center; padding-top:15px; font-size:.89rem}
+  .return span {color:#bda3fa; padding-right:6px}
+  #inspector {display:flex; flex-direction:column; gap:15px}
+  #inspector h2 {font-size:1.54rem}
+  #inspector p,dd {font-size:.95rem}
+  dt {margin-bottom:3px; color:var(--muted)}
+  dd+dt {margin-top:12px}
+  .tools {gap:6px}
+  .tools button {background:#edf2f7; border-radius:6px; color:#244e71; padding:5px 9px; font-size:.83rem; font-weight:620}
+  .tools button:hover {background:var(--sky); text-decoration:underline}
+  #inspector .foot {margin-top:auto; padding-top:12px; border-top:1px solid var(--line)}
+  .flow {display:flex; gap:25px; flex-wrap:wrap}
+  .flow>div {flex:1; position:relative; min-width:0}
+  .flow>div+div::before {content:"\2192"; position:absolute; color:#7590a5; left:-21px; top:calc(50% - 12px)}
+  .flow h3 {margin:10px 0 6px}
+  .flow p,.compact p {font-size:.94rem}
+  .stat {font-size:1.6rem; font-weight:740; line-height:1.25; letter-spacing:-.04em; margin-top:8px}
+  .stat.good,.good {color:var(--teal)}
+  .stat.warn,.warn {color:var(--amber)}
+  .event {display:grid; grid-template-columns:52px minmax(0,1fr); gap:15px; position:relative}
+  .event:not(:last-child)::after {content:""; border-left:2px dashed #c1d2dd; position:absolute; top:48px; bottom:-20px; left:23px}
+  .event .num {font-weight:700; display:grid; place-items:center; border-radius:50%; width:48px; height:48px}
+  .event .card {padding:17px 20px}
+  .event h3 {margin:4px 0 8px}
+  .split {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr); gap:20px; align-items:start}
+  .receipt {padding:10px 0; border-bottom:1px solid #d9e2e9; font-size:.94rem}
+  .receipt:last-child {border-bottom:none}
+  .receipt strong {font-variant-numeric:tabular-nums}
+  .table {overflow-x:auto; border:1px solid var(--line); background:white; border-radius:12px}
+  table {border-collapse:collapse; width:100%; font-size:.92rem; text-align:left}
+  td,th {padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top}
+  th {background:#edf3f6; white-space:nowrap; color:#37536b}
+  tr:last-child td {border:0}
+  .selected {background:#e5f7f0}
+  .memory-stack {display:grid; gap:11px}
+  .memory-stack>div {background:#1d3951; border:1px solid #496176; border-left:5px solid #7fe2ca; border-radius:9px; padding:12px 17px}
+  .memory-stack>div:nth-child(2) {border-left-color:#a2cbff}
+  .memory-stack>div:nth-child(3) {border-left-color:#dbbaff}
+  .memory-stack>div:nth-child(4) {border-left-color:#ffdb89}
+  .memory-stack>div:nth-child(5) {border-left-color:#f6a6c7}
+  .memory-stack>div:nth-child(6) {border-left-color:#9ed7ff}
+  .memory-stack p {font-size:.93rem}
+  .branch {border:1px solid #53718a; background:#203b52; padding:14px; border-radius:10px}
+  .branch h3 {color:#94ecdc; margin-top:0}
+  .chart {display:grid; gap:14px}
+  .metric {display:grid; grid-template-columns:100px minmax(0,1fr) 80px; align-items:center; gap:8px; margin-top:7px; font-size:.9rem}
+  .track {height:14px; background:#edf2f6; border-radius:5px}
+  .track i {display:block; height:100%; background:#4c7cac; border-radius:5px}
+  .metric:last-child i {background:#8560c2}
+  .check {display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); align-items:baseline}
+  .check .badge {min-width:57px; justify-content:center}
+  .filters {display:grid; grid-template-columns:1.35fr 1fr .85fr 1fr auto; gap:12px; align-items:end}
+  label {font-size:.86rem; color:var(--muted); font-weight:600; min-width:0}
+  input,select {width:100%; border:1px solid #b9c9d6; padding:10px; border-radius:8px; background:white; margin-top:5px; font-size:.94rem; color:var(--ink)}
+  .catalogue {padding:0; overflow:hidden}
+  .catalogue h2 {padding:16px 20px; font-size:1.13rem; background:#e7eff3}
+  .entry {display:grid; grid-template-columns:minmax(175px,23%) 1fr minmax(140px,18%); gap:20px; padding:16px 20px; border-top:1px solid var(--line); font-size:.93rem}
+  .entry h3 {font-size:1rem}
+  .entry .badge {margin-top:7px}
+  .entry small {color:var(--muted); font-size:.84rem}
+  .entry .why {color:var(--ink); margin:4px 0 0}
+  .path {font-family:ui-monospace,monospace; font-size:.92rem; overflow-wrap:anywhere}
+  .tree {border-left:2px solid #abc1d0; padding-left:22px; margin-left:6px}
+  .tree .path {position:relative; color:var(--ink); font-weight:650}
+  .tree .path::before {content:""; width:15px; height:2px; background:#abc1d0; position:absolute; left:-23px; top:.7em}
+  .tree p+p {margin-top:12px}
+  .route {display:grid; grid-template-columns:minmax(0,1fr) minmax(285px,30%); gap:18px}
+  .route .dark {display:flex; flex-direction:column; justify-content:center; padding:16px}
+  .route-controls {justify-content:center; gap:8px}
+  .route-controls .btn {min-width:76px; padding:9px 12px}
+  .route-controls .btn:not(.outline) {background:#95e9d5; color:#122e39}
+  #circuit {width:100%; max-height:424px}
+  #circuit text {fill:white; text-anchor:middle; font-size:17px; font-weight:650}
+  #circuit .sub {fill:#bfd5e4; font-size:15px; font-weight:450}
+  #circuit .cue {fill:#94ead6; font-size:14px; letter-spacing:1px}
+  #circuit rect {fill:#1c3c55; stroke:#58768c; stroke-width:1.5}
+  #circuit g[role] {cursor:pointer}
+  #circuit g[role]:hover rect,#circuit g[role]:focus-visible rect {stroke:white; stroke-width:3}
+  #circuit [aria-pressed=true] rect {fill:#b8f6e7; stroke:#5cf0c8; stroke-width:3}
+  #circuit [aria-pressed=true] text {fill:#103c3b}
+  #circuit .line {stroke:#7994a6; stroke-width:2.5; fill:none; marker-end:url(#arrow)}
+  #circuit .current {stroke:#83ffdf; stroke-width:4; stroke-dasharray:8 4; marker-end:url(#signal)}
+  @keyframes pulse {to {stroke-dashoffset:-24}}
+  @media (prefers-reduced-motion:no-preference) {
+    #circuit.playing .current {animation:pulse 1s linear infinite}
+  }
+  .route-detail {display:flex; flex-direction:column; gap:12px}
+  .route-detail a {margin-top:auto}
+  .junction {padding:14px 18px; border:1px solid #98bad0; background:#e4f2fb; border-radius:12px; text-align:center}
+  .junction p {font-size:.93rem}
+  .paths {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:30px 0}
+  #routes.paths {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .paths>* {position:relative}
+  .paths>*::before,.paths>*::after {position:absolute; content:"\2193"; left:50%; color:#327b77; font-size:22px; line-height:30px}
+  .paths>*::before {top:-31px}
+  .paths>*::after {bottom:-31px}
+  .paths button {text-align:left; border:2px solid #dbe4ed; padding:16px; border-radius:12px; background:white}
+  .paths button:hover,.paths button[aria-pressed=true] {border-color:var(--teal); background:#edfaf7}
+  .paths button strong,.paths button small {display:block}
+  .paths button small {color:var(--muted); margin-top:5px}
+  .paths button strong {margin-top:9px}
+  .paths h3 {margin-bottom:8px}
+  .source-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:14px}
+  .source-grid .card {padding:17px; font-size:.92rem}
+  .source-grid h3 {margin:9px 0 13px}
+  .source-grid a {font-weight:650}
+  .source-grid .row {gap:6px 13px}
+  .kpis {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .kpis .card {padding:15px 18px; box-shadow:none}
+  .kpis small,.cost-key {color:var(--muted)}
+  .series {width:100%; display:block; overflow:visible}
+  .series text {font-size:14px; fill:#445e71}
+  .swatch {background:var(--color); width:12px; height:12px; border-radius:4px; display:inline-block; flex:none}
+  .trend-key {font-size:.87rem; gap:8px 16px}
+  .trend-key span {display:flex; align-items:center; gap:6px}
+  .pipeline {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:24px}
+  .pipeline a {position:relative; color:white; text-decoration:none; display:grid; align-content:start; gap:6px}
+  .pipeline a:hover,.pipeline a:focus-visible {border-color:#94ead6}
+  .pipeline a+a::before {content:"\2192"; position:absolute; left:-21px; top:40%; color:#94ead6}
+  .pipeline .mark {color:#94ead6; font-size:1.25rem}
+  .pipeline a:nth-child(3) {background:#11534f; border-color:#73ceba}
+  .pipeline small {font-weight:650; color:#94ead6}
+  .pipeline span {color:#d2e1ec; font-size:.89rem}
+  .feedback {text-align:center; border:1px dashed #7494ac; border-top:0; border-radius:0 0 14px 14px; padding:0 10px 10px; margin:0 8%; font-size:.91rem}
+  .timeline {--train:#047965; --tune:#326bb5; --test:#7546ac; --sealed:#a46210}
+  .periods {display:flex; position:relative; height:126px; border-radius:8px; overflow:hidden; background:#e9eef2}
+  .periods svg {position:absolute; inset:0; width:100%; height:100%}
+  .years {display:flex; font-size:.8rem; font-variant-numeric:tabular-nums; margin-bottom:5px}
+  .years span {flex:1; min-width:0; border-left:1px solid #a7bdca; padding-left:4px}
+  .windows {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
+  .windows div {border-left:4px solid var(--color); padding-left:10px; font-size:.9rem}
+  .windows b {display:block; color:var(--color)}
+  .scrub {display:flex; align-items:center; gap:14px}
+  .scrub input {margin:0; min-width:0}
+  .scrub button {flex:none; font-size:1.1rem; padding:6px 12px}
+  button:disabled {cursor:default; opacity:.55}
+  .options button:disabled:hover {background:white}
+  .scenario {padding:15px 18px; border-radius:12px}
+  .scenario p {color:inherit}
+  .form-grid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+  input:invalid {border-color:#b24a28; background:#fff3ed}
+  input[type=range] {accent-color:var(--teal); padding:0}
+  .ring {width:188px; aspect-ratio:1; padding:22px; border-radius:50%; margin:auto; background:#e1ebef}
+  .ring>div {background:white; border-radius:50%; height:100%; display:flex; justify-content:center; align-items:center; flex-direction:column}
+  .ring strong {font-size:1.15rem; overflow-wrap:anywhere; text-align:center}
+  .cost-key .row {gap:8px}
+  .build {counter-reset:build}
+  .build>details {counter-increment:build; padding:14px 18px; border:1px solid var(--line); background:white; border-radius:12px}
+  .build summary {cursor:pointer; font-weight:700}
+  #start summary {cursor:pointer; font-weight:650}
+  #start summary+p,.compact .badge+h3 {margin-top:10px}
+  .build summary::before {content:counter(build,decimal-leading-zero); font-size:.86rem; border-radius:6px; padding:4px 8px; background:var(--mint); color:var(--teal); margin-right:9px}
+  .build p {margin-top:12px}
+  pre {font-size:.91rem; background:var(--navy); color:white; padding:14px; border-radius:10px; white-space:pre-wrap; overflow-wrap:anywhere}
+  .timing {display:grid; grid-template-columns:100px 1fr; align-items:center; gap:10px; font-size:.89rem}
+  .timing b {text-align:right; padding-right:10px; border-right:3px solid #36a88a}
+  .wiring {overflow:auto}
+  .wiring svg {display:block; width:100%; min-width:740px; max-width:1060px; margin:auto}
+  .wiring text {text-anchor:middle; fill:white; font-size:17px; font-weight:650}
+  .wiring .subbox {font-size:15px}
+  .wiring .caption {fill:#c8deec; font-size:14px; font-weight:450}
+  .wiring .smallcap {fill:#c8deec; font-size:12.5px; font-weight:450}
+  .wiring .channel {fill:#9cf0db; font-size:13px}
+  .wiring rect {fill:#1c3c55; stroke:#628399}
+  .wiring .warnbox {fill:#29231a; stroke:#e6b450; stroke-dasharray:6 4}
+  .wiring .warnlabel {fill:#ffdb89; font-size:14px; font-weight:650}
+  .wiring path {fill:none; stroke:#86e4cd; stroke-width:2; marker-end:url(#tip)}
+  .wiring.flowdiag path {marker-end:url(#tip-flow)}
+  .wiring .both {marker-start:url(#tip)}
+  .wiring .extra {stroke-dasharray:6 4}
+  .pan-note {display:none}
+  @media(max-width:1340px) {
+    .nav .mark {display:none}
+  }
+  [hidden] {display:none !important}
+  @media(max-width:1050px) {
+    .nav {gap:4px}
+    .nav a {font-size:.82rem}
+    .map,.route {grid-template-columns:1fr}
+    .filters {grid-template-columns:1fr 1fr}
+    .filters .btn {width:fit-content}
+    .kpis {grid-template-columns:1fr 1fr}
+    .pipeline {gap:18px}
+    .pipeline a {padding:10px}
+    .pipeline a+a::before {left:-17px}
+    #inspector {display:grid; grid-template-columns:1fr 1fr}
+    #inspector .foot {grid-column:1/-1}
+    .split {grid-template-columns:1fr}
+    .flow {display:grid; grid-template-columns:1fr 1fr}
+    .flow>div:nth-child(odd)::before {display:none}
+  }
+  @media(max-width:900px) {
+    .nav {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 6px}
+    .nav a {justify-content:center; padding:8px 0}
+    .pipeline small,.pipeline span {font-size:.8rem}
+    .pipeline strong {font-size:.92rem}
+    .windows {grid-template-columns:1fr 1fr}
+    .feedback {margin:0}
+  }
+  @media(max-width:760px) {
+    .pipeline {grid-template-columns:1fr; gap:20px}
+    .pipeline a {grid-template-columns:auto 1fr; gap:3px 10px}
+    .pipeline .mark {grid-row:1/4}
+    .pipeline a+a::before {content:"\2193"; top:-23px; left:13px}
+    .pan-note {display:block}
+    .wrap {width:92%}
+    .brand span,.print {display:none}
+    header .bar {min-height:0}
+    header .badge {font-size:.65rem}
+    .brand {font-size:1.04rem}
+    .brand svg {width:32px; height:32px}
+    .nav {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 6px}
+    .nav a:first-child {grid-column:1/-1}
+    .nav a {font-size:.8rem; padding:8px 0; justify-content:center; gap:4px}
+    .nav .mark {display:none}
+    .heading {padding-block:20px 16px}
+    .card {padding:16px}
+    .catalogue {padding:0}
+    .entry {grid-template-columns:1fr; gap:8px; padding:14px}
+    .entry .badge {margin-top:0}
+    .entry>div:first-child {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px}
+    .filters,.grid,.lanes,.flow,#inspector {grid-template-columns:1fr}
+    .lane:not(:last-child)::after {content:"\2193"; left:49%; top:calc(100% - 5px)}
+    .lane button {min-height:44px}
+    .flow>div:nth-child(n+2)::before {display:block; content:"\2193"; top:-26px; left:48%}
+    .rail {padding:11px; gap:9px}
+    .board {padding:14px}
+    .wire {justify-content:flex-start; padding:4px 0}
+    .event {gap:9px; grid-template-columns:30px minmax(0,1fr)}
+    .event .num {width:30px; height:30px; font-size:.85rem}
+    .event:not(:last-child)::after {top:30px; left:14px}
+    .event .card {padding:14px}
+    .metric {grid-template-columns:85px minmax(0,1fr) 64px}
+    .table table,.table tbody,.table tr {display:block}
+    .table tr {padding:9px 12px; border-bottom:1px solid var(--line)}
+    .table thead {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+    .table td {display:flex; justify-content:space-between; gap:8px; padding:3px 0; border:0; text-align:right}
+    .table td::before {content:attr(data-label); text-align:left; color:var(--muted)}
+    .paths,#routes.paths {grid-template-columns:1fr; padding:14px 0; gap:8px}
+    .paths>*::before,.paths>*::after {display:none}
+    .paths button {padding:10px 14px}
+    .paths button strong {display:inline-block; margin:0 0 0 6px}
+    .route .dark {padding:9px}
+    .route-controls {gap:6px; padding:6px 0}
+    .route-controls .btn {font-size:.83rem; min-width:0; padding:9px}
+    .kpis .card {padding:12px}
+    .kpis .stat {font-size:1.25rem}
+    .timing {grid-template-columns:72px 1fr}
+    .series text {font-size:19px}
+    .options button {font-size:.84rem; padding:8px 10px}
+  }
+  @media(max-width:430px) {
+    .years span {font-size:.69rem; padding-left:1px}
+    .years.decade span:nth-child(even) {visibility:hidden}
+    .form-grid {grid-template-columns:1fr}
+    .series text {font-size:23px}
+  }
+  @media print {
+    @page {margin:12mm}
+    :root {font-size:11pt; background:white; print-color-adjust:exact}
+    header,footer,.btn,.options,.filters,.no-print {display:none}
+    .wrap {width:100%}
+    main>section[hidden] {display:block !important}
+    #history-panel[hidden],#forward-panel[hidden] {display:grid !important}
+    #models[hidden],#agents[hidden],#cycle[hidden] {display:block !important}
+    .wiring svg {min-width:0}
+    main>section+section {break-before:page}
+    .map,.split,.route {display:block}
+    .route-controls {display:none}
+    .board,.entry,.event,.card:not(.catalogue),tr {break-inside:avoid}
+    .card {box-shadow:none; margin-bottom:10px}
+    .table {overflow:visible}
+    .entry {grid-template-columns:22% 1fr 19%}
+    .lanes {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .lane:not(:last-child)::after {content:"\2192"; left:auto; top:48%}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <rect width="42" height="42" rx="12" fill="#10283d"/>
+          <path d="M8 29l9-13 8 7 9-12" fill="none" stroke="#70e3c7" stroke-width="2.6"/>
+          <g fill="#fff"><circle cx="8" cy="29" r="2.7"/><circle cx="17" cy="16" r="2.7"/><circle cx="25" cy="23" r="2.7"/><circle cx="34" cy="11" r="2.7"/></g>
+        </svg>
+        Agentic Trading Lab <span>Interactive architecture guide</span>
+      </div>
+      <div class="row">
+        <span class="badge">Paper only</span>
+        <button type="button" class="btn outline print" id="print">Print / PDF</button>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Guide sections"></nav>
+  </div>
+</header>
+<noscript>This offline guide needs JavaScript enabled to display its diagrams and fictional examples.</noscript>
+<main class="wrap">
+  <section id="start" aria-labelledby="start-title">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">00 / Recommended design &middot; Indian cash equities</div>
+        <h1 id="start-title">From market history to the next trading day</h1>
+        <p>Replay the past one session at a time. Then try the same rules on new observations with virtual rupees. Start daily, not tick by tick.</p>
+      </div>
+      <button class="btn" id="picked-tools">See our tool picks &rarr;</button>
+    </div>
+    <div class="stack">
+      <div class="bar">
+        <div class="options" id="clocks" role="group" aria-label="Choose a market clock"></div>
+        <span class="chip grey">Offline design demo &middot; no feed, training or orders</span>
+      </div>
+      <div class="card dark stack">
+        <div class="bar"><h2>One engine, two clocks</h2><small>Select a block to explore it</small></div>
+        <div class="pipeline">
+          <a class="branch" href="#sources" id="clock-input"></a>
+          <a class="branch" href="#memory" data-icon="memory"><small>02 &middot; PostgreSQL + pgvector</small><strong>Recall evidence</strong><span>At 09:00 IST, freeze available facts and retrieve only eligible settled cases, lessons and evidence IDs.</span></a>
+          <a class="branch" href="#replay" data-icon="learning"><small>03 &middot; LangGraph + model</small><strong>Forecast &amp; record</strong><span>Use structured context through OmniRoute only when needed; save the forecast before the outcome is visible.</span></a>
+          <a class="branch" href="#dashboard" data-icon="shield"><small>04 &middot; Python risk gate</small><strong>Simulate or skip</strong><span>Deterministic checks own cash, exposure, costs and paper fills. No agent can write a real order.</span></a>
+          <a class="branch" href="#learning" data-icon="dashboard"><small>05 &middot; Outcome + MLflow</small><strong>Settle, learn &amp; promote</strong><span>Append the outcome, write a linked lesson, compare challengers and update the active version only after fixed checks.</span></a>
+        </div>
+        <p class="feedback"><strong>&#8630; One run ID and event log connect every step.</strong> The secondary brain is not one table: facts, checkpoints, ledger events, lessons, embeddings and model versions have different owners and permissions.</p>
+        <p id="clock-note" aria-live="polite"></p>
+      </div>
+      <p class="notice"><strong>Data status:</strong> the local research snapshot covers 2016–2025 INR per USD and US Treasury yields. No NSE/BSE share prices, trained model or live feed yet. The examples below do not read the snapshot. <a href="#sources">Compare providers</a> &middot; <a href="market-data-and-paper-trading.md">Open the implementation guide (Markdown)</a></p>
+      <div id="history-panel" class="card stack timeline">
+        <div class="bar">
+          <div><div class="eyebrow">Walk-forward replay &middot; example ending in 2025</div><h2>Could the model have seen this coming?</h2></div>
+          <div class="options" id="lookback" role="group" aria-label="Years of available history"></div>
+        </div>
+        <p>Move the purple test window. Train on the previous one or two years, tune on the next quarter, then predict the test quarter one day at a time. Reserve 2025 for a final check after the rules are fixed.</p>
+        <div id="history-chart"></div>
+        <div class="windows" id="windows" aria-live="polite"></div>
+        <div class="scrub no-print">
+          <button class="btn outline" id="earlier" aria-label="Earlier test quarter">&larr;</button>
+          <input type="range" id="test-quarter" aria-label="Test quarter" step="1">
+          <button class="btn outline" id="later" aria-label="Later test quarter">&rarr;</button>
+        </div>
+        <div class="bar">
+          <strong id="fold"></strong>
+          <div id="shocks" class="options" role="group" aria-label="Jump to a stress period"></div>
+        </div>
+        <div class="notice" id="stress" aria-live="polite"></div>
+        <details>
+          <summary>What goes into ten years of daily data?</summary>
+          <p><strong>Rows, not screenshots.</strong> For each instrument and actual trading session, store open, high, low, close, volume, identifier and availability time. Keep delisted names, then-current index members, splits, dividends and dated costs. Never invent missing bars.</p>
+          <p>Start with prior returns and volatility. Add one input such as a published US yield change, then compare with and without it on identical dates. Record when releases were available, not just the period they describe. Exclude unfinished outcomes across every split.</p>
+          <p>Earlier test days can become later training examples only after their outcomes are known. Once the procedure is fixed, evaluate the sealed year once. If you tune on that result, it is no longer an independent test.</p>
+        </details>
+        <div><button id="to-forward" class="btn">What happens next session? &rarr;</button></div>
+      </div>
+      <div id="forward-panel" class="card stack" hidden>
+        <div class="bar"><div><div class="eyebrow">Forward paper test &middot; fictional conditions</div><h2>What can carry over to tomorrow?</h2></div>
+          <button class="btn outline" id="to-history">&larr; Review history</button>
+        </div>
+        <div class="flow">
+          <div class="card"><h3>1. Lock the rules</h3><p>Finish the untouched test. Freeze features, version, costs and limits. Reconcile any gap after 2025 up to the last completed session as replay, not live performance.</p></div>
+          <div class="card"><h3>2. Start a new book</h3><p>Carry the validated model, eligible dated memory and last processed session. Start fresh virtual cash and zero positions. Never import backtest profits.</p></div>
+          <div class="card"><h3>3. Compare in parallel</h3><p>Run a baseline and a candidate on the same new dates in separate books. Record skips too. Keep the baseline unless the candidate passes the fixed tests.</p></div>
+        </div>
+        <div class="options" id="readiness" role="group" aria-label="Example feed and readiness checks"></div>
+        <div class="scenario" id="gate" role="status"></div>
+        <div class="timing">
+          <b>09:00 IST</b><span>On an eligible day D, record the probability that the next session’s open will exceed today’s open. Both prices are still unknown.</span>
+          <b>D open</b><span>If expected gains cover losses and costs and all checks pass, simulate an eligible entry. An unfillable order stays unfilled.</span>
+          <b>D+1 open</b><span>Observe the target. Simulate an exit only if allowed. Score the forecast separately from the actual paper fills, fees and settlement.</span>
+          <b>Next run</b><span>The D+1 open comes <strong>after</strong> its 09:00 cutoff. The D outcome cannot inform that morning’s forecast. Use it only at a later eligible cutoff.</span>
+        </div>
+        <p class="small">This daily test does not need every tick. Timely authorised observations are enough. Late files support delayed scoring, not live fills. A missed day stays missed in the forward record. <a href="#sources">Check source permissions</a> &middot; <a href="#learning">See the model checks</a></p>
+      </div>
+      <div class="bar"><h2>The stack I would build</h2><a href="#workspace">See how the services connect &rarr;</a></div>
+      <div class="grid compact">
+        <div class="card"><span class="badge">First &middot; offline</span><h3>Prove the ledger</h3><p>Windows Python, VS Code and Git. Python simulates a fictional trade. PostgreSQL keeps the only operational ledger; Markdown explains its decisions. A retry must not book a second trade.</p></div>
+        <div class="card"><span class="badge blue">Then &middot; compare</span><h3>Prove the forecast</h3><p>DuckDB reads Parquet history. pandas and NumPy align it. Compare scikit-learn logistic regression with the historical rise rate. Test LightGBM separately. Log scores, costs and drawdowns in MLflow.</p></div>
+        <div class="card"><span class="badge purple">Finally &middot; automate</span><h3>Watch the loop</h3><p>n8n starts one run through FastAPI and LangGraph. OmniRoute is the replaceable model gateway; Python owns calculations, risk and paper execution. Streamlit reads results. Pause and resume by run ID.</p></div>
+      </div>
+      <details class="card">
+        <summary>Why these tools instead of adapting a complete trading bot?</summary>
+        <p>The projects share useful design patterns, not a single winning tool list. <strong>FinRobot</strong> separates code-based arithmetic from text interpretation. <strong>Qlib</strong> runs rolling model comparisons. <strong>Vibe-Trading</strong> separates routine settlement from AI, but its reviewed paper ledger did not accept INR despite a separate India backtester.</p>
+        <p>Use one visual scheduler: n8n is selected here and Node-RED remains an alternative. Use OmniRoute as the current gateway, but keep the worker’s OpenAI-compatible model contract replaceable with LiteLLM later. Add NetworkX only when there is a dated hypothesis to test. Approved chat access is not automatic permission to call an API.</p>
+      </details>
+      <div class="bar"><a href="#map" data-view="cycle">Play the daily loop &rarr;</a><a href="#tools">Browse the tool guide &rarr;</a><a href="#costs">Estimate costs &rarr;</a></div>
+    </div>
+  </section>
+  <section id="map" aria-labelledby="map-title">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">01 / Proposed system</div>
+        <h1 id="map-title">Follow one market day</h1>
+        <p>Press Play loop or select a step. Follow the highlighted arrow to see what each service sends next.</p>
+      </div>
+      <a class="btn" href="#start">History to next session &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="bar">
+        <div class="options" id="views" role="group" aria-label="System diagram"></div>
+        <span class="chip grey">Offline illustration &middot; no market connection</span>
+      </div>
+      <div id="cycle" class="route">
+        <div class="card dark">
+          <svg id="circuit" role="group" aria-label="Interactive six-step market day. Choose a numbered step."></svg>
+          <div class="row route-controls">
+            <button class="btn outline" id="back-step" aria-label="Previous step">&larr; Back</button>
+            <button class="btn" id="play">Play loop</button>
+            <button class="btn outline" id="forward-step" aria-label="Next step">Next &rarr;</button>
+            <button class="btn outline" id="restart">Reset</button>
+          </div>
+        </div>
+        <aside class="card route-detail" id="handoff" aria-live="polite"></aside>
+      </div>
+      <div id="models" class="card" hidden>
+        <div class="bar"><h2>How a report reaches the model</h2><span class="badge">Select one route</span></div>
+        <p>Keep the price calculations independent. Only new, permitted text needs analysis; no language model is required for numerical replay.</p>
+        <div class="junction" style="margin-top:16px"><strong>Document inbox &rarr; Python checks &rarr; retrieval</strong>
+          <p>Check rights, issuer and timestamp. Deduplicate the report and attach dated citations from PostgreSQL. Treat the text as evidence, not instructions.</p></div>
+        <div class="paths" id="routes" role="group" aria-label="Language model connection">
+          <button value="none"><span class="badge">Start</span><strong>No language model</strong><small>Python &rarr; structured fields<br>No external calls</small></button>
+          <button value="omni"><span class="badge blue">Selected gateway</span><strong>OmniRoute</strong><small>OpenAI-compatible localhost gateway<br>Private/public routes and provider trace</small></button>
+          <button value="local"><span class="badge grey">Private route</span><strong>Ollama</strong><small>OmniRoute &rarr; local model<br>Zero cloud fallback for restricted data</small></button>
+          <button value="remote"><span class="badge purple">Only if approved</span><strong>Hosted API / SDK</strong><small>OmniRoute &rarr; permitted provider<br>Account, quota and terms apply</small></button>
+        </div>
+        <div id="model-path" class="card dark" aria-live="polite"></div>
+        <div class="junction" style="margin-top:16px"><strong>Validated event &rarr; snapshot &amp; notes &rarr; later experiments</strong>
+          <p>Check the source ID, date, units, route, provider, model and response schema against the release. An unverified event is excluded. Only previously tested inputs reach scikit-learn. No model can write a fill.</p></div>
+        <p class="small">OmniRoute is selected for now. Keep the worker’s model boundary OpenAI-compatible so LiteLLM can replace it later without changing LangGraph tools. Trace run ID, route, provider, model, latency, quota result and evidence IDs; do not store private text in metrics. On timeout, flag the missing feature and use a tested no-text model or skip. Never send a local document to the cloud as an automatic fallback.</p>
+      </div>
+      <div id="agents" hidden>
+      <p class="small" style="margin-bottom:12px">Read each column top to bottom. Select a block, then a tool name to open its directory entry.</p>
+      <div class="map">
+        <div class="card dark board" id="board"></div>
+        <aside class="card" id="inspector" aria-live="polite" aria-label="Selected block"></aside>
+      </div>
+      </div>
+      <div class="bar">
+        <a href="#sources">Where the inputs come from &rarr;</a>
+        <a href="#workspace">Local service diagram &rarr;</a>
+        <a href="#dashboard">How results reach the dashboard &rarr;</a>
+        <a href="#costs">Price this setup &rarr;</a>
+      </div>
+      <p class="notice"><strong>Design, not a running trading system.</strong> Today the project has two manual Copilot roles and a fictional exercise. This guide runs illustrative calculations in your browser. It connects to no broker, model or market feed.</p>
+      <div class="grid compact">
+        <div class="card"><h3>1 &rarr; 2 &nbsp; Evidence</h3><p>The research team passes a dated snapshot, not a buy instruction. Every input has a source and a time it first became available.</p></div>
+        <div class="card"><h3>2 &rarr; 3 &nbsp; Outcomes</h3><p>The simulator saves the original forecast before revealing the close. Learning gets the forecast, later outcome and all simulated costs.</p></div>
+        <div class="card"><h3>3 &rarr; 1 &amp; 2 &nbsp; Feedback</h3><p>New questions go back to research. Only a model that passes fixed tests can become the next paper model. No person has to click approve.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources" aria-labelledby="sources-title" hidden>
+    <div class="heading">
+      <div><div class="eyebrow">02 / Research inputs</div>
+        <h1 id="sources-title">Which data belongs in a forecast?</h1>
+        <p>Choose a question first. Add one source at a time and compare with a simpler forecast on the same dates.</p></div>
+      <a href="#replay" class="btn">Follow a snapshot &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="bar"><h2>Which feed should I choose?</h2><a href="market-data-and-paper-trading.md">Fees, evidence and build steps (Markdown) &rarr;</a></div>
+      <div class="grid compact">
+        <div class="card"><span class="badge">No broker &middot; ₹0</span><h3>Start with import checks</h3><p>The local Federal Reserve snapshot has 2,609 weekdays in 2016–2025, with both INR per USD and US ten-year yield on 2,489 dates. It is not stock history or a record of when the data first became available.</p></div>
+        <div class="card"><span class="badge blue">New account &middot; ₹0 API</span><h3>Upstox for private use</h3><p>The <a target="_blank" rel="noreferrer" href="https://upstox.com/developer/api-documentation/api-usage-policy/">policy</a> covers local storage, ML, replay and private paper trading. Daily history advertised from 2000, intraday from 2022. Use the read-only Analytics Token. Account charges may apply. Do not share prices.</p></div>
+        <div class="card"><span class="badge amber">Existing account</span><h3>Ask before paying</h3><p>Angel One describes free history and streaming. Dhan Data costs ₹499/month and Groww ₹499/month plus taxes. Confirm private simulation, long-term retention and training rights first. <a href="#costs">Estimate the bill</a>.</p></div>
+      </div>
+      <p class="small"><strong>16 Dec 2026 · No account tested.</strong> Groww advertises three months while its newer candle docs say from 2020. Neither verifies 2016 coverage. Dhan advertises daily bars since inception, not guaranteed delisted coverage. <a target="_blank" rel="noreferrer" href="https://fyers.in/terms-and-conditions-api">FYERS</a> and <a target="_blank" rel="noreferrer" href="https://kite.trade/terms/">Kite</a> exclude paper or mock trading. Without a broker, request a licensed data-vendor quote; no free all-market archive was verified.</p>
+      <div class="flow">
+        <div class="card"><h3>1. Collect</h3><p>Check rights. Test one month per venue. Backfill daily files, then update gaps and revisions. A live stream follows the same validation path.</p></div>
+        <div class="card"><h3>2. Freeze</h3><p>Preserve raw versions. Validate trading days and corporate actions. Query Parquet with DuckDB using only releases known at cutoff.</p></div>
+        <div class="card"><h3>3. Predict and review</h3><p>Retrieve earlier cases, save a probability, simulate or skip, then score after the next open. <a href="#learning">Compare challengers</a> in separate books.</p></div>
+      </div>
+      <div id="questions" class="options" role="group" aria-label="Research question"></div>
+      <div class="card dark stack" id="research-path" aria-live="polite"></div>
+      <div class="grid two">
+        <div class="card stack">
+          <div><div class="eyebrow">Example clock &middot; IST</div><h2>The 09:00 information boundary</h2></div>
+          <div class="timing">
+            <b>Prior day</b><span>Market closes. Preserve the dated file and its arrival time.</span>
+            <b>08:40</b><span>New filing received. Check its release time, units and revisions.</span>
+            <b>09:00</b><span><strong>Freeze today's inputs.</strong> Include only what was published and received by now.</span>
+            <b>09:10</b><span>Late headline: hold for another run. If a required release is missing, skip.</span>
+            <b>09:15+</b><span>First eligible simulated fill. Never use an opening price to construct the earlier forecast.</span>
+            <b>15:30+</b><span>Reconcile the day. For an open-to-open forecast, wait for the next eligible open before scoring. Use the exchange calendar for special sessions.</span>
+          </div>
+        </div>
+        <div class="card stack">
+          <div><div class="eyebrow">Data quality before modelling</div><h2>What the collector must store</h2></div>
+          <div class="junction path">source + instrument ID + unit<br>observation / release / arrival times<br>revision + licence + file version</div>
+          <p><strong>Separate the clocks.</strong> A March quarter is not knowable on 31 March if the company reports in May. Convert source time zones to IST including US daylight saving.</p>
+          <p><strong>Keep history honest.</strong> Use then-current index members including later delistings. Handle symbol changes, splits and dividends without double-counting. Keep missing prices distinct from zero.</p>
+        </div>
+      </div>
+      <div class="bar"><h2>Source desk</h2><div class="options" id="source-types" role="group" aria-label="Source category"></div></div>
+      <p class="notice">Start with fictional files, then authorised history. Confirm separate rights for automation, retention, simulation, fresh prices and any external processing. <a target="_blank" rel="noreferrer" href="https://www.sebi.gov.in/legal/circulars/may-2026/norms-for-sharing-and-usage-of-price-data-for-educational-purposes_101293.html">SEBI’s May 2026 circular</a> sets a 30-day lag for the educational provisions it amends from 1 July 2026. This is not blanket permission for a private live simulator. The links below open external sites only when selected.</p>
+      <div id="source-list" class="source-grid"></div>
+    </div>
+  </section>
+
+  <section id="replay" aria-labelledby="replay-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">03 / Fictional replay</div>
+        <h1 id="replay-title">One forecast, three different decisions</h1>
+        <p>Change the market context and watch the agents retrieve past errors. This short open-to-close teaching example is separate from the proposed overnight delivery test.</p>
+      </div>
+      <a class="btn" href="#memory">Look inside memory &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="bar card">
+        <div><h3>LAB equity &middot; Day 21</h3><p class="small">09:00 IST cutoff &middot; 10 shares &middot; fully funded</p></div>
+        <div class="options" id="contexts" role="group" aria-label="Choose a fictional market context"></div>
+      </div>
+      <div id="run" class="stack" aria-live="polite"></div>
+      <p class="notice"><strong>Why a toy calculation?</strong> This makes the effect of past decisions visible without a paid AI call. Two cases cannot establish an edge. A real experiment would require many independent observations, uncertainty estimates and unseen test periods.</p>
+    </div>
+  </section>
+
+  <section id="memory" aria-labelledby="memory-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">04 / Persistent knowledge</div>
+        <h1 id="memory-title">The second brain is a read-and-write loop</h1>
+        <p>Obsidian displays the notes. The retrieval agent searches the evidence, and the ledger preserves what actually happened. Closing the editor should not erase either.</p>
+      </div>
+      <a class="btn" href="#learning">Test a model change &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="flow">
+        <div class="card"><span class="badge">01 Write</span><h3>Capture a decision</h3><p>Save the cutoff, snapshot ID, forecast, model version, cost estimate and supporting evidence IDs before the outcome is known.</p></div>
+        <div class="card"><span class="badge blue">02 Link</span><h3>Append the result</h3><p>After close, link the observed move, hypothetical fills and charges to the same decision ID. Never rewrite the original forecast.</p></div>
+        <div class="card"><span class="badge purple">03 Retrieve</span><h3>Find similar cases</h3><p>On the next run, filter by time, instrument, horizon and market conditions. Retrieve failures as well as successes.</p></div>
+        <div class="card"><span class="badge">04 Reuse</span><h3>Apply tested rules</h3><p>The model uses validated inputs and past errors. The critic cites conflicting cases. New claims enter the test queue, not the active rules.</p></div>
+      </div>
+      <div class="grid two">
+        <div class="card dark stack">
+          <div><div class="badge">Storage diagram</div><h2 style="margin-top:12px">One secondary brain, six kinds of record</h2></div>
+          <div class="memory-stack">
+            <div><strong>01 &middot; Facts &middot; Parquet + DuckDB</strong><p>Keep raw source bytes, normalized rows, revisions, observation/publication/arrival times and snapshot hashes. This is the factual input layer, not the trading ledger.</p></div>
+            <div><strong>02 &middot; Workflow state &middot; LangGraph + PostgreSQL</strong><p>Checkpoint each node, interruption, retry, pause and resume under the same run ID. Store the event envelope and state transition; never use an LLM transcript as the workflow record.</p></div>
+            <div><strong>03 &middot; Experience &amp; paper ledger &middot; PostgreSQL</strong><p>Store forecasts, risk checks, skips, simulated orders, fills, fees, settlement and reconciliation. Unique economic event keys make retries idempotent. This is the accounting authority.</p></div>
+            <div><strong>04 &middot; Search index &middot; PostgreSQL FTS + pgvector</strong><p>Index permitted notes, source excerpts and settled cases for retrieval. Embeddings are derived indexes: every result must point back to an evidence ID and cutoff, and they never override exact time filters.</p></div>
+            <div><strong>05 &middot; Lessons &middot; Markdown vault + Obsidian</strong><p>Write linked postmortems, objections and hypotheses after settlement with <code>run_id</code>, <code>cutoff</code>, <code>available_from</code>, <code>snapshot_hash</code>, <code>evidence_ids</code> and <code>status</code> (<code>draft</code>, <code>reviewed</code>, <code>eligible</code>). Obsidian or VS Code edits them; only eligible, cutoff-safe notes enter retrieval, and a note never alters risk policy.</p></div>
+            <div><strong>06 &middot; Models &amp; policy &middot; MLflow + PostgreSQL</strong><p>Keep data hashes, feature schema, model artefacts, scores, rejected trials and the active/recovery pointers. Promotion is a separate gated decision, not an automatic side effect of writing a note.</p></div>
+          </div>
+        </div>
+        <div class="card stack">
+          <div><div class="eyebrow">Inside the retrieval agent</div><h2>How the agent consults memory</h2></div>
+          <ol>
+            <li><strong>Bind the run:</strong> receive the run ID, decision cutoff, book, instrument universe, active model version and permitted-data policy.</li>
+            <li><strong>Filter exact records first:</strong> PostgreSQL checks time, instrument, horizon, model version, settlement status and availability. Never use a later revision or unfinished case.</li>
+            <li><strong>Fetch the frozen snapshot:</strong> DuckDB returns the feature rows and source IDs whose arrival time was before the cutoff. The snapshot hash is attached to the context.</li>
+            <li><strong>Search eligible lessons separately:</strong> use PostgreSQL full-text search and pgvector only after exact filters (<code>status = eligible</code> and <code>available_from &lt; cutoff</code>). Retrieve successes, failures, skips and objections, not only similar wins.</li>
+            <li><strong>Assemble a bounded context:</strong> return evidence IDs, dates, excerpts, similarity scores and uncertainty to LangGraph. Do not pass an unbounded vault or database dump to a model.</li>
+            <li><strong>Route optional text work:</strong> OmniRoute receives only an approved excerpt and returns structured JSON plus provider/model/route metadata. A timeout means “feature unavailable”, not a fabricated value.</li>
+            <li><strong>Write through controlled tools:</strong> the model can propose an extraction or lesson draft. Only deterministic Python services can write ledger events, risk decisions, model pointers or fills.</li>
+            <li><strong>Close the loop without blocking:</strong> settlement automatically writes factual outcomes to PostgreSQL and MLflow so unattended runs keep moving. Postmortem drafts in <code>vault/lessons/</code> await optional Obsidian review before entering the eligible lesson index.</li>
+          </ol>
+          <p class="notice"><strong>Read/write boundary:</strong> facts and settled ledger events are authoritative; embeddings and lessons are derived and cutoff-stamped; model promotion and risk limits are policy-controlled. A new note changes retrieval only after approval, and cannot silently change a model or a trade.</p>
+        </div>
+      </div>
+      <div class="card dark stack">
+        <div><div class="eyebrow">The missing connections made explicit</div><h2>One run, one event spine</h2></div>
+        <div class="flow">
+          <div class="branch"><h3>1 &middot; Start</h3><p><strong>n8n &rarr; FastAPI &rarr; LangGraph</strong><br>Creates one run ID, cutoff and input policy. A duplicate request resumes the same run instead of creating a second paper trade.</p></div>
+          <div class="branch"><h3>2 &middot; Freeze</h3><p><strong>Collector &rarr; DuckDB/Parquet &rarr; snapshot registry</strong><br>Validates timing, rights, revisions and gaps, then records the exact snapshot hash and evidence IDs.</p></div>
+          <div class="branch"><h3>3 &middot; Recall</h3><p><strong>PostgreSQL + FTS/pgvector &rarr; context packet</strong><br>Returns only settled, cutoff-eligible cases, source excerpts and prior errors. The context packet is versioned before the forecast.</p></div>
+          <div class="branch"><h3>4 &middot; Decide</h3><p><strong>Model &rarr; risk gate &rarr; paper broker</strong><br>OmniRoute can enrich public text, but Python calculates expected value, exposure, fees and the simulated fill or skip.</p></div>
+          <div class="branch"><h3>5 &middot; Settle</h3><p><strong>Paper broker &rarr; PostgreSQL ledger</strong><br>Reconciles cash, shares, fees and outcomes with idempotent event keys. Streamlit reads committed rows only.</p></div>
+          <div class="branch"><h3>6 &middot; Learn</h3><p><strong>Outcome &rarr; evaluator &rarr; lesson/MLflow</strong><br>Writes a postmortem and experiment record. Only the promotion gate may update the active model pointer for a later run.</p></div>
+        </div>
+        <p class="small"><strong>Failure paths:</strong> stale or unauthorized input blocks the run; model timeout uses the tested no-text baseline or skips; a crash resumes from the last checkpoint; a ledger conflict stops the writer; a failed challenger stays archived. None of these paths creates a real order.</p>
+      </div>
+      <div class="card stack">
+        <div class="bar"><div><div class="eyebrow">Try a lookup</div><h2>Which past decisions are eligible?</h2></div><div id="queries" class="options" role="group" aria-label="Memory query"></div></div>
+        <div id="matches" aria-live="polite"></div>
+        <p class="small">Fictional records &middot; same equity, forecast horizon and model version. Day 21 is the cutoff. Changing this filter also changes the example in <a href="#replay">Decision replay</a>.</p>
+      </div>
+      <div class="card dark stack">
+        <h2>Global context: a hypothesis graph, not a chain of facts</h2>
+        <div class="flow">
+          <div class="branch"><h3>US rates</h3><p>Did a Fed release differ from expectations?</p></div>
+          <div class="branch"><h3>USD / INR</h3><p>Did currency markets respond before the cutoff?</p></div>
+          <div class="branch"><h3>Company exposure</h3><p>Would a stronger dollar affect lease costs? Is the exposure hedged?</p></div>
+          <div class="branch"><h3>Testable question</h3><p>Did these signals improve forecasts for airlines beyond oil prices alone?</p></div>
+        </div>
+        <p>NetworkX can store relationships, sources, dates and exceptions. Each arrow means “might affect”. A graph can suggest a test; it cannot prove a cause.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="learning" aria-labelledby="learning-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">05 / Automatic evaluation</div>
+        <h1 id="learning-title">When does the system change itself?</h1>
+        <p>The lab can update its research queue and paper model unattended. It cannot rewrite its risk limits, change the scoring rules or enable real orders.</p>
+      </div>
+      <a class="btn" href="#dashboard">Inspect results &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="flow">
+        <div class="card"><span class="badge">01 Diagnose</span><h3>Find repeated errors</h3><p>Group misses by volatility, sector, policy events or data gaps. A single loss is not a reason to retrain.</p></div>
+        <div class="card"><span class="badge blue">02 Experiment</span><h3>Train a challenger</h3><p>Change one input, such as a US yield feature. Train on earlier dates. Keep the current model as the control.</p></div>
+        <div class="card"><span class="badge purple">03 Validate</span><h3>Compare fairly</h3><p>Move forward through time, reserving an untouched final period. Score both models on identical dates and costs. Test in parallel on new data.</p></div>
+        <div class="card"><span class="badge">04 Respond</span><h3>Keep, switch or revert</h3><p>Log every result. Change only the active paper version at the next run boundary. Preserve a known-good version for recovery.</p></div>
+      </div>
+      <div class="card stack">
+        <div class="bar">
+          <div><div class="eyebrow">Illustrative policy &middot; fictional scores</div><h2>Try the automatic model selector</h2></div>
+          <div id="experiments" class="options" role="group" aria-label="Choose test results"></div>
+        </div>
+        <div id="comparison" aria-live="polite"></div>
+        <p class="small">This guide calculates a result from sample scores, not a trained model. The thresholds are teaching examples, not proven trading criteria. In the proposed lab, failing data-integrity checks blocks the run regardless of score.</p>
+      </div>
+      <div class="grid compact">
+        <div class="card"><h3>Each run &middot; remember</h3><p>Append a trace and retrieve settled cases. This improves the context available to the next run without altering model weights.</p></div>
+        <div class="card"><h3>Periodically &middot; retrain</h3><p>Fit new statistical models on earlier observations. Keep final evaluation periods separate from tuning and retire used test sets. Watch for misleading wins from repeated trials.</p></div>
+        <div class="card"><h3>Later &middot; reinforcement learning</h3><p>Gymnasium simulates market states. Stable-Baselines3 can try a policy rewarded for returns after costs and penalised for risk. Compare against a simple baseline before any paper use.</p></div>
+      </div>
+      <p class="notice"><strong>Recovery rule:</strong> if performance deteriorates beyond a predefined limit, revert to the previous validated version. If that version or its inputs are unavailable, pause new simulations and record why. No model is guaranteed to improve.</p>
+    </div>
+  </section>
+
+  <section id="dashboard" aria-labelledby="dashboard-title" hidden>
+    <div class="heading">
+      <div><div class="eyebrow">06 / Read-only dashboard preview</div>
+        <h1 id="dashboard-title">Do the results survive trading costs?</h1>
+        <p>An independent ten-session example, not live performance. Change the simulated round-trip cost to see its effect on both portfolios.</p></div>
+      <a class="btn" href="#tools">Explore the tools &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="card stack">
+        <div class="bar">
+          <div><span class="badge">Fictional data</span><h2 style="margin-top:8px">Starting capital &middot; ₹1,00,000</h2></div>
+          <label>Cost per completed trade: <output id="charge" for="fees"></output>
+            <input type="range" id="fees" min="0" max="120" step="1" value="24">
+          </label>
+        </div>
+        <div class="kpis" id="summary" aria-live="polite"></div>
+        <div class="split">
+          <div>
+            <div class="row trend-key"><span><i class="swatch" style="--color:#007866"></i>Strategy</span><span><i class="swatch" style="--color:#7651ae"></i>Buy and hold (dashed)</span><span>Net change from start, ₹</span></div>
+            <svg class="series" id="equity" viewBox="0 0 640 295" role="img" aria-label="Cumulative simulated profit and loss for the strategy and buy and hold"></svg>
+          </div>
+          <div>
+            <h3>What changed?</h3>
+            <div id="attribution"></div>
+            <p class="small">One trade per active day; skip days pay nothing. The benchmark holds the same number of shares throughout and pays once at exit. This example assumes no overnight price gaps. Costs include both sides and slippage.</p>
+          </div>
+        </div>
+        <details><summary>Inspect all ten ledger rows</summary><div class="table" id="daily"></div></details>
+      </div>
+      <div class="card">
+        <div class="eyebrow">How the dashboard connects</div>
+        <div class="junction"><strong>Python worker &rarr; immutable run ID + input version</strong><p>One writer records decisions. The displays below read different outputs; none can create a trade.</p></div>
+        <div class="paths compact">
+          <div class="card"><h3>Ledger &rarr; Streamlit</h3><p>PostgreSQL &rarr; read-only query &rarr; equity curve, exposure, skips, turnover, net returns and drawdown. Refresh after settlement.</p></div>
+          <div class="card"><h3>Tests &rarr; MLflow</h3><p>Scikit-learn and LightGBM &rarr; experiment records &rarr; compare time splits, forecast error and model versions.</p></div>
+          <div class="card"><h3>Health &rarr; Grafana</h3><p>Worker metrics &rarr; Prometheus &rarr; feed delay, rejected rows, runtime, memory and job failures. Optional alert on missed cutoffs.</p></div>
+        </div>
+        <div class="junction"><strong>Join by run ID &rarr; diagnose before retraining</strong>
+          <p>Stale source? Pause and repair data. Excess costs? Recheck fills and turnover. Sustained model errors on clean inputs? Queue a <a href="#learning">challenger test</a>.</p></div>
+      </div>
+      <div class="grid compact">
+        <div class="card"><h3>Validate the simulator</h3><p>Model liquidity, partial fills, price limits, spreads and market holidays. Use dated Indian tax and fee schedules for the instrument, not a fixed ₹24 in real research.</p></div>
+        <div class="card"><h3>Challenge the strategy</h3><p>Compare against cash, buy-and-hold and price-only baselines on the same dates. Examine loss streaks, sector concentration and the worst market regime, not only the mean.</p></div>
+        <div class="card"><h3>Measure speed separately</h3><p>Track median and 95th percentile time per stage, data age and peak memory. Faster replay is useful, but does not prove better predictions.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tools" aria-labelledby="tools-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">07 / Tool directory</div>
+        <h1 id="tools-title">What each tool actually does</h1>
+        <p>Our picks cover the offline build and connected services. Extend with challengers such as LightGBM and relationship graphs with NetworkX. Clear filters to see alternatives, not an installation list.</p>
+      </div>
+      <a class="btn" href="#start">See the recommended workflow &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="grid compact">
+        <div class="card"><h3>One scheduler</h3><p>Choose n8n for visual steps and run IDs. FastAPI connects it to the Python worker and LangGraph. Keep Node-RED as an alternative, not a second scheduler.</p></div>
+        <div class="card"><h3>One baseline model</h3><p>Use scikit-learn for probabilities, Python for costs. Begin without a language model. <a href="#map" data-view="models">Compare the AI routes</a>.</p></div>
+        <div class="card"><h3>One ledger</h3><p>PostgreSQL stores decisions. Markdown explains them. DuckDB queries historical files, not account balances. <a href="#workspace">See connections</a>.</p></div>
+      </div>
+      <p class="notice"><strong>Open &amp; local</strong> means an open-source or public-domain implementation you can run yourself. It does not include data rights or model weights. Free proprietary apps and source-available tools can also be self-hosted without being open source.</p>
+      <div class="filters card">
+        <label>Search tools and jobs<input type="search" id="search" placeholder="Try second brain, news or Python"></label>
+        <label>Area<select id="category"><option value="">All areas</option></select></label>
+        <label>Build stage<select id="tier"><option value="picks">Our picks</option><option value="">All stages</option><option>Start</option><option>Connect</option><option>Extend</option><option>Alternative</option><option>Later</option><option>Source</option></select></label>
+        <label>Licence &amp; hosting<select id="hosting"><option value="">All access types</option><option>Open &amp; local</option><option>Local / mixed</option><option>Provider</option><option>Format / method</option><option>Data access</option></select></label>
+        <button class="btn outline" id="clear" type="button">Clear filters</button>
+      </div>
+      <div class="bar"><strong id="count" role="status"></strong><p class="small">Access notes are indicative. Check current terms, usage limits and data rights.</p></div>
+      <div id="catalog" class="stack"></div>
+    </div>
+  </section>
+
+  <section id="workspace" aria-labelledby="workspace-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">08 / Local-first workspace</div>
+        <h1 id="workspace-title">What goes where on your PC</h1>
+        <p>The first version needs no VPS, paid AI service or live data feed. You can develop one repeatable experiment before adding a visual scheduler.</p>
+      </div>
+      <a class="btn" href="#costs">Estimate costs &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="bar"><h2>Bring up only what you need</h2><button class="btn outline" id="open-tools">Show open &amp; local tools &rarr;</button></div>
+      <div class="stack build">
+        <details open><summary>Today &middot; verify the existing starter</summary>
+          <p>From PowerShell, check the Windows Python and open the fictional accounting exercise. The current project has no running workers, n8n workflow or Compose file.</p>
+          <pre>Set-Location E:\workspace\agentic-trading-lab
+py -3.13 --version
+code vault\Example.md</pre>
+          <p>Calculate the example by hand; it needs no database, cloud account or Copilot. If you have the local macro snapshot, follow the <a href="market-data-and-paper-trading.md">checksum instructions</a> before importing it. The data files are not included in a Git checkout.</p>
+        </details>
+        <details><summary>First build &middot; Python worker and one local ledger</summary>
+          <p>Create a Windows virtual environment with <code>py -3.13 -m venv .venv</code> if it does not exist. Select <code>.venv\Scripts\python.exe</code> in VS Code. Build one Python command that accepts a file, a cutoff and a run ID. Use PostgreSQL from the first persistent run and Markdown for lessons. SQLite is optional for isolated exercises, never a second operational ledger.</p>
+          <p><strong>Ready when:</strong> two attempts with the same run ID give identical balances, one set of ledger events and no future rows. Test this before scheduling runs.</p>
+        </details>
+        <details><summary>Visual scheduler &middot; selected n8n trial</summary>
+          <p>With Node.js installed, run n8n locally through npm. Keep the editor on localhost, create one Schedule Trigger, and call FastAPI with an HTTP Request node. n8n coordinates; it does not own the ledger or numerical model.</p>
+          <pre>npm.cmd install --global n8n
+n8n start</pre>
+          <p>Open <code>http://127.0.0.1:5678</code>. First trigger a harmless health endpoint, then add <code>POST /runs</code> with a run ID and cutoff. Export the workflow without credentials. Node-RED remains a compatible alternative, not a second scheduler.</p>
+        </details>
+        <details><summary>After the worker exists &middot; connect the services</summary>
+          <p>Use n8n’s HTTP Request node for <code>POST http://127.0.0.1:8000/runs</code> carrying the run ID, cutoff, book and experiment version. FastAPI starts or resumes LangGraph and returns the saved status on retry.</p>
+          <p>Run OmniRoute on its own localhost port and configure explicit private/public routes. Let Streamlit read completed results, not edit them. Keep versioned snapshots, PostgreSQL backups and model artefacts outside disposable processes. Disable the previous timer before enabling a new schedule.</p>
+          <p><strong>Ready when:</strong> stopping the optional LLM or dashboard cannot create extra fills. A failed mandatory input blocks the run and emits a visible status.</p>
+        </details>
+      </div>
+      <div class="card dark stack">
+        <div class="bar"><h2>Inside Windows &middot; service topology</h2><span class="badge">No public endpoints &middot; Paper only</span></div>
+        <p>Two complementary views keep responsibilities clear: this topology shows which services run on localhost and who owns writes; the run flow below traces one <code>run_id</code> and the Obsidian secondary-brain loop. Dashed paths are optional.</p>
+        <small class="pan-note">Scroll sideways inside the diagram to see the whole network.</small>
+        <div class="wiring" tabindex="0" role="region" aria-label="Scrollable Windows local service topology">
+          <svg viewBox="0 0 980 455" role="img" aria-label="Windows service topology: n8n calls FastAPI and LangGraph, which owns validation, risk gate, and paper broker. FastAPI reads frozen Parquet via DuckDB, writes checkpoints and ledger to PostgreSQL, and optionally routes permitted text via OmniRoute to private Ollama or llama.cpp or approved public APIs. Evaluator writes postmortem drafts to Markdown vault viewed in Obsidian, which feeds an approved cutoff-safe indexer back to PostgreSQL FTS and pgvector. MLflow compares challengers and passes gated model pointers back to PostgreSQL. Streamlit reads PostgreSQL; Prometheus and Grafana monitor runtime services separately from MLflow; a paper-only boundary blocks live broker orders.">
+            <defs><marker id="tip" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <polygon points="0,0 8,4 0,8" fill="#86e4cd"/>
+            </marker></defs>
+            <path d="M234 53H286"/><text class="channel" x="260" y="40">POST</text>
+            <path class="both extra" d="M624 53H676"/><text class="channel" x="650" y="40">JSON</text>
+            <path class="extra" d="M747 94V142"/><text class="channel" x="720" y="122">local</text>
+            <path class="extra" d="M892 94V142"/><text class="channel" x="922" y="122">public</text>
+            <path class="both" d="M335 94V118H125V142"/><text class="channel" x="230" y="111">files</text>
+            <path class="both" d="M455 94V142"/><text class="channel" x="478" y="123">SQL</text>
+            <path d="M320 224V243H95V272"/><text class="channel" x="155" y="236">drafts</text>
+            <path d="M175 272V258H365V224"/><text class="channel" x="268" y="269">indexed</text>
+            <path d="M405 224V272"/><text class="channel" x="438" y="253">read only</text>
+            <path class="extra" d="M590 94V118H640V248H565V272"/><text class="channel" x="638" y="195">trials</text>
+            <path d="M510 272V224"/><text class="channel" x="546" y="238">model ptr</text>
+            <path class="extra" d="M610 94V106H662V313H676"/>
+            <path class="extra" d="M624 183H662"/>
+            <path class="extra" d="M680 72H662"/>
+            <text class="channel" x="647" y="330">metrics</text>
+
+            <rect x="20" y="16" width="210" height="74" rx="12"/>
+            <text x="125" y="45">n8n :5678</text><text class="caption" x="125" y="69">Schedule + poll run_id</text>
+            <rect x="290" y="16" width="330" height="74" rx="12" style="fill:#11534f;stroke:#91f1cd"/>
+            <text x="455" y="44">FastAPI :8000 + LangGraph</text><text class="smallcap" x="455" y="68">Validate · Risk gate · Paper broker</text>
+            <rect x="680" y="16" width="280" height="74" rx="12"/>
+            <text x="820" y="45">OmniRoute :20128</text><text class="smallcap" x="820" y="69">Gateway (replaceable by LiteLLM)</text>
+
+            <rect x="20" y="146" width="210" height="74" rx="12"/>
+            <text class="subbox" x="125" y="176">Parquet + DuckDB</text><text class="smallcap" x="125" y="200">Facts &amp; snapshot hashes</text>
+            <rect x="290" y="146" width="330" height="74" rx="12"/>
+            <text x="455" y="175">PostgreSQL</text><text class="smallcap" x="455" y="199">Checkpoints · Ledger · FTS/pgvector · Ptrs</text>
+            <rect x="680" y="146" width="135" height="74" rx="12"/>
+            <text class="subbox" x="747" y="176">Local private</text><text class="smallcap" x="747" y="200">Ollama / llama.cpp</text>
+            <rect x="825" y="146" width="135" height="74" rx="12"/>
+            <text class="subbox" x="892" y="176">Public free/API</text><text class="smallcap" x="892" y="200">Gemini · Groq · OR</text>
+
+            <rect x="20" y="276" width="210" height="74" rx="12"/>
+            <text class="subbox" x="125" y="305">Vault &#8596; Obsidian</text><text class="smallcap" x="125" y="329">vault/lessons/ · draft→eligible</text>
+            <rect x="290" y="276" width="158" height="74" rx="12"/>
+            <text class="subbox" x="369" y="305">Streamlit :8501</text><text class="smallcap" x="369" y="329">Read-only UI</text>
+            <rect x="462" y="276" width="158" height="74" rx="12"/>
+            <text class="subbox" x="541" y="305">MLflow</text><text class="smallcap" x="541" y="329">Challengers + scores</text>
+            <rect x="680" y="276" width="280" height="74" rx="12"/>
+            <text class="subbox" x="820" y="305">Prometheus &rarr; Grafana</text><text class="smallcap" x="820" y="329">Runtime health (separate from MLflow)</text>
+
+            <rect class="warnbox" x="20" y="378" width="940" height="58" rx="12"/>
+            <text class="warnlabel" x="490" y="403">Paper-only boundary &middot; No live broker orders &middot; No auto private-to-cloud fallback</text>
+            <text class="smallcap" x="490" y="423">Deterministic Python owns risk, cash &amp; fills; only approved cutoff-safe lessons enter retrieval; Kafka is deferred until multi-worker scale.</text>
+          </svg>
+        </div>
+        <h3 style="margin-top:8px">Single-run execution &amp; secondary-brain feedback loop</h3>
+        <div class="wiring flowdiag" tabindex="0" role="region" aria-label="Scrollable single run and secondary brain memory loop">
+          <svg viewBox="0 0 980 285" role="img" aria-label="Execution flows forward from n8n and FastAPI validation to frozen Parquet snapshot, PostgreSQL exact and semantic retrieval, optional OmniRoute forecast, and deterministic risk gate and paper broker. Settlement writes PostgreSQL ledger, feeds MLflow evaluation and gated model pointer back to forecasting, and writes postmortem Markdown drafts reviewed in Obsidian into the cutoff-safe indexer back to retrieval.">
+            <defs><marker id="tip-flow" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+              <polygon points="0,0 8,4 0,8" fill="#86e4cd"/>
+            </marker></defs>
+            <path d="M196 54H208"/><path d="M388 54H400"/><path d="M580 54H592"/><path d="M772 54H784"/>
+            <path d="M874 94V154"/>
+            <path d="M784 194H772"/><path d="M592 194H580"/>
+            <path class="extra" d="M682 234V256H298V234"/><text class="channel" x="490" y="273">postmortem draft</text>
+            <path class="extra" d="M208 194H196"/>
+            <path d="M490 154V132H682V94"/><text class="channel" x="586" y="124">active version</text>
+            <path class="extra" d="M106 154V112H460V94"/><text class="channel" x="280" y="106">eligible lessons (available_from &lt; cutoff)</text>
+
+            <rect x="20" y="18" width="172" height="72" rx="12"/>
+            <text class="subbox" x="106" y="45">01 Validate run</text><text class="smallcap" x="106" y="69">n8n &rarr; FastAPI · rights</text>
+            <rect x="212" y="18" width="172" height="72" rx="12"/>
+            <text class="subbox" x="298" y="45">02 Freeze facts</text><text class="smallcap" x="298" y="69">DuckDB · snapshot_hash</text>
+            <rect x="404" y="18" width="172" height="72" rx="12"/>
+            <text class="subbox" x="490" y="45">03 Recall context</text><text class="smallcap" x="490" y="69">PG exact &rarr; FTS/pgvector</text>
+            <rect x="596" y="18" width="172" height="72" rx="12"/>
+            <text class="subbox" x="682" y="45">04 Forecast</text><text class="smallcap" x="682" y="69">Model + OmniRoute</text>
+            <rect x="788" y="18" width="172" height="72" rx="12" style="fill:#11534f;stroke:#91f1cd"/>
+            <text class="subbox" x="874" y="45">05 Risk &amp; broker</text><text class="smallcap" x="874" y="69">Limits · costs · fill/skip</text>
+
+            <rect x="788" y="158" width="172" height="72" rx="12" style="fill:#11534f;stroke:#91f1cd"/>
+            <text class="subbox" x="874" y="185">06 Settlement</text><text class="smallcap" x="874" y="209">PG ledger · unique key</text>
+            <rect x="596" y="158" width="172" height="72" rx="12"/>
+            <text class="subbox" x="682" y="185">07 Eval + MLflow</text><text class="smallcap" x="682" y="209">Auto outcome + Brier</text>
+            <rect x="404" y="158" width="172" height="72" rx="12"/>
+            <text class="subbox" x="490" y="185">08 Model pointer</text><text class="smallcap" x="490" y="209">Gated switch / revert</text>
+            <rect x="212" y="158" width="172" height="72" rx="12"/>
+            <text class="subbox" x="298" y="185">09 Vault &#8596; Obsidian</text><text class="smallcap" x="298" y="209">Human review (optional)</text>
+            <rect x="20" y="158" width="172" height="72" rx="12"/>
+            <text class="subbox" x="106" y="185">10 Lesson indexer</text><text class="smallcap" x="106" y="209">Eligible &rarr; FTS/pgvector</text>
+          </svg>
+        </div>
+        <div class="memory-stack">
+          <div><strong>n8n &rarr; FastAPI + LangGraph</strong><p>n8n (:5678) starts one run and polls status. FastAPI (:8000) owns input/rights validation, state checkpoints, pause/resume, risk checks, paper broker and idempotency. Only one scheduler owns each run.</p></div>
+          <div><strong>OmniRoute targets &amp; privacy</strong><p>OmniRoute (:20128) keeps <code>local-private</code> (Ollama or native Windows <code>llama.cpp</code>) strictly separate from <code>public-free</code> (Gemini, Groq, OpenRouter, Qwen, Z.ai). No automatic private-to-cloud fallback; AI timeout falls back to the no-text baseline.</p></div>
+          <div><strong>Obsidian &amp; secondary brain split</strong><p>Parquet + DuckDB holds frozen facts; PostgreSQL owns checkpoints, ledger events, active/recovery pointers and derived FTS/pgvector search. Settlement updates factual outcomes automatically, while <code>vault/lessons/</code> drafts can be reviewed in Windows Obsidian (or VS Code) before indexing with <code>available_from &lt; cutoff</code>.</p></div>
+          <div><strong>MLflow vs. runtime monitoring</strong><p>MLflow logs offline challengers and returns only a gated model pointer to PostgreSQL. Prometheus &rarr; Grafana separately monitors runtime health (n8n, FastAPI, OmniRoute, PostgreSQL, simulator) and never reads private notes or writes trades.</p></div>
+        </div>
+        <p>Ports illustrate a possible setup, not running services. Keep interfaces on localhost. Failure paths: stale/unauthorised inputs block new entries; crash resumes from checkpoint; ledger conflict stops the writer; policy breach pauses/reverts. The browser, Obsidian, Streamlit and agents cannot create live or paper fills directly.</p>
+      </div>
+      <div class="grid two">
+        <div class="card stack">
+          <div><div class="eyebrow">Project tree</div><h2>Existing starter vs proposed additions</h2></div>
+          <div class="tree">
+            <p><span class="path">.github/agents/</span> <span class="badge">Existing</span><br>Read-only paper analyst and independent reviewer. You currently pass answers between chats.</p>
+            <p><span class="path">vault/Example.md</span> <span class="badge">Existing</span><br>Practice trade. A ₹20 gross gain minus ₹24 costs yields a ₹4 loss. Use it to check the first simulator.</p>
+            <p><span class="path">docs/lab-explorer.html</span> <span class="badge">This guide</span><br>Offline illustrations. No saved state, credentials or live integrations.</p>
+            <p><a class="path" href="market-data-and-paper-trading.md">docs/market-data-and-paper-trading.md</a> <span class="badge">Guide</span><br>Provider checks, dataset provenance, training and recovery rules.</p>
+            <p><span class="path">data/macro/2016-2025/</span> <span class="badge">Local only</span><br>Federal Reserve CSV snapshot, ignored by Git. No Indian stock bars.</p>
+            <p><span class="path">src/ + tests/</span> <span class="badge grey">Proposed</span><br>Data checks, features, retrieval, simulation, evaluation and tests for each.</p>
+            <p><span class="path">data/equities/ + models/</span> <span class="badge grey">Proposed</span><br>Private equity snapshots and model versions. Keep outside shared Git history.</p>
+            <p><span class="path">workflows/ + compose.yaml</span> <span class="badge grey">Proposed</span><br>Exported workflow definitions and container setup without credentials.</p>
+          </div>
+        </div>
+        <div class="card stack">
+          <div><div class="eyebrow">Build order</div><h2>One working milestone at a time</h2></div>
+          <ol>
+            <li><strong>Recreate the exercise.</strong> Use Python and PostgreSQL. Confirm ₹1,00,000 becomes ₹94,988 plus ten shares, then ₹99,996 with none. Repeating a run must not book the trade twice.</li>
+            <li><strong>Add historical replay.</strong> Load authorised files with pandas. Use a local-only baseline. Confirm future releases stay invisible. Compare with a second model adding US yields.</li>
+            <li><strong>Connect the second brain.</strong> Save decisions and lessons. Replay a past date and verify retrieval excludes later information. Retrieve without an LLM first.</li>
+            <li><strong>Automate the loop.</strong> Add one scheduler, versioned experiments and automatic checks. Test stale inputs, missing AI, rejected candidates, restart and rollback.</li>
+            <li><strong>Make it visible.</strong> Add Streamlit and a visual workflow if useful. Inspect traces without requiring anyone to authorise routine decisions.</li>
+            <li><strong>Only then consider forward simulation.</strong> Confirm rights for the exact feed, storage and paper use. A broker API subscription alone is not permission.</li>
+          </ol>
+          <div><button class="btn outline" type="button" id="starter">Show starter tools &rarr;</button></div>
+        </div>
+      </div>
+      <div class="grid compact">
+        <div class="card"><h3>When you leave</h3><p>The proposed worker can continue while the Windows PC is awake and the scheduler is running. On restart, check for gaps and reconcile the last completed run before resuming.</p></div>
+        <div class="card"><h3>What to budget</h3><p>Aim for ₹0 extra software spend on fictional data. On a ~16 GB Windows laptop with integrated graphics (no WSL VM overhead), keep the core deterministic pipeline off heavy local LLMs and measure CPU, peak RAM, disk and runtime before sizing a VPS.</p></div>
+        <div class="card"><h3>When to move</h3><p>Move the same services to a private VPS only if laptop uptime becomes a constraint. Protect access, back up the ledger and notes, test restoration and never run two active schedulers.</p></div>
+      </div>
+      <div class="card stack">
+        <div><div class="eyebrow">Performance plan</div><h2>Keep slow research off the decision path</h2></div>
+        <div class="timing">
+          <b>On arrival</b><span>Hash each document once. Cache authorised extraction by document, model and prompt version. Avoid repeated AI calls for every stock.</span>
+          <b>Before open</b><span>Update new bars and check for revisions. Compute rolling features in batches. Index PostgreSQL by instrument and availability time.</span>
+          <b>At cutoff</b><span>Read one snapshot &rarr; retrieve settled cases &rarr; run the small model &rarr; check risk &rarr; commit. No waiting for a cloud summary.</span>
+          <b>After close</b><span>Reconcile cash and skipped cases. Run heavy experiments separately using DuckDB over frozen Parquet snapshots.</span>
+        </div>
+        <p class="small">Benchmark the same authorised month before and after each change. Keep it only if results match, no late rows leak in and measured runtime or memory improves.</p>
+      </div>
+    </div>
+  </section>
+  <section id="costs" aria-labelledby="costs-title" hidden>
+    <div class="heading">
+      <div><div class="eyebrow">09 / Cost planner</div><h1 id="costs-title">What would it cost to run?</h1>
+        <p>Choose an example and replace the assumptions with your own numbers. INR estimates, not vendor quotes or a bill.</p></div>
+      <a href="#workspace" class="btn">See setup steps &rarr;</a>
+    </div>
+    <div class="stack">
+      <div class="options" id="plans" role="group" aria-label="Budget example"></div>
+      <div id="plan-note" class="notice"></div>
+      <div class="grid two">
+        <div class="card stack">
+          <h2>Setup and recurring inputs</h2>
+          <form id="budget" class="form-grid"></form>
+          <p class="small">Use incremental watts above idle, not the PC’s rated power. For cloud-only hosting set local watts to zero. Enter API spend only for external usage; a local model uses power and memory.</p>
+        </div>
+        <div class="card stack">
+          <h2>Where the money goes</h2>
+          <div id="invoice" class="stack" role="status"></div>
+        </div>
+      </div>
+      <div class="grid compact">
+        <div class="card"><h3>Software &middot; ₹0 licence path</h3><p>Windows Python, PostgreSQL, DuckDB, MLflow, Git, n8n, LangGraph, Streamlit and scikit-learn can run locally. OmniRoute can provide the local gateway. No VPS, paid model or GPU purchase is required for the deterministic starter.</p></div>
+        <div class="card"><h3>What may cost extra</h3><p>Exchange rights, licensed history or news, optional model access, power, hardware, storage and backups. A zero data budget means fictional or already authorised inputs, not a free live feed.</p></div>
+        <div class="card"><h3>What is not included</h3><p>Taxes, price changes, existing subscriptions, development time and unentered costs. Virtual capital, simulated fees and paper losses are not hosting expenses.</p></div>
+      </div>
+    </div>
+  </section>
+  <footer class="bar"><span>Agentic Trading Lab &middot; Educational simulation &middot; No live orders</span><a href="#map">System map &uarr;</a></footer>
+</main>
+<script>
+  "use strict";
+  const byId = id => document.getElementById(id);
+  const icons = {
+    start:"M4 3v18M4 4h16l-4 5 4 5H4",
+    map:"M9 2h6v5H9zM2 17h7v5H2zM15 17h7v5h-7zM12 7v5H5v5m7-5h7v5",
+    sources:"M3 4h8v6H3zM15 4h6v6h-6zM7 10v5h10v-5M12 15v6m-3-3 3 3 3-3",
+    dashboard:"M3 20h18M6 16V9m6 7V3m6 13v-5",
+    costs:"M5 4h14M5 9h14M6 4h5a5 5 0 1 1 0 10H6l9 8",
+    replay:"M3 6v5h5M3 11a9 9 0 1 1 2 7M10 8l6 4-6 4z",
+    memory:"M3 6a9 4 0 1 0 18 0A9 4 0 1 0 3 6M3 6v12a9 4 0 0 0 18 0V6M3 12a9 4 0 0 0 18 0",
+    learning:"M3 20V4m0 16h18M6 14l5-5 4 3 6-7m-6 0h6v6",
+    tools:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    workspace:"M2 4h20v13H2zM8 21h8m-4-4v4M6 8l3 3-3 3m6-1h4",
+    clock:"M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 3",
+    collect:"M4 5h16M4 11h16M4 17h16M7 3v4m10 2v4M9 15v4",
+    route:"M4 6h11m0 0-3-3m3 3-3 3M20 18H9m0 0 3-3m-3 3 3 3",
+    search:"M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0m12 5 6 6",
+    shield:"M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 12l3 3 5-6",
+    book:"M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h4",
+    test:"M9 2h6m-5 0v7l-6 10q-1 3 2 3h12q3 0 2-3L14 9V2M7 15h10",
+    switch:"M3 8h18l-5-5M21 16H3l5 5"
+  };
+  const icon = name => `<svg class="mark" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
+  const pages = {start:"Start here", map:"System map", sources:"Sources", replay:"Decision replay", memory:"Second brain", learning:"Learning loop", dashboard:"Dashboard", tools:"Tool guide", workspace:"Workspace", costs:"Costs"};
+  const nav = document.querySelector("nav");
+  nav.innerHTML = Object.entries(pages).map(([id,label]) => `<a href="#${id}">${icon(id)}${label}</a>`).join("");
+  function openPage() {
+    pauseLoop();
+    const hash = location.hash.slice(1);
+    const id = Object.hasOwn(pages,hash) ? hash : "start";
+    for (const name of Object.keys(pages)) byId(name).hidden = name !== id;
+    for (const link of nav.children) {
+      if (link.hash === `#${id}`) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+    }
+    document.title = `${pages[id]} | Agentic Trading Lab`;
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",openPage);
+  byId("print").onclick = () => window.print();
+
+  const blocks = {
+    schedule: {
+      label:"Schedule & coordinate", icon:"clock", role:"Orchestrator", page:"workspace",
+      job:"Start each research run once. Wait for its inputs, call the paper simulator, then schedule evaluation after the outcome arrives. These roles can be Python functions, not separate AI subscriptions.",
+      input:"Calendar, market hours, last completed run and model version.",
+      output:"One run ID shared by all steps. On a missing input, log a failure or skip instead of silently continuing.",
+      tools:["Python + venv","n8n","FastAPI","APScheduler","LangGraph"]
+    },
+    sources: {
+      label:"Collect signals", icon:"collect", role:"Market scanner", page:"sources",
+      job:"Bring together permitted NSE or BSE prices, company filings, Fed and RBI releases, currency moves, oil prices, policy news and sector flows. Record the source for each observation.",
+      input:"Licensed market files, dated public releases and fictional test data.",
+      output:"Raw records with observation, publication and receipt times. Mark late or missing feeds.",
+      tools:["NSE","RBI","FRED","EIA","CSV"]
+    },
+    align: {
+      label:"Check timing", icon:"clock", role:"Data quality agent", page:"memory",
+      job:"Align time zones and trading holidays. A Friday exchange rate in a report published on Monday cannot be used for Friday’s replay. Keep the original version even after a revision.",
+      input:"Raw observations and a decision cutoff in Indian time.",
+      output:"A validated timeline, with known gaps. Required stale inputs stop the forecast.",
+      tools:["pandas","ALFRED","H.10","DuckDB"]
+    },
+    snapshot: {
+      label:"Build snapshot", icon:"book", role:"Research analysts", page:"memory",
+      job:"Technical analysis measures price and volume. Fundamental analysis reads filings. A macro analyst links rates, currencies and sectors. An optional language model extracts events with source references.",
+      input:"Only validated observations and questions raised by earlier experiments.",
+      output:"A frozen set of inputs, snapshot ID and evidence links. Untested ideas stay outside the prediction model.",
+      tools:["NumPy","pandas","TA-Lib","NetworkX","DuckDB"]
+    },
+    gateway: {
+      label:"Route permitted text", icon:"route", role:"Model gateway", page:"map",
+      job:"Send only approved excerpts to the selected OmniRoute gateway. Keep local-private and public-research routes separate, return structured fields with provenance, and record the provider/model/route used. LiteLLM can replace the gateway later through the same OpenAI-compatible boundary.",
+      input:"Sanitized excerpt, source ID, cutoff, route policy and JSON schema.",
+      output:"Validated event fields or an explicit unavailable result; never a price, risk override or order.",
+      tools:["OmniRoute","Ollama / llama.cpp","Gemini Developer API / AI Studio","Groq / OpenRouter / Qwen / Z.ai"]
+    },
+    predict: {
+      label:"Recall & forecast", icon:"search", role:"Strategy agent", page:"replay",
+      job:"Ask memory for past cases that were already closed. Estimate the next move or its probability with a tested model. Compare the forecast with typical errors in similar conditions.",
+      input:"Current snapshot, retrieved case IDs and the active model.",
+      output:"A time-stamped forecast, uncertainty and evidence IDs saved before observing the result.",
+      tools:["PostgreSQL","RAG + embeddings","scikit-learn","statsmodels"]
+    },
+    risk: {
+      label:"Challenge & limit", icon:"shield", role:"Critic + risk manager", page:"replay",
+      job:"The critic finds counterexamples and asks whether the expected move survives costs. Fixed checks independently enforce funding, exposure and data freshness. An AI response cannot override them.",
+      input:"Saved forecast, contradictory evidence, portfolio cash, cost assumptions and limits.",
+      output:"A simulated quantity or a documented reason to skip. Missing mandatory evidence means no new position.",
+      tools:["Python","PostgreSQL","LangGraph"]
+    },
+    settle: {
+      label:"Simulate & settle", icon:"book", role:"Execution + reviewer", page:"replay",
+      job:"Simulate fills only. Subtract fees and account for slippage once. An independent check reconciles opening cash, holdings and final cash. A skip can be scored but must not earn a trading profit.",
+      input:"Risk decision and later prices revealed by the replay clock.",
+      output:"An append-only ledger of simulated positions, net results, skipped cases and reconciliation errors.",
+      tools:["Python","PostgreSQL","Backtrader"]
+    },
+    score: {
+      label:"Review errors", icon:"learning", role:"Performance analyst", page:"dashboard",
+      job:"Compare forecasts with later outcomes. Investigate patterns in errors, losses and missing data. Check both calibration and net results; a correct direction can still lose after fees.",
+      input:"Settled forecasts, results, versions, transaction costs and market context.",
+      output:"Error reports and testable questions for research, not automatic conclusions from one bad day.",
+      tools:["pandas","statsmodels","Streamlit","MLflow","Markdown vault"]
+    },
+    test: {
+      label:"Test alternatives", icon:"test", role:"Experiment agent", page:"learning",
+      job:"Compare the current model with a candidate on identical later dates. For example, test whether adding US yields helps after accounting for local momentum. Keep experimental portfolios separate.",
+      input:"A specific hypothesis, historical snapshots and fixed evaluation rules.",
+      output:"Out-of-sample and shadow results, including failed tests and evidence of overfitting.",
+      tools:["scikit-learn","LightGBM","MLflow","Gymnasium"]
+    },
+    switch: {
+      label:"Keep or replace", icon:"switch", role:"Automatic model selector", page:"learning",
+      job:"Switch the active paper model only if all predefined checks pass. Keep the current version otherwise. Monitor the new model and restore the previous one if the rollback rule triggers.",
+      input:"Comparison results and a policy the models cannot edit.",
+      output:"A recorded decision, active version for the next run and a recovery version. No human approval or live execution.",
+      tools:["Python","PostgreSQL","MLflow","Grafana"]
+    },
+    memory: {
+      label:"Second brain", icon:"memory", role:"Shared long-term memory", page:"memory",
+      job:"Before forecasting, retrieve similar settled cases, rejected ideas and source evidence. After each result, append what actually happened. Obsidian displays notes; the agents consult the records directly.",
+      input:"Dated observations, forecasts, decisions, outcomes and model tests.",
+      output:"Matching prior cases with IDs and dates, plus the current validated model version. No future information.",
+      tools:["PostgreSQL","LangGraph","RAG + embeddings","Markdown vault","Obsidian","NetworkX"]
+    }
+  };
+  const lanes = [
+    ["Research",["sources","align","snapshot","gateway"],"Read, enrich & save evidence"],
+    ["Paper trading",["predict","risk","settle"],"Recall & record"],
+    ["Learning",["score","test","switch"],"Score & update"]
+  ];
+  function rail(id,description) {
+    const block = blocks[id];
+    return `<button type="button" class="rail ${id}" data-node="${id}">${icon(block.icon)}
+      <span><b style="color:inherit">${block.label}</b><small>${description}</small></span><span class="end" aria-hidden="true">&nearr;</span></button>`;
+  }
+  byId("board").innerHTML = rail("schedule","Start manually, then let n8n call FastAPI and LangGraph.") +
+    `<div class="lanes">${lanes.map(([label,nodes,action],i) =>
+      `<div class="lane"><h2><span>0${i+1}</span>${label}</h2>
+        ${nodes.map(id => `<button type="button" data-node="${id}">${icon(blocks[id].icon)}
+          <span>${blocks[id].label}<small>${blocks[id].tools.slice(0,2).join(" · ")}</small></span></button>`).join("")}
+        <div class="wire"><span aria-hidden="true">&updownarrow;</span> ${action}</div>
+      </div>`).join("")}</div>` +
+    rail("memory","PostgreSQL memory + ledger + event log · pgvector/FTS retrieval · Markdown lessons · MLflow pointers.") +
+    `<p class="return"><span>&#8634;</span> Settlement writes outcomes to the event spine. Learning sends tested questions to research and a versioned model pointer back to the next run.</p>`;
+  const nodeButtons = [...document.querySelectorAll("[data-node]")];
+  function selectNode(id,scroll) {
+    const node = blocks[id];
+    const index = nodeButtons.findIndex(b => b.dataset.node === id);
+    nodeButtons.forEach((button,i) => button.setAttribute("aria-pressed",i===index));
+    const panel = byId("inspector");
+    panel.innerHTML = `<div><div class="eyebrow">${node.role}</div><h2>${node.label}</h2><p>${node.job}</p></div>
+      <dl><dt>Receives</dt><dd>${node.input}</dd><dt>Passes on</dt><dd>${node.output}</dd></dl>
+      <div><div class="eyebrow">Explore related tools</div><div class="row tools">${node.tools.map(t => `<button type="button" data-find="${t}">${t}</button>`).join("")}</div></div>
+      <div class="foot bar"><a href="#${node.page}">${pages[node.page]} &rarr;</a><button type="button" class="btn outline" id="next-node">Next block</button></div>`;
+    byId("next-node").onclick = () => {
+      const next = nodeButtons[(index+1)%nodeButtons.length];
+      selectNode(next.dataset.node,true);
+      byId("next-node").focus({preventScroll:true});
+    };
+    if (scroll && matchMedia("(max-width:1050px)").matches) panel.scrollIntoView({block:"nearest"});
+  }
+  nodeButtons.forEach(button => button.onclick = () => selectNode(button.dataset.node,true));
+  selectNode("memory",false);
+
+  const records = [
+    {day:11,mode:"volatile",forecast:3,actual:2},
+    {day:13,mode:"calm",forecast:3,actual:3},
+    {day:16,mode:"volatile",forecast:4,actual:3},
+    {day:18,mode:"calm",forecast:2,actual:2},
+    {day:22,mode:"volatile",forecast:3}
+  ];
+  const contexts = {volatile:"Volatile market",calm:"Calm market",late:"Late release"};
+  const money = value => `${value<0?"−":""}₹${Math.abs(value).toLocaleString("en-IN")}`;
+  function choices(group,items,select) {
+    byId(group).innerHTML = Object.entries(items).map(([id,label]) =>
+      `<button type="button" value="${id}">${label}</button>`).join("");
+    for (const button of byId(group).children) button.onclick = () => select(button.value);
+  }
+  function highlight(group,id) {
+    for (const button of byId(group).children) button.setAttribute("aria-pressed",button.value===id);
+  }
+  const labels = entries => Object.fromEntries(Object.entries(entries).map(([id,row])=>[id,row[0]]));
+
+  for (const link of document.querySelectorAll(".pipeline [data-icon]")) link.insertAdjacentHTML("afterbegin",icon(link.dataset.icon));
+  function showClock(id) {
+    const replay = id==="history";
+    highlight("clocks",id);
+    byId("history-panel").hidden = !replay;
+    byId("forward-panel").hidden = replay;
+    byId("clock-input").innerHTML = replay
+      ? `${icon("replay")}<small>01 &middot; DuckDB</small><strong>Replay files</strong><span>Read authorised Parquet history. Reveal one session at a time.</span>`
+      : `${icon("clock")}<small>01 &middot; n8n + FastAPI</small><strong>Wait for fresh data</strong><span>Trigger LangGraph once per session. Check feed rights, delay and gaps.</span>`;
+    byId("clock-note").textContent = replay
+      ? "Replay clock: advance as fast as the computer allows, but never let tomorrow’s prices reach today’s prediction. Move through time below."
+      : "Market clock: wait for actual releases. Timestamp each forecast before its outcome. Use a separate paper book and never send a broker order.";
+  }
+  choices("clocks",{history:"1 · Replay history",forward:"2 · Next session"},showClock);
+  showClock("history");
+  for (const id of ["forward","history"]) {
+    byId(`to-${id}`).onclick = () => {
+      showClock(id);
+      byId("clocks").querySelector("[aria-pressed=true]").focus({preventScroll:true});
+      byId("clocks").scrollIntoView({block:"start"});
+    };
+  }
+
+  // Absolute quarter numbers keep the stress dates fixed when the lookback changes.
+  const sealed = 2025*4;
+  const quarter = byId("test-quarter");
+  const shocks = {covid:2020*4,war:2022*4};
+  let years, startQuarter, trainingQuarters;
+  const quarterLabel = q => `Q${q%4+1} ${Math.floor(q/4)}`;
+  function showQuarter(q) {
+    quarter.value = q;
+    const first = Number(quarter.min), last = Number(quarter.max);
+    byId("earlier").disabled = q===first;
+    byId("later").disabled = q===last;
+    quarter.setAttribute("aria-valuetext",quarterLabel(q));
+    byId("fold").textContent = `Test ${q-first+1} of ${last-first+1} · ${quarterLabel(q)}`;
+    const windows = [
+      ["train","Fit",q-1-trainingQuarters,q-1],
+      ["tune","Tune",q-1,q],
+      ["test","Test",q,q+1],
+      ["sealed","Sealed",sealed,sealed+4]
+    ];
+    byId("windows").innerHTML = windows.map(([key,name,from,to]) =>
+      `<div style="--color:var(--${key})"><b>${name}</b>${to===from+1?quarterLabel(from):`${quarterLabel(from)} – ${quarterLabel(to-1)}`}</div>`).join("");
+    const scale = 1000/(years*4);
+    byId("bands").innerHTML = windows.map(([key,,from,to]) =>
+      `<g fill="var(--${key})"><rect x="${(from-startQuarter)*scale}" width="${(to-from)*scale}" height="120" opacity=".2"/>
+        <rect x="${(from-startQuarter)*scale}" y="112" width="${(to-from)*scale}" height="8"/></g>`).join("");
+    for (const button of byId("shocks").children) {
+      const target = shocks[button.value];
+      button.disabled = target<first;
+      button.setAttribute("aria-pressed",target===q);
+    }
+    byId("stress").textContent = years===3
+      ? "2023–25 omits both shocks. Use this shorter run to debug the process, not to claim resilience to a crisis."
+      : years===4
+      ? "2022–25 includes the invasion of Ukraine, but there is not enough earlier history to test its onset. It falls in the fitting period. COVID is outside this sample."
+      : q===shocks.covid
+      ? "Q1 2020 · COVID disruption. Does the model survive sudden gaps, wide spreads and missed fills? Compare the loss from peak with holding. Never tell the model in advance that a pandemic is coming."
+      : q===shocks.war
+      ? "Q1 2022 · Russia’s invasion of Ukraine. Compare a price-only model with one adding oil and USD/INR observations available by each cutoff. A news story published later cannot explain an earlier decision."
+      : "Compare quiet quarters with both stress periods. Event names are review labels, not advance signals. Check net results, drawdown and probability errors separately for each period.";
+  }
+  function showHistory(id) {
+    highlight("lookback",id);
+    years = Number(id);
+    startQuarter = sealed+4-years*4;
+    trainingQuarters = years===3?4:8;
+    quarter.min = startQuarter+trainingQuarters+1;
+    quarter.max = sealed-1;
+    const yearLabels = Array.from({length:years},(_,i)=>`<span>${startQuarter/4+i}</span>`).join("");
+    // Synthetic daily samples share the same dates across all three views.
+    const samples = years*4*60;
+    const points = Array.from({length:samples},(_,i)=>{
+      const t = (startQuarter-sealed)*60+i;
+      const y = 54+18*Math.sin(t/85)+12*Math.cos(t/27)+6*Math.sin(t/5)+3*Math.cos(t*2);
+      return `${(1000*i/(samples-1)).toFixed(1)},${y.toFixed(1)}`;
+    });
+    byId("history-chart").innerHTML = `<div class="years ${years===10?"decade":""}">${yearLabels}</div>
+      <div class="periods"><svg viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true">
+        <g id="bands"></g>
+        ${Array.from({length:years-1},(_,i)=>`<path d="M${(i+1)*1000/years} 0v112" stroke="#bacbd6"/>`).join("")}
+        <polyline points="${points.join(" ")}" fill="none" stroke="#254661" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
+      </svg></div><p class="small">Fictional price line · 60 sample days per quarter, not actual prices or performance. Grey dates are outside this split. The learner sees only past inputs.</p>`;
+    showQuarter(Math.max(Number(quarter.min),shocks.covid));
+  }
+  byId("earlier").onclick = () => showQuarter(quarter.valueAsNumber-1);
+  byId("later").onclick = () => showQuarter(quarter.valueAsNumber+1);
+  quarter.oninput = () => showQuarter(quarter.valueAsNumber);
+  choices("shocks",{covid:"2020 · COVID",war:"2022 · War & oil"},id=>showQuarter(shocks[id]));
+  choices("lookback",{3:"3 years",4:"4 years",10:"10 years"},showHistory);
+  showHistory("10");
+
+  const readiness = {
+    rights:["Rights unknown","Replay only","No confirmed permission for fresh data in a virtual account. Stay on fictional or authorised historical files. A broker login or a sandbox is not permission."],
+    late:["Feed late","Skip this session","A required price arrived after the cutoff. Record the gap. Do not invent a fill or backdate a forecast when the price finally arrives."],
+    weak:["Model unproven","Observe without trading","Timestamp the candidate’s forecasts in a separate journal. If it only won in one period or lost its advantage after costs, keep testing against the baseline. Do not promote it."],
+    ready:["All checks pass","Eligible for a forward paper test","In this example only, the model passed historical checks, the book reconciles and permitted data is timely. Record the forecast. A risk check may still skip the position. This is not proof of profitability."]
+  };
+  function showGate(id) {
+    highlight("readiness",id);
+    const [,title,note] = readiness[id];
+    byId("gate").className = `scenario ${id==="ready"?"notice":"amber"}`;
+    byId("gate").innerHTML = `<strong>${title}</strong><p>${note}</p>`;
+  }
+  choices("readiness",labels(readiness),showGate);
+  showGate("rights");
+
+  const cycleSteps = [
+    ["Clock","n8n → FastAPI → LangGraph","08:30 IST","Start one run per market day","Check the session calendar, last completed run and active model pointer. Create one run ID; a retry resumes it instead of starting a second paper book.","Run D21 · cutoff 09:00 IST","Run ID, cutoff, policy and input manifest","workspace"],
+    ["Snapshot","Python + DuckDB + OmniRoute","09:00 IST","Freeze the evidence","Validate source rights, arrival times, revisions and gaps. OmniRoute may extract a dated public event into structured JSON, but a missing model response never becomes a fabricated feature.","Snapshot S21 · hash + evidence IDs","Write snapshot metadata and an event-log checkpoint","sources"],
+    ["Second brain","PostgreSQL + FTS/pgvector","Before forecast","Read before deciding","Filter exact settled cases first, then retrieve linked lessons and counterexamples. Return a bounded context packet with case IDs, cutoff and provenance.","Cases 11 and 16 · error ₹1","Pass context packet and retrieval trace to Python","memory"],
+    ["Paper decision","Model + risk + paper broker","Before simulated entry","Forecast, challenge, then act","The numerical model saves its forecast before the outcome. Deterministic risk checks own cash, exposure and costs; the paper broker records a fill or skip and never calls a live order endpoint.","D21 · estimated −₹4 · skip","Append forecast, risk result and decision events","replay"],
+    ["Close & report","Settlement + Streamlit","After close","Attach the observed move","Reveal later prices only when eligible. Reconcile cash, shares, fees and outcome under an idempotent event key. Streamlit reads committed rows and cannot create a trade.","D21 · realised ₹0 · forecast scored","Append settlement and evaluation-ready events","dashboard"],
+    ["Learn & repeat","MLflow + Markdown + policy","After settlement","Remember now, retrain separately","Write a linked postmortem, score the forecast and queue a challenger. Only the promotion gate can update the active model pointer after fixed checks; risk limits remain outside the learner.","D22 · current model + updated history","Lesson, experiment record and versioned active/recovery pointers","learning"]
+  ];
+  let step = 0, loopTimer;
+  const circuit = byId("circuit");
+  const narrow = matchMedia("(max-width:600px)");
+  function drawLoop() {
+    // Keep the same clockwise order when the six nodes reflow from 3x2 to 2x3.
+    const positions = narrow.matches
+      ? [[100,62],[344,62],[344,228],[344,394],[100,394],[100,228]]
+      : [[108,70],[380,70],[652,70],[652,290],[380,290],[108,290]];
+    circuit.setAttribute("viewBox",narrow.matches?"0 0 444 456":"0 0 760 360");
+    const edges = positions.map(([x,y],i) => {
+      const [toX,toY] = positions[(i+1)%positions.length];
+      const dx = Math.sign(toX-x), dy = Math.sign(toY-y);
+      return `<path class="line" d="M${x+dx*91} ${y+dy*50} L${toX-dx*104} ${toY-dy*63}"/>`;
+    });
+    const nodes = positions.map(([x,y],i) => {
+      const [name,tool] = cycleSteps[i];
+      return `<g transform="translate(${x} ${y})" data-step="${i}" role="button" tabindex="0" aria-label="${i+1}. ${name}">
+        <rect x="-91" y="-50" width="182" height="100" rx="15"/>
+        <text y="-23" class="cue">0${i+1}</text><text y="5">${name}</text><text y="31" class="sub">${tool}</text>
+      </g>`;
+    });
+    circuit.innerHTML = `<defs>
+      <marker id="arrow" markerWidth="10" markerHeight="12" refX="0" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 6 0 12Z" fill="#90aaba"/></marker>
+      <marker id="signal" markerWidth="10" markerHeight="12" refX="0" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 6 0 12Z" fill="#83ffdf"/></marker>
+      </defs>${edges.join("")}${nodes.join("")}
+      ${narrow.matches?"":`<text x="380" y="171" class="cue">DAY 21  /  VOLATILE MARKET</text>
+      <text x="380" y="200" class="sub">Read history → decide → write outcome → repeat</text>`}`;
+    for (const node of circuit.querySelectorAll("[data-step]")) {
+      const choose = () => {pauseLoop(); showStep(Number(node.dataset.step))};
+      node.addEventListener("click",choose);
+      node.onkeydown = e => {
+        if (e.key==="Enter" || e.key===" ") {e.preventDefault(); choose()}
+      };
+    }
+    showStep(step);
+  }
+  function showStep(index) {
+    step = (index+cycleSteps.length)%cycleSteps.length;
+    const [, ,time,title,job,output,transport,page] = cycleSteps[step];
+    circuit.querySelectorAll(".line").forEach((edge,i)=>edge.classList.toggle("current",i===step));
+    circuit.querySelectorAll("[data-step]").forEach((node,i)=>node.setAttribute("aria-pressed",i===step));
+    byId("handoff").innerHTML = `<span class="badge">Step ${step+1} / 6 · ${time}</span><h2>${title}</h2><p>${job}</p>
+      <dl><dt>Output</dt><dd>${output}</dd><dt>To ${cycleSteps[(step+1)%6][0]}</dt><dd>${transport}</dd></dl>
+      <a href="#${page}">Explore ${pages[page].toLowerCase()} &rarr;</a>`;
+  }
+  function pauseLoop() {
+    clearInterval(loopTimer);
+    loopTimer = null;
+    circuit.classList.remove("playing");
+    byId("play").textContent = "Play loop";
+  }
+  byId("play").onclick = () => {
+    if (loopTimer) {pauseLoop(); return}
+    circuit.classList.add("playing");
+    byId("play").textContent = "Pause";
+    loopTimer = setInterval(()=>showStep(step+1),5500);
+  };
+  byId("back-step").onclick = () => {pauseLoop(); showStep(step-1)};
+  byId("forward-step").onclick = () => {pauseLoop(); showStep(step+1)};
+  byId("restart").onclick = () => {pauseLoop(); showStep(0)};
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) pauseLoop()});
+  narrow.addEventListener("change",drawLoop);
+  drawLoop();
+  const views = {cycle:"Daily loop",models:"AI access",agents:"Inspect agents"};
+  function showView(view) {
+    pauseLoop();
+    highlight("views",view);
+    for (const id of Object.keys(views)) byId(id).hidden = view!==id;
+  }
+  choices("views",views,showView);
+  showView("cycle");
+  document.querySelectorAll("[data-view]").forEach(a=>a.onclick=()=>showView(a.dataset.view));
+  const modelRoutes = {
+    none:["CSV → pandas → numeric features","Extract explicit fields such as rate and announcement time. Keep ambiguous commentary out of the forecast. This path needs no API key or model download."],
+    omni:["Python → OmniRoute :20128 → selected route","OmniRoute is the gateway, not the trading brain. Use explicit aliases for replay and reserve auto-routing for non-critical public research. Return structured JSON plus provider/model/route metadata; no route may write the ledger or override risk."],
+    local:["Python → OmniRoute → Ollama / llama.cpp → structured JSON","Use the local-private route for private notes or restricted data with zero cloud fallback. On CPU-only laptops, keep local models small (1B–3B quantized via Ollama :11434 or native Windows llama-server.exe :8080) or disable text enrichment."],
+    remote:["Approved excerpt → OmniRoute → free or paid provider API → structured response","Only send an explicitly permitted public excerpt and source IDs. Consumer subscriptions (ChatGPT Go/Plus, Google AI Pro, Antigravity chat) do not grant API credits; use dedicated API keys such as Google AI Studio, Groq, OpenRouter, Alibaba Qwen or Zhipu Z.ai free tiers within their rate and training terms."]
+  };
+  function showModelRoute(id) {
+    highlight("routes",id);
+    const [title,description] = modelRoutes[id];
+    byId("model-path").innerHTML = `<h3>${title}</h3><p>${description}</p>`;
+  }
+  for (const route of byId("routes").children) route.onclick=()=>showModelRoute(route.value);
+  showModelRoute("omni");
+
+  const questions = {
+    nifty:["NIFTY 50","Can US yields add information?","Prior Indian index returns and volume of the selected ETF","US Treasury yield change released overnight","Compare next-session ETF forecasts with and without that change. Do not treat an index as a fillable security."],
+    banks:["Banks","Do RBI announcements affect banks differently?","Prior bank-sector return and volatility","RBI decision versus a documented pre-release expectation","Separate an unexpected change from one that was anticipated. A midday decision cannot influence the morning forecast."],
+    airlines:["Airlines","Does currency exposure amplify fuel costs?","Prior share returns and reported fuel cost share","Oil price change, USD/INR and published hedge disclosures","Compare hedged and unhedged periods. Crude is a proxy, not the airline’s actual fuel price."],
+    technology:["IT exporters","Does overseas demand matter more than currency?","Issuer results and past IT-sector returns","US technology close and published foreign revenue share","Test the interaction with USD/INR. Exclude US sessions that had not closed by the Indian cutoff."]
+  };
+  function showQuestion(id) {
+    highlight("questions",id);
+    const [,question,base,feature,test] = questions[id];
+    byId("research-path").innerHTML = `<h2>${question}</h2><div class="flow">
+      <div class="branch"><h3>1 · Local baseline</h3><p>${base}</p></div>
+      <div class="branch"><h3>2 · Candidate signal</h3><p>${feature}</p></div>
+      <div class="branch"><h3>3 · Dated comparison</h3><p>${test}</p></div></div>`;
+  }
+  choices("questions",labels(questions),showQuestion);
+  showQuestion("nifty");
+  const sources = [
+    ["india","Prices, volumes & trading days","Daily / exchange calendar","Use historical cash-market files for the actual instrument. Match exchange, series, identifier and holiday calendar. Never fill a missing session with an invented trade.",{"NSE reports":"https://www.nseindia.com/all-reports","BSE":"https://www.bseindia.com/"}],
+    ["india","Filings & corporate actions","Event / quarterly","Use release times for financial results, splits and dividend notices. Check issuer filings against exchange disclosures and track corrections.",{"NSE filings":"https://www.nseindia.com/companies-listing/corporate-filings-announcements","BSE announcements":"https://www.bseindia.com/corporates/ann.html"}],
+    ["india","Indices, sectors & volatility","Session / rebalance","Compare the strategy against the appropriate index. Source the historical constituents, sector weights and India VIX rather than applying today’s membership backwards.",{"Nifty Indices":"https://www.niftyindices.com/","NSE":"https://www.nseindia.com/"}],
+    ["india","Foreign and institutional flows","Provisional / final","Separate provisional exchange FII and DII flows from later depository figures. Confirm scope, date and revisions before combining series.",{"NSE activity":"https://www.nseindia.com/reports/fii-dii","NSDL FPI":"https://www.fpi.nsdl.co.in/"}],
+    ["policy","Rates, liquidity & FX","Release dependent","Use RBI policy announcements, money-market rates, banking statistics and permitted currency data. A reference fixing is not an executable FX quote.",{"RBI":"https://www.rbi.org.in/","DBIE":"https://data.rbi.org.in/DBIE/"}],
+    ["policy","Inflation, production & GDP","Monthly / quarterly","Use the release calendar, units, base year and original vintage. Never attach GDP to a market day just because the reporting quarter ended.",{"MoSPI":"https://www.mospi.gov.in/","World Bank":"https://data.worldbank.org/"}],
+    ["policy","Budgets, rules & taxation","Event driven","Track the announcement and effective dates separately. Classify affected sectors and confirm the final text before testing a news-based feature.",{"Union Budget":"https://www.indiabudget.gov.in/","PIB":"https://pib.gov.in/","SEBI":"https://www.sebi.gov.in/"}],
+    ["global","US rates & currency history","Daily vs weekly","The Fed’s H.15 is posted at 16:15 US Eastern on publication days. H.10 normally releases the prior week’s FX observations on Monday, not daily in real time.",{"Fed H.15":"https://www.federalreserve.gov/releases/h15/","Fed H.10":"https://www.federalreserve.gov/releases/h10/"}],
+    ["global","Economic surprises & revisions","Release dependent","Check the vintage available at decision time. Use original, authorised sources for model data. FRED has separate machine-learning restrictions, even for otherwise public series.",{"FRED terms":"https://fred.stlouisfed.org/legal/","ALFRED":"https://alfred.stlouisfed.org/","FOMC":"https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}],
+    ["global","Oil, energy & commodities","Daily / weekly / monthly","Check units, benchmark, delivery and publication lag. Use the permitted Brent series or periodic commodity data, not a delayed series presented as a live feed.",{"US EIA":"https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm","World Bank commodities":"https://www.worldbank.org/en/research/commodity-markets"}],
+    ["global","International equities & news","Per session / event","Use an authorised source for global indices and news. Retain first-seen time, syndication IDs and corrections. Check publisher rights before sending text to a language model.",{"NYSE calendar":"https://www.nyse.com/markets/hours-calendars","US filings":"https://www.sec.gov/edgar/search/"}],
+    ["india","Feed rights & test environments","Before integration","Upstox permits private research and virtual trading, not displaying its data to other users. A sandbox is not a price source. FYERS and Kite restrict simulation.",{"Upstox policy":"https://upstox.com/developer/api-documentation/api-usage-policy/","Groww candles":"https://groww.in/trade-api/docs/curl/backtesting","Dhan plans":"https://docs.dhanhq.co/markdown/api/v2/feature-matrix.md","Angel One":"https://www.angelone.in/knowledge-center/smartapi/detailed-introduction-to-smartapi"}]
+  ];
+  const sourceTypes = {all:"All",india:"Indian markets",policy:"Economy & policy",global:"Global"};
+  function showSources(group) {
+    highlight("source-types",group);
+    byId("source-list").innerHTML = sources.filter(([type])=>group==="all" || type===group)
+      .map(([type,title,frequency,job,links])=>`<article class="card stack"><div><span class="badge ${type==="global"?"purple":type==="policy"?"blue":""}">${frequency}</span>
+        <h3>${title}</h3><p>${job}</p></div>
+        <div class="row">${Object.entries(links).map(([label,url])=>`<a href="${url}" target="_blank" rel="noreferrer">${label} &nearr;</a>`).join("")}</div></article>`).join("");
+  }
+  choices("source-types",sourceTypes,showSources);
+  showSources("all");
+  function receipt(rows) {
+    return rows.map(([label,value]) => `<div class="bar receipt"><span>${label}</span><strong>${value}</strong></div>`).join("");
+  }
+  function renderCases(mode) {
+    highlight("contexts",mode);
+    highlight("queries",mode);
+    const late = mode==="late";
+    const eligible = records.filter(r => r.day<21 && r.mode===mode);
+    const headings = ["Case","Context","Forecast / share","Move / share","Retrieval result"];
+    byId("matches").innerHTML = `<div class="table"><table>
+      <thead><tr>${headings.map(name=>`<th>${name}</th>`).join("")}</tr></thead>
+      <tbody>${records.map(r => {
+        const hit = eligible.includes(r);
+        const reason = r.day>=21?"Future date":late?"No valid snapshot":hit?"Match":"Other context";
+        const cells = [`Day ${r.day}`,contexts[r.mode],money(r.forecast),r.day<21?money(r.actual):"Hidden",reason];
+        return `<tr class="${hit?"selected":""}">${cells.map((value,i) => `<td data-label="${headings[i]}">${value}</td>`).join("")}</tr>`;
+      }).join("")}</tbody></table></div>`;
+    const start = 100000, price = 500, qty = 10, fee = 12, base = 3;
+    const skip = !eligible.length;
+    function estimate(cases,cash) {
+      const miss = cases.reduce((sum,r) => sum+r.forecast-r.actual,0)/cases.length;
+      const expected = (base-miss)*qty-2*fee;
+      return {miss,expected,trade:expected>0 && cash>=qty*price+fee};
+    }
+    const {miss,expected,trade} = skip ? {trade:false} : estimate(eligible,start);
+    const afterBuy = trade ? start-qty*price-fee : start;
+    const close = mode==="calm"?500:502;
+    const end = trade ? afterBuy+qty*close-fee : start;
+    const next = skip ? null : estimate([...eligible,{forecast:base,actual:close-price}],end);
+    const trace = [
+      ["Research","Freeze the morning snapshot",late
+        ?"A required release arrived at 09:10, after the 09:00 cutoff. The data check blocks the run. The agent cannot quietly use the later value."
+        :`The synthetic signal arrived at 08:45. The snapshot is tagged <b>${contexts[mode].toLowerCase()}</b>. The same toy model predicts a ₹3 rise per share in both valid scenarios.`],
+      ["Recall","Find similar settled decisions",skip
+        ?"No valid snapshot means no case lookup. The agent must not substitute a different market context."
+        :`Days ${eligible.map(r => r.day).join(" and ")} match. On average the model overestimated the rise by <b>${money(miss)} per share</b> (forecast minus actual). Only earlier results count.`],
+      ["Forecast","Account for previous mistakes",skip?"No forecast is recorded. Missing information is not a zero return."
+        :`This illustrative rule subtracts the historical error. (${money(base)} − ${money(miss)}) × ${qty} shares − ${money(2*fee)} costs = <b>${money(expected)} estimated net</b>. Save that estimate before revealing the closing price.`],
+      ["Risk & simulation",trade?"Simulate a fully funded trade":"Do not open a position",skip?"Record the data failure and leave the virtual balance unchanged."
+        :trade?`The adjusted estimate is positive and cash covers the cost. Simulate ${qty} shares at ${money(price)} each, plus ${money(fee)} entry fees. No real order is sent.`
+        :"The estimate does not cover costs. The agent records a skip, not a loss. Without the matched history, the initial forecast would have implied a ₹6 gain."],
+      ["After close","Append the outcome",skip?"Log an unavailable sample and investigate the source. Exclude this run from training."
+        :`The fictional close is ${money(close)}. ${trade?`Selling returns ${money(close*qty-fee)} after exit fees. The simulated result is ${money(end-start)}.`:"Record the observed move for scoring, but no fees, gain or loss go into the cash ledger."} Attach it to day 21 without editing the original forecast.`],
+      ["Learning","Queue the next experiment",skip?"Check the feed schedule before the next run. Do not train the model to interpret missing data as a negative move."
+        :"Test whether correcting past errors by market context works on many unseen days. Keep the current paper model until a candidate passes the automatic checks."]
+    ];
+    byId("run").innerHTML = `<div class="split">
+      <div class="stack">${trace.map(([stage,title,text],i) => `<div class="event">
+        <div class="num ${i===0?"chip":i<5?"blue":"purple"}">${i+1}</div>
+        <div class="card"><div class="eyebrow">${stage}</div><h3>${title}</h3><p>${text}</p></div></div>`).join("")}</div>
+      <aside class="stack">
+        <div class="card dark"><span class="badge ${trade?"":"amber"}">Automatic decision</span>
+          <div class="stat">${skip?"Block stale input":trade?"Simulate 10 shares":"Skip this trade"}</div>
+          <p>${skip?"No usable evidence":trade?"The estimated move covers both charges.":"The retrieved errors changed the decision."}</p></div>
+        <div class="card"><h2>Forecast before close</h2>${receipt([
+          ["Initial estimate",skip?"Not made":money(base*qty)+" gross"],
+          ["Past overestimate",skip?"Not used":money(miss*qty)],
+          ["Assumed costs",skip?"Not used":money(2*fee)],
+          ["Estimated net",skip?"Not scored":money(expected)]
+        ])}</div>
+        <div class="card"><h2>Virtual cash ledger</h2>${receipt([
+          ["Starting cash",money(start)],["After entry",money(afterBuy)],["Shares held",trade?qty:0],
+          ["After close · 0 shares",money(end)],["Realised paper result",money(end-start)]
+        ])}<p class="small">Fees are illustrative. Fill prices already include slippage. Skipping incurs no fees.</p></div>
+        <div class="card"><h3>What persists in the design?</h3><p>Snapshot, case IDs, estimate, decision, fees, outcome and model version. This browser demonstration uses fixed examples and does not save changes.</p></div>
+      </aside></div>
+      <div class="card dark stack">
+        <h2>Next morning: what changes without you?</h2>
+        ${skip?`<p>The agent logs the late release, not a fabricated forecast error. It checks for fresh inputs on the next scheduled run. No new training case is added.</p>`:
+          `<div class="flow">
+            <div class="branch"><h3>1. Remember</h3><p>Day 21: raw forecast ${money(base)}, actual move ${money(close-price)} per share. Append the difference of ${money(base-(close-price))} to the ${contexts[mode].toLowerCase()} cases.</p></div>
+            <div class="branch"><h3>2. Recall again</h3><p>On day 22, assume the same conditions and raw forecast. With ${eligible.length+1} settled cases the average error ${next.miss===miss?"remains":"increases to"} ${money(next.miss)} per share.</p></div>
+            <div class="branch"><h3>3. ${next.trade?"Simulate":"Skip"} automatically</h3><p>${next.expected===expected?`The estimate remains ${money(expected)} after costs. The new observation supports the previous decision.`:`After correction and costs, the estimate changes from ${money(expected)} to ${money(next.expected)}. Memory changes the decision without replacing the model.`}</p></div>
+          </div>`}
+        <p>Try <strong>Calm market</strong> to see how a recorded loss changes the next decision. This is memory-based adjustment. The <a style="color:#9aebda" href="#learning">learning loop</a> separately tests new models.</p>
+      </div>`;
+  }
+  choices("contexts",contexts,renderCases);
+  choices("queries",contexts,renderCases);
+  renderCases("volatile");
+
+  const trials = {
+    improve:{label:"Stronger evidence",days:180,error:0.209,drawdown:4,net:820,shadow:true},
+    weak:{label:"Higher return, more risk",days:180,error:0.22,drawdown:8,net:1250,shadow:true},
+    short:{label:"Too little data",days:23,error:0.19,drawdown:2,net:650,shadow:false},
+    drift:{label:"Deterioration",days:180,error:0.268,drawdown:10,net:-450,shadow:false}
+  };
+  function renderTrial(id) {
+    highlight("experiments",id);
+    const t = trials[id];
+    const checks = [
+      [t.days>=120,`${t.days} test days · require at least 120`],
+      [t.error<0.235,"Lower probability error than 0.235"],
+      [t.drawdown<=5,"Peak-to-trough loss no greater than 5%"],
+      [t.net>500,"Net result above the current model’s ₹500"],
+      [t.shadow,"Independent parallel paper test passed"]
+    ];
+    const revert = id==="drift" && t.drawdown>8;
+    const promote = !revert && checks.every(([pass]) => pass);
+    const result = revert?"Revert to model A":promote?"Use model B next run":"Keep model A";
+    const reason = revert?"B was active. Its monitored 10% drawdown crossed the separate 8% rollback limit. Restore the last validated version."
+      :promote?"All comparison checks passed. Register B for future simulations and retain A as the fallback."
+      :"One or more checks failed. Save the experiment and its evidence. Do not replace the active version.";
+    const metrics = [
+      ["Probability error · lower is better",0.235,t.error,0.30,v => v.toFixed(3)],
+      ["Maximum drawdown · lower is better",5,t.drawdown,12,v => v+"%"],
+      ["Net result after costs · higher is better",500,t.net,1300,money]
+    ];
+    byId("comparison").innerHTML = `<div class="grid two">
+      <div class="chart"><h3>${revert?"A: fallback vs B: active":"A: current vs B: candidate"}</h3>
+        ${metrics.map(([label,a,b,scale,format]) => `<div><b>${label}</b>${[a,b].map((value,i) =>
+          `<div class="metric"><span>Model ${i?"B":"A"}</span><div class="track"><i style="width:${Math.abs(value)/scale}%;${value<0?"background:#bc5a32":""}"></i></div>
+          <strong>${format(value)}</strong></div>`).join("")}</div>`).join("")}
+        <p class="small">Probability error is the average squared difference between each predicted probability and the observed 0 or 1 outcome. Bar length represents magnitude; an orange net result is a loss.</p>
+      </div>
+      <div><div class="eyebrow">${revert?"Monitoring after deployment":"Fixed comparison checks"}</div>
+        ${checks.map(([pass,label]) => `<div class="check"><span class="badge ${pass?"":"amber"}">${pass?"Pass":"Fail"}</span>${label}</div>`).join("")}
+        <div class="stat ${promote?"good":"warn"}">${result}</div><p>${reason}</p>
+      </div></div>`;
+  }
+  choices("experiments",Object.fromEntries(Object.entries(trials).map(([key,t]) => [key,t.label])),renderTrial);
+  renderTrial("improve");
+
+  // Each point is a change in rupees for the same number of fictional shares.
+  const moves = [120,-150,60,85,-75,130,-95,-40,115,50];
+  const activeDays = [1,3,4,5,6,8,9,10];
+  function renderDashboard() {
+    const fee = byId("fees").valueAsNumber;
+    byId("charge").textContent = money(fee);
+    const strategy = [0], benchmark = [0];
+    let peak = 100000, drawdown = 0, wins = 0;
+    const rows = moves.map((move,i)=>{
+      const day = i+1, active = activeDays.includes(day);
+      const net = active ? move-fee : 0;
+      strategy.push(strategy[i]+net);
+      benchmark.push(benchmark[i]+move-(day===moves.length ? fee : 0));
+      const cash = 100000+strategy[day];
+      peak = Math.max(peak,cash);
+      drawdown = Math.max(drawdown,100*(peak-cash)/peak);
+      if (net>0) wins++;
+      return [day,active?"Trade":"Skip",money(move),money(active?fee:0),money(net),money(cash)];
+    });
+    const net = strategy.at(-1), relative = net-benchmark.at(-1), costs = fee*activeDays.length;
+    const stats = [["Strategy net",money(net)],["Versus holding",money(relative)],["Worst drawdown",drawdown.toFixed(3)+"%"],["Profitable trades",`${wins} / ${activeDays.length}`]];
+    byId("summary").innerHTML = stats.map(([text,value])=>`<div class="card"><small>${text}</small><div class="stat">${value}</div></div>`).join("");
+    const low = Math.floor(Math.min(...strategy,...benchmark)/100)*100;
+    const high = Math.ceil(Math.max(...strategy,...benchmark)/100)*100;
+    const x = i=>80+i*53, y = v=>245-215*(v-low)/(high-low);
+    const curve = (series,color,dash) => `<polyline fill="none" stroke="${color}" stroke-width="4" stroke-linejoin="round"
+      stroke-dasharray="${dash}" points="${series.map((v,i)=>`${x(i)},${y(v)}`).join(" ")}"/>
+      <circle cx="${x(moves.length)}" cy="${y(series.at(-1))}" r="6" fill="${color}"/>`;
+    const ticks = [...new Set([low,0,high])];
+    byId("equity").innerHTML = ticks.map(t=>`<text x="65" y="${y(t)+6}" text-anchor="end">${t}</text>
+        <path d="M80 ${y(t)}h530" stroke="${t===0?"#879caf":"#d8e1e9"}" stroke-width="1.5"/>`).join("") +
+      [0,2,4,6,8,10].map(i=>`<text x="${x(i)}" y="280" text-anchor="middle">${i?"D"+i:"Start"}</text>`).join("") +
+      curve(benchmark,"#7651ae","10 6")+curve(strategy,"#007866","none");
+    byId("attribution").innerHTML = receipt([
+      ["Before costs",money(net+costs)],["All strategy costs",money(costs)],["Net if held",money(benchmark.at(-1))],
+      ["Final strategy cash",money(100000+net)]
+    ]);
+    const columns = ["Day","Decision","Market move","Cost","Net","Cash"];
+    byId("daily").innerHTML = `<table><thead><tr>${columns.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${rows.map(row=>`<tr>${row.map((v,i)=>`<td data-label="${columns[i]}">${v}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+  byId("fees").oninput = renderDashboard;
+  renderDashboard();
+
+  const budgetFields = {
+    setup:["One-time equipment / setup (₹)",10000000],
+    hosting:["VPS per month (₹)",1000000],
+    data:["Data & news per month (₹)",1000000],
+    api:["Hosted model per month (₹)",1000000],
+    backup:["Storage & backups per month (₹)",1000000],
+    watts:["Additional local watts",10000],
+    hours:["Hours per day",24],
+    tariff:["Power tariff (₹ per kWh)",1000]
+  };
+  const plans = {
+    basic:["Existing PC","Fictional trades and public macro files. Assumes no extra powered-on time, account fees or new hardware. Enter additional wattage if the work raises consumption.",{}],
+    feed:["₹499 data plan","Budget example only: ₹499 per month before any taxes or account charges. If 18% GST applies on top, enter ₹588.82 under data. Paying for access does not grant simulation rights.",{data:499}],
+    local:["Local + AI","Example only: a local model on an existing PC adds 60 W for five hours daily at ₹8/kWh, plus ₹100 for backup. No paid API.",{watts:60,hours:5,tariff:8,backup:100}],
+    cloud:["VPS + services","Illustrative monthly allowances: a remote server, permitted data, a hosted model and backups. Replace with actual quotes. The local PC can stay off.",{hosting:2200,data:1000,api:500,backup:200}]
+  };
+  const budget = byId("budget");
+  budget.innerHTML = Object.entries(budgetFields).map(([key,[label,max]])=>
+    `<label>${label}<input type="number" required name="${key}" min="0" max="${max}" step="0.01"></label>`).join("");
+  function updateBill() {
+    const bill = byId("invoice");
+    const invalid = budget.querySelector(":invalid");
+    if (invalid) {
+      bill.innerHTML = `<p class="notice">${budgetFields[invalid.name][0]}: enter a number from 0 to ${invalid.max} with at most two decimal places.</p>`;
+      return;
+    }
+    const {setup,hosting,data,api,backup,watts,hours,tariff} =
+      Object.fromEntries([...budget.elements].map(field=>[field.name,field.valueAsNumber]));
+    const kWh = watts*hours*30/1000;
+    const power = Math.round(kWh*tariff*100)/100;
+    const items = [["Hosting",hosting,"#2d60a7"],["Data rights",data,"#7651ae"],["Hosted AI",api,"#bd6a1f"],["Backup",backup,"#467c89"],["Electricity",power,"#007866"]];
+    const monthly = Math.round(items.reduce((sum,[,n])=>sum+n,0)*100)/100;
+    let angle = 0;
+    const segments = monthly ? items.map(([,n,color])=>{
+      const start = angle;
+      angle += 360*n/monthly;
+      return `${color} ${start}deg ${angle}deg`;
+    }).join(",") : "#e1ebef 0deg 360deg";
+    bill.innerHTML = `<div class="ring" style="background:conic-gradient(${segments})"><div>
+      <small>Per month</small><strong id="monthly">${money(monthly)}</strong></div></div>
+      <div class="cost-key">${items.map(([name,amount,color])=>`<div class="bar receipt"><span class="row"><i class="swatch" style="--color:${color}"></i>${name}</span><strong>${money(amount)}</strong></div>`).join("")}</div>
+      <p class="small">${watts} W × ${hours} h × 30 days ÷ 1,000 = ${Number(kWh.toFixed(4))} kWh. Multiply by ${money(tariff)}/kWh. The ring excludes one-time costs.</p>
+      <div class="junction">${receipt([["One-time setup",money(setup)],["First month",money(setup+monthly)],["Year 1 · setup + 12 months",money(setup+12*monthly)]])}</div>`;
+  }
+  function choosePlan(id) {
+    highlight("plans",id);
+    const [,note,values] = plans[id];
+    byId("plan-note").textContent = note;
+    for (const field of budget.elements) field.value = values[field.name] ?? 0;
+    updateBill();
+  }
+  choices("plans",labels(plans),choosePlan);
+  choosePlan("basic");
+  budget.oninput = () => {
+    highlight("plans","");
+    byId("plan-note").textContent = "Custom estimate. Select an example above to restore its values.";
+    updateBill();
+  };
+
+  // Each entry describes one choice, its build stage, access, job and connection.
+  const directory = {
+    "Development & local runtime":[
+      ["Windows Python + venv","Start","Existing PC","Run the worker, LangGraph, DuckDB and tests natively on Windows.","Use py -3.13 and .venv\\Scripts\\python.exe. Keep services on localhost while the first paper workflow is validated."],
+      ["WSL2 + Ubuntu","Alternative","Existing PC","Run Linux tools and optional containers in the Linux filesystem.","Use only if a later dependency genuinely needs Linux. It is not required for the selected Windows-native path."],
+      ["VS Code","Start","Free editor","Edit code, set breakpoints and read Markdown.","Open E:\\workspace\\agentic-trading-lab natively on Windows (or in WSL if using Linux containers). The editor is not the process that runs unattended jobs."],
+      ["Git","Start","Open source","Version code, prompts, tests and sanitised workflow exports.","Record a revision with each experiment. Do not commit credentials, personal journals or restricted datasets."],
+      ["Python + venv","Start","Open source","Run the research, paper accounting and learning steps as testable functions.","A virtual environment isolates packages. A single local program is enough for the first replay."],
+      ["Docker Engine + Compose","Connect","Open source","Start independent services together and give them persistent volumes.","Optional on Windows (Docker Desktop) or Linux/WSL2 if containerising services later; not required for the Windows-native starter."],
+      ["Copilot custom agents","Alternative","Optional Copilot access","Use the existing paper-analyst and paper-reviewer profiles for manual cross-checks.","These are chat instructions, not installed models or scheduled workers. The example can also be calculated by hand."]
+    ],
+    "Scheduling & agent handoffs":[
+      ["cron","Extend","Linux scheduler","Launch one command on a timetable.","Choose this for a daily batch on an awake PC. Python still checks the Indian market holiday calendar."],
+      ["APScheduler","Alternative","Open source","Schedule jobs inside the Python process.","Choose instead of cron if jobs need application state, time zones and missed-run handling."],
+      ["n8n","Connect","Free personal use; source-available","Schedule runs, call FastAPI, inspect inputs, retry status checks and notify on failures.","Selected visual scheduler. It calls Python and never writes the paper ledger directly. Export workflows without credentials."],
+      ["Node-RED","Alternative","Open source","Launch one job per eligible session and inspect the handoffs.","Compatible alternative to n8n. Use only one scheduler and retry with the same run ID."],
+      ["LangGraph","Connect","Open-source library","Coordinate conditional agent steps, loops, checkpoints and resumable state in code.","Selected inner orchestrator. Its checkpoints are workflow state, not the accounting ledger or long-term lessons."],
+      ["FastAPI","Connect","Open source","Expose Python functions and LangGraph runs as internal HTTP endpoints.","Lets n8n request a simulation or its status. A single Python process can call functions directly."],
+      ["MCP","Later","Open protocol","Present selected tools to compatible AI applications through a standard interface.","Offer read-only lookups of authorised research. It is neither an AI model nor memory storage."],
+      ["Redis","Later","Licence depends on version","Cache short-lived values or coordinate work between workers.","Only useful at larger scale. Keep the authoritative ledger and experiment results in durable storage."]
+    ],
+    "Second brain & storage":[
+      ["CSV / Parquet","Start","Open formats","Store frozen inputs and preserve their publication timestamps.","Begin with simple CSV files. Parquet is more efficient for many historical series."],
+      ["SQLite + FTS5","Alternative","Public domain","Run isolated database exercises or local tests.","Not the shared ledger. Exercise PostgreSQL transactions and retry behaviour against PostgreSQL itself."],
+      ["Markdown vault","Start","Plain text","Write journal entries, research summaries and links to decision records.","Your durable second brain remains readable with a text editor. Back up private notes separately from Git."],
+      ["Obsidian","Alternative","Free app; proprietary","Browse Markdown links, backlinks and a graph of related lessons.","Optional human viewer/editor for vault/lessons/; Windows Obsidian opens the folder directly without WSL or Docker. Not the database, trading engine or retrieval service."],
+      ["Joplin","Alternative","Open source","Organise notes in an open-source notebook app.","Use explicit Markdown imports and exports. Do not assume its internal notebook is an Obsidian folder."],
+      ["DuckDB","Start","Open source","Query years of prices and economic releases locally.","Build reproducible research snapshots from CSV or Parquet. Do not record fills here."],
+      ["RAG + embeddings","Extend","Technique; model terms vary","Retrieve relevant notes after exact time and status filters. Embeddings represent text similarity numerically.","Begin with SQL and keyword search. Add semantic search only when measured recall improves. Require evidence IDs and cutoff metadata."],
+      ["NetworkX","Extend","Open source","Represent links between issuers, commodities, sectors and policies.","Propose relationships for testing. An edge is not proof of impact or direction."],
+      ["PostgreSQL","Start","Open source","Keep LangGraph checkpoints, event envelopes, retrieval metadata, the paper ledger, decisions and settled cases.","Use transactions, unique event keys, full-text search and optional pgvector. Give Streamlit and agents least-privilege access; only the simulator writes accounting entries."]
+    ],
+    "Analysis, forecasting & simulation":[
+      ["Python paper simulator","Start","Project code to build","Model cash, holdings, costs, risk checks and skipped positions.","Begin with the fictional example and verify final cash. No broker SDK or order endpoint is needed."],
+      ["pandas","Start","Open source","Read and align historical tables without leaking later data.","Normalize time zones and join only observations available at the simulated decision time."],
+      ["NumPy","Start","Open source","Calculate returns, changes, distributions and rolling statistics.","Supplies numeric arrays for pandas and model libraries. No external AI call."],
+      ["scikit-learn","Start","Open source","Train a baseline classifier and compare probability errors.","Fit only on earlier periods. Cluster market conditions separately if useful. Save the preprocessing steps with the model."],
+      ["statsmodels","Extend","Open source","Estimate statistical relationships and inspect residuals.","Test whether a new input contributes beyond existing features. Correlation alone is not causation."],
+      ["TA-Lib / ta","Alternative","Open-source libraries","Calculate indicators such as RSI, MACD and moving averages.","Pick one library. Compare against a hand calculation and exclude observations lacking enough history."],
+      ["Backtrader","Alternative","Open source","Replay historical bars through a strategy and simulated broker.","Alternative to a custom backtest engine. Match timing, costs and fill assumptions to the paper ledger."],
+      ["LightGBM / XGBoost","Extend","Open source","Fit tree-based models to nonlinear interactions among signals.","Test LightGBM first against logistic regression. XGBoost is an alternative, not a required second model."],
+      ["Gymnasium","Later","Open source","Define states, actions, resets and rewards in a historical simulator.","This is the robotics-style environment. Include cash and transaction costs; hide future observations."],
+      ["Stable-Baselines3","Later","Open source","Train reinforcement learning policies in a Gymnasium environment.","Compare with simple strategies on unseen dates. Do not allow the learner to change rewards or bypass risk limits."]
+    ],
+    "Language models & AI access":[
+      ["OmniRoute","Connect","Open source (MIT)","Expose one local OpenAI-compatible gateway with explicit private/public routes and provider metadata.","Selected gateway for now. Use auto-routing only for non-critical public research; pin route aliases for replay. Keep private data on the local route."],
+      ["Ollama / llama.cpp","Alternative","Open-source runtime; model terms vary","Run compatible quantized GGUF/local models on your own PC via Ollama (:11434) or native llama-server.exe (:8080).","Optional private route behind OmniRoute with zero cloud fallback. On CPU-only laptops (~16 GB RAM), 7B+ models are slow; limit to 1B–3B or keep text enrichment off."],
+      ["GitHub Copilot SDK / CLI","Alternative","Plan and usage limits","Access a supported Copilot agent runtime programmatically.","An optional adapter, distinct from the manual VS Code roles. Note that the separate GitHub Models catalog/API was retired on 30 Jul 2026."],
+      ["Gemini Developer API / AI Studio","Alternative","Permanent rate-limited free tier","Send permitted public text to Flash/Flash-Lite models with a free Google AI Studio key.","Google AI Pro, Antigravity chat and Gemini CLI are not unlimited API access. Free-tier prompts may be logged for training outside EEA/UK/CH—never send private notes."],
+      ["OpenAI API / GPT","Alternative","Pay-as-you-go service","Provide hosted language reasoning through a separate OpenAI Platform API balance.","ChatGPT Go and Plus consumer plans include no API credits. Do not send private records or restricted market content."],
+      ["Anthropic API / Claude","Alternative","Metered service","Provide an alternative model for structured report analysis.","A consumer Claude plan does not imply unrestricted API access. Any claims should cite their input evidence."],
+      ["Groq / OpenRouter / Qwen / Z.ai","Alternative","Free tiers with rate/token caps","Route public research across free tiers (Groq, OpenRouter :free, Alibaba Qwen free quota, Zhipu GLM-Flash) behind OmniRoute.","Check each provider's current RPM/RPD/TPM caps, region/billing toggles and data-logging terms. Never use free external APIs for private vault notes or licensed market feeds."],
+      ["LiteLLM","Alternative","Open-source core","Replace OmniRoute behind the same OpenAI-compatible model boundary if explicit Python routing and budgets become more important.","Keep it as a swappable gateway, not a second router in front of OmniRoute. Never silently reroute local data to a hosted model."]
+    ],
+    "Dashboard, evaluation & operations":[
+      ["Streamlit","Connect","Open source","Show an interactive dashboard for forecasts, drawdown and decision history.","Read saved outputs by run ID. Refreshing the dashboard must not trigger another paper trade."],
+      ["MLflow","Start","Open-source option","Compare experiment parameters, scores and model artefacts.","Record the first baseline as well as rejected candidates. Link versions to snapshots and paper books."],
+      ["Langfuse","Later","Self-hosted core available","Trace model calls, latency, token usage and retrieved context.","Useful for diagnosing an AI step. Redact private content; never treat a trace as the accounting ledger."],
+      ["Grafana","Later","Open-source option","Graph operational metrics such as delay, faults, memory and disk use.","Add a metrics source first. Alert on stale data or recurring failures rather than relying on manual observation."],
+      ["Prometheus","Later","Open source","Collect timing, resource and health measurements from an instrumented worker.","Grafana can query these metrics. Do not put private notes, credentials or unique trade IDs into metric labels."],
+      ["Telegram / email","Later","External service terms","Notify you of stopped runs, model changes and daily summaries.","Keep notifications optional and minimal. They are not approvals. No sensitive notes or credentials."],
+      ["Tailscale","Later","Plan terms vary","Allow private remote access to a hosted dashboard.","Use only when remote access is needed. Do not expose an unauthenticated workflow editor publicly."],
+      ["Cloud VPS","Later","Recurring infrastructure cost","Run the same workload while your own PC is off.","Compare AWS Lightsail, DigitalOcean, Vultr, Hetzner, Hostinger or Oracle Cloud by region, backup and measured capacity. No VPS needed to start."]
+    ],
+    "Markets, releases & data rights":[
+      ["NSE / BSE + issuer reports","Source","Check data licences","Study Indian prices, sector indices, India VIX, institutional flows, corporate actions and results.","Use authorised files and publication times. Check rights for automation, replay, storage and any external model use."],
+      ["RBI / DBIE","Source","Official releases","Track Indian monetary policy, banking data and currency series.","Use the original announcement timestamp and the appropriate historical vintage, not a later correction."],
+      ["MoSPI / PIB / SEBI","Source","Official releases","Track economic indicators, government policy and regulatory changes.","Separate announcement date from effective date and source interpretation from the actual rule."],
+      ["Federal Reserve H.15 / H.10","Source","Official releases","Study US interest rates and currency releases.","H.10 publishes previous-week observations later. Check release times and convert to IST before replay."],
+      ["FRED / ALFRED","Source","Use restrictions","Find economic series and historical vintages.","Check both platform and series restrictions. Use permitted original releases, not FRED downloads, for model training."],
+      ["US EIA / World Bank","Source","Dataset terms vary","Study energy prices, supplies and slower-moving macroeconomic trends.","Distinguish daily energy indicators from monthly or annual structural measures."],
+      ["Licensed news / global markets","Source","May require payment","Observe global equities, oil, gold, currencies, trade policy and geopolitical events.","Track source, delay and revisions. Deduplicate repeated news. A headline is a possible signal, not a trading instruction."],
+      ["Upstox API + Sandbox","Source","Account required","Use read-only history and live data for private paper research under the API policy.","The sandbox only tests supported API interactions. Verify actual coverage and keep the data private."],
+      ["Angel One SmartAPI","Source","Account required","Investigate free NSE history and streaming if already a client.","Confirm data depth, retention, ML and private paper use before connecting."],
+      ["DhanHQ","Source","Data subscription","Evaluate advertised daily history since inception and five years of active intraday history.","Free trading APIs are not the data plan. Confirm standalone collection and paper rights first."],
+      ["Groww","Source","Paid API","Compare snapshot, candle and streaming support.","Resolve the conflicting history descriptions and API terms before subscribing."],
+      ["FYERS","Source","Restricted for this use","Standard and Prime offer different market data limits.","The API terms exclude paper and virtual trading. Do not use either plan for this simulator."],
+      ["Zerodha Kite Connect","Source","Restricted for this use","Broker API discussed for context, not a recommended input for this simulator.","Kite terms prohibit virtual or mock trading apps. Do not use it for this lab. Use authorised files or fictional inputs instead."]
+    ]
+  };
+  const search = byId("search"), category = byId("category"), tier = byId("tier");
+  const hosting = byId("hosting");
+  function accessType([name,stage,access]) {
+    if (stage==="Source") return "Data access";
+    if (["CSV / Parquet","Markdown vault","MCP","RAG + embeddings"].includes(name)) return "Format / method";
+    if (["Cloud VPS","Telegram / email","Copilot custom agents","GitHub Copilot SDK / CLI",
+         "Gemini Developer API / AI Studio","OpenAI API / GPT","Anthropic API / Claude"].includes(name)) return "Provider";
+    if (/^Open[ -]source/.test(access) || ["SQLite + FTS5","cron","Langfuse"].includes(name)) return "Open & local";
+    return "Local / mixed";
+  }
+  const tiers = {Start:"",Connect:"blue",Extend:"blue",Alternative:"purple",Later:"grey",Source:"amber"};
+  const toolNames = Object.values(directory).flat().map(([name]) => name);
+  for (const name of Object.keys(directory)) category.add(new Option(name,name));
+  function renderTools() {
+    const query = search.value.toLowerCase().trim();
+    const exact = toolNames.some(name=>name.toLowerCase()===query);
+    let total = 0, visible = 0;
+    const groups = [];
+    for (const [name,entries] of Object.entries(directory)) {
+      total += entries.length;
+      if (category.value && category.value!==name) continue;
+      const rows = entries.filter(entry => (tier.value==="picks" ? ["Start","Connect"].includes(entry[1]) : !tier.value || tier.value===entry[1]) &&
+        (!hosting.value || hosting.value===accessType(entry)) &&
+        (exact ? entry[0].toLowerCase()===query : (" "+name+" "+entry.join(" ")).toLowerCase().includes(" "+query)));
+      if (!rows.length) continue;
+      visible += rows.length;
+      groups.push(`<section class="card catalogue"><h2>${name}</h2>
+        ${rows.map(([tool,stage,cost,job,why]) => `<article class="entry">
+          <div><h3>${tool}</h3><span class="badge ${tiers[stage]}">${stage}</span></div>
+          <div><p><strong>${job}</strong></p><p class="why">${why}</p></div>
+          <small><b>${accessType([tool,stage,cost])}</b><br>${cost}</small></article>`).join("")}</section>`);
+    }
+    byId("count").textContent = `Showing ${visible} of ${total} tool and source entries`;
+    byId("catalog").innerHTML = groups.join("") || `<p class="notice">No matching entry. Clear the filters or try a shorter name.</p>`;
+  }
+  function showTools(query="",stage="",access="") {
+    category.value = "";
+    tier.value = stage;
+    hosting.value = access;
+    search.value = query;
+    renderTools();
+    if (location.hash!=="#tools") location.hash="tools";
+  }
+  search.oninput = category.onchange = tier.onchange = hosting.onchange = renderTools;
+  byId("clear").onclick = () => showTools();
+  byId("picked-tools").onclick = () => showTools("","picks");
+  byId("starter").onclick = () => showTools("","Start");
+  byId("open-tools").onclick = () => showTools("","","Open & local");
+  byId("inspector").onclick = event => {
+    const link = event.target.closest("[data-find]");
+    if (link) showTools(toolNames.find(name=>name.includes(link.dataset.find)));
+  };
+  renderTools();
+  openPage();
+</script>
+</body>
+</html>
