@@ -1074,9 +1074,9 @@ same API also has a loopback mapping. A successful scrape is not a ledger
 or forecast check.
 
 MLflow tracking and artifacts were verified with a fictional run in an
-isolated test project. The run page showed its parameters and metric, but
-the optional MLflow Assistant endpoints returned HTTP 500 in the pinned
-image; keep 4.1 open while that UI issue is investigated.
+isolated test project, and its healthcheck warms `/graphql` once so
+`mlflow.server.auth` finishes initializing before concurrent UI calls
+reach the optional Assistant endpoints.
 
 Leave `development-gateway` **off during paper runs**. Use the
 [separate gateway check](#gateway-check-51) before configuring providers. The

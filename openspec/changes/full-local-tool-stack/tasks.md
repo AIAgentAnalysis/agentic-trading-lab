@@ -27,7 +27,7 @@ its acceptance checks pass. Do not archive this change early.
 
 ## 4. Experiment review and service monitoring
 
-- [ ] 4.1 Deploy MLflow with a separate tracking database role and local persistent artifacts; verify one fictional replay experiment can be recorded and viewed without ledger-write privileges.
+- [x] 4.1 Deploy MLflow with a separate tracking database role and local persistent artifacts; verify one fictional replay experiment can be recorded and viewed without ledger-write privileges.
 - [ ] 4.2 Add a read-only Streamlit paper review using only curated views; verify it displays run balances, costs, and evidence provenance and cannot mutate ledger rows.
 - [x] 4.3 Add Prometheus scraping for API health/metrics and provision Grafana with a local read-only dashboard; verify targets are healthy and the Grafana UI is loopback-only.
 
