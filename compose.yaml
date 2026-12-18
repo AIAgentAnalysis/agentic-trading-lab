@@ -1,0 +1,86 @@
+services:
+  db:
+    image: pgvector/pgvector:1.0.0-pg17-bookworm
+    environment:
+      POSTGRES_DB: agentic_lab
+      POSTGRES_USER: lab_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+    secrets:
+      - postgres_admin_password
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab_admin -d agentic_lab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - d1_pgdata:/var/lib/postgresql/data
+    networks:
+      - d1_private
+    restart: unless-stopped
+
+  worker:
+    image: agentic-trading-lab-worker:d1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["tools"]
+    environment:
+      ADMIN_DB_URL: postgresql://lab_admin@db:5432/agentic_lab
+      ADMIN_DB_PASSWORD_FILE: /run/secrets/postgres_admin_password
+      LEDGER_DB_URL: postgresql://d1_ledger_login@db:5432/agentic_lab
+      LEDGER_DB_PASSWORD_FILE: /run/secrets/ledger_password
+      RETRIEVAL_DB_URL: postgresql://d1_retrieval_login@db:5432/agentic_lab
+      RETRIEVAL_DB_PASSWORD_FILE: /run/secrets/retrieval_password
+      VAULT_INDEX_DB_URL: postgresql://d1_vault_index_login@db:5432/agentic_lab
+      VAULT_INDEX_DB_PASSWORD_FILE: /run/secrets/vault_index_password
+      DASHBOARD_DB_URL: postgresql://d1_dashboard_login@db:5432/agentic_lab
+      DASHBOARD_DB_PASSWORD_FILE: /run/secrets/dashboard_password
+      MLFLOW_DB_URL: postgresql://d1_mlflow_login@db:5432/agentic_lab
+      MLFLOW_DB_PASSWORD_FILE: /run/secrets/mlflow_password
+      WORKER_API_TOKEN_FILE: /run/secrets/worker_api_token
+    secrets:
+      - postgres_admin_password
+      - ledger_password
+      - retrieval_password
+      - vault_index_password
+      - dashboard_password
+      - mlflow_password
+      - worker_api_token
+    user: "${D1_UID:-1000}:${D1_GID:-1000}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - d1_private
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    init: true
+
+networks:
+  d1_private:
+    internal: true
+
+volumes:
+  d1_pgdata:
+
+secrets:
+  postgres_admin_password:
+    file: ./.secrets/postgres_admin_password
+  ledger_password:
+    file: ./.secrets/ledger_password
+  retrieval_password:
+    file: ./.secrets/retrieval_password
+  vault_index_password:
+    file: ./.secrets/vault_index_password
+  dashboard_password:
+    file: ./.secrets/dashboard_password
+  mlflow_password:
+    file: ./.secrets/mlflow_password
+  worker_api_token:
+    file: ./.secrets/worker_api_token

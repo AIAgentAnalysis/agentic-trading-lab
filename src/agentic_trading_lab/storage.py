@@ -8,70 +8,9 @@ from pathlib import Path
 import sqlite3
 from typing import Protocol
 
+from .db_config import connection_dsn
 from .models import LedgerEvent, RunResult
 from .simulator import IdempotencyConflictError
-
-POSTGRES_SCHEMA_SQL = """
-CREATE TABLE IF NOT EXISTS runs (
-    run_id TEXT PRIMARY KEY,
-    input_hash TEXT NOT NULL,
-    status TEXT NOT NULL,
-    book TEXT NOT NULL,
-    session TEXT NOT NULL,
-    instrument TEXT NOT NULL,
-    cutoff_ist TEXT NOT NULL,
-    mode TEXT NOT NULL,
-    experiment_version TEXT NOT NULL,
-    starting_cash NUMERIC(18, 2) NOT NULL,
-    cash_after_entry NUMERIC(18, 2) NOT NULL,
-    shares_after_entry INTEGER NOT NULL,
-    cash_after_exit NUMERIC(18, 2) NOT NULL,
-    shares_after_exit INTEGER NOT NULL,
-    entry_cost_total NUMERIC(18, 2) NOT NULL,
-    exit_proceeds_net NUMERIC(18, 2) NOT NULL,
-    gross_pnl NUMERIC(18, 2) NOT NULL,
-    total_charges NUMERIC(18, 2) NOT NULL,
-    net_pnl NUMERIC(18, 2) NOT NULL,
-    break_even_exit NUMERIC(18, 2) NOT NULL,
-    reconciled BOOLEAN NOT NULL,
-    paper_only BOOLEAN NOT NULL DEFAULT TRUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS ledger_events (
-    id BIGSERIAL PRIMARY KEY,
-    run_id TEXT NOT NULL REFERENCES runs(run_id),
-    book TEXT NOT NULL,
-    session TEXT NOT NULL,
-    instrument TEXT NOT NULL,
-    decision TEXT NOT NULL,
-    fill_sequence INTEGER NOT NULL,
-    side TEXT NOT NULL,
-    quantity INTEGER NOT NULL,
-    price NUMERIC(18, 2) NOT NULL,
-    charges NUMERIC(18, 2) NOT NULL,
-    cash_delta NUMERIC(18, 2) NOT NULL,
-    cash_after NUMERIC(18, 2) NOT NULL,
-    shares_after INTEGER NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (book, session, instrument, decision, fill_sequence)
-);
-
-CREATE TABLE IF NOT EXISTS run_checkpoints (
-    id BIGSERIAL PRIMARY KEY,
-    run_id TEXT NOT NULL REFERENCES runs(run_id),
-    stage TEXT NOT NULL,
-    recorded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (run_id, stage)
-);
-
-CREATE TABLE IF NOT EXISTS model_pointers (
-    book TEXT PRIMARY KEY,
-    active_version TEXT NOT NULL,
-    recovery_version TEXT,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-"""
 
 SQLITE_SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS runs (
@@ -97,6 +36,7 @@ CREATE TABLE IF NOT EXISTS runs (
     break_even_exit TEXT NOT NULL,
     reconciled INTEGER NOT NULL,
     paper_only INTEGER NOT NULL DEFAULT 1,
+    snapshot_hash TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -193,6 +133,7 @@ def _row_to_result(row: tuple, event_rows: list[tuple], *, replay: bool) -> RunR
         idempotent_replay=replay,
         paper_only=bool(row[21]),
         live_orders_enabled=False,
+        snapshot_hash=str(row[22]) if row[22] is not None else None,
     )
 
 
@@ -207,11 +148,16 @@ class SQLiteTestLedgerStore:
 
     def __init__(self, db_path: str | Path = ":memory:") -> None:
         self._db_path = str(db_path)
-        self._conn = sqlite3.connect(self._db_path, isolation_level=None)
+        self._conn = sqlite3.connect(self._db_path, isolation_level=None, check_same_thread=False)
         self._conn.execute("PRAGMA foreign_keys = ON")
 
     def initialize(self) -> None:
         self._conn.executescript(SQLITE_SCHEMA_SQL)
+        columns = {
+            str(row[1]) for row in self._conn.execute("PRAGMA table_info(runs)").fetchall()
+        }
+        if "snapshot_hash" not in columns:
+            self._conn.execute("ALTER TABLE runs ADD COLUMN snapshot_hash TEXT")
 
     def close(self) -> None:
         self._conn.close()
@@ -223,7 +169,7 @@ class SQLiteTestLedgerStore:
                    mode, experiment_version, starting_cash, cash_after_entry,
                    shares_after_entry, cash_after_exit, shares_after_exit,
                    entry_cost_total, exit_proceeds_net, gross_pnl, total_charges,
-                   net_pnl, break_even_exit, reconciled, paper_only
+                   net_pnl, break_even_exit, reconciled, paper_only, snapshot_hash
             FROM runs WHERE run_id = ?
             """,
             (run_id,),
@@ -262,8 +208,8 @@ class SQLiteTestLedgerStore:
                     mode, experiment_version, starting_cash, cash_after_entry,
                     shares_after_entry, cash_after_exit, shares_after_exit,
                     entry_cost_total, exit_proceeds_net, gross_pnl, total_charges,
-                    net_pnl, break_even_exit, reconciled, paper_only
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    net_pnl, break_even_exit, reconciled, paper_only, snapshot_hash
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     result.run_id,
@@ -288,6 +234,7 @@ class SQLiteTestLedgerStore:
                     str(result.break_even_exit),
                     int(result.reconciled),
                     int(result.paper_only),
+                    result.snapshot_hash,
                 ),
             )
             for ev in result.events:
@@ -352,7 +299,7 @@ class PostgresLedgerStore:
 
     backend_name = "postgresql"
 
-    def __init__(self, dsn: str) -> None:
+    def __init__(self, dsn: str | None = None) -> None:
         self._dsn = dsn
 
     def _connect(self):
@@ -362,13 +309,16 @@ class PostgresLedgerStore:
             raise RuntimeError(
                 "psycopg is not installed. Install optional extra: pip install -e '.[db]'"
             ) from exc
-        return psycopg.connect(self._dsn)
+        dsn = self._dsn or connection_dsn("LEDGER_DB", required=False) or connection_dsn("DATABASE", required=False)
+        if not dsn:
+            raise RuntimeError("PostgreSQL URL is required for the operational paper ledger.")
+        return psycopg.connect(dsn)
 
     def initialize(self) -> None:
-        with self._connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute(POSTGRES_SCHEMA_SQL)
-            conn.commit()
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT to_regclass('public.runs')")
+            if cur.fetchone()[0] is None:
+                raise RuntimeError("PostgreSQL schema is not migrated; run agentic-lab migrate first.")
 
     def _fetch_run(self, cur, run_id: str, *, replay: bool) -> RunResult | None:
         cur.execute(
@@ -377,7 +327,7 @@ class PostgresLedgerStore:
                    mode, experiment_version, starting_cash, cash_after_entry,
                    shares_after_entry, cash_after_exit, shares_after_exit,
                    entry_cost_total, exit_proceeds_net, gross_pnl, total_charges,
-                   net_pnl, break_even_exit, reconciled, paper_only
+                   net_pnl, break_even_exit, reconciled, paper_only, snapshot_hash
             FROM runs WHERE run_id = %s
             """,
             (run_id,),
@@ -420,10 +370,10 @@ class PostgresLedgerStore:
                             mode, experiment_version, starting_cash, cash_after_entry,
                             shares_after_entry, cash_after_exit, shares_after_exit,
                             entry_cost_total, exit_proceeds_net, gross_pnl, total_charges,
-                            net_pnl, break_even_exit, reconciled, paper_only
+                            net_pnl, break_even_exit, reconciled, paper_only, snapshot_hash
                         ) VALUES (
                             %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
+                            %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s
                         )
                         """,
                         (
@@ -449,6 +399,7 @@ class PostgresLedgerStore:
                             result.break_even_exit,
                             result.reconciled,
                             result.paper_only,
+                            result.snapshot_hash,
                         ),
                     )
                     for ev in result.events:
@@ -484,8 +435,15 @@ class PostgresLedgerStore:
                 return replace(result, idempotent_replay=False)
             except psycopg.errors.UniqueViolation as exc:
                 conn.rollback()
+                existing = self.get_run(result.run_id)
+                if existing is not None:
+                    if existing.input_hash == result.input_hash:
+                        return replace(existing, idempotent_replay=True)
+                    raise IdempotencyConflictError(
+                        f"run_id {result.run_id!r} already exists with different inputs."
+                    ) from exc
                 raise IdempotencyConflictError(
-                    f"Duplicate economic event key or run constraint violation: {exc}"
+                    "Duplicate economic event key or run constraint violation."
                 ) from exc
             except Exception:
                 conn.rollback()

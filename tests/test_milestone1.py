@@ -56,12 +56,17 @@ class Milestone1PaperLedgerTests(unittest.TestCase):
         )
 
     def test_retry_same_run_id_is_idempotent(self) -> None:
-        req = RunRequest(run_id="run-idem", trade=self.example_trade)
+        req = RunRequest(
+            run_id="run-idem", trade=self.example_trade, snapshot_hash="sha256:fixture"
+        )
         first = self.service.execute_run(req)
         second = self.service.execute_run(req)
         self.assertFalse(first.idempotent_replay)
         self.assertTrue(second.idempotent_replay)
         self.assertEqual(first.cash_after_exit, second.cash_after_exit)
+        self.assertEqual(first.snapshot_hash, "sha256:fixture")
+        self.assertEqual(second.snapshot_hash, "sha256:fixture")
+        self.assertEqual(self.service.get_run("run-idem").snapshot_hash, "sha256:fixture")
         self.assertEqual(self.service.count_events("run-idem"), 2)
 
     def test_same_run_id_changed_inputs_rejected(self) -> None:

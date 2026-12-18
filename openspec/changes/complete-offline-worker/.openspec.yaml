@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-18
+goal: Deploy one private PostgreSQL/pgvector database and one Python worker
+  image with reproducible migrations, retry-safe accounting, and permission- and
+  time-filtered evidence retrieval.
