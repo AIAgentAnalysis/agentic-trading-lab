@@ -493,10 +493,10 @@
       <div class="card stack">
         <div class="bar"><h2>Where do I start?</h2><a class="btn" href="#workflow">Open the workflow &amp; account guide &rarr;</a></div>
         <div class="entry-route">
-          <span class="chip amber">First check &middot; 5.1</span>
-          <p>Local OmniRoute &rarr; verify an empty setup &rarr; stop the gateway<small>Next on the Windows PC. No provider sign-in or AI credits. This page does not start anything.</small></p>
+          <span class="chip amber">Gateway acceptance &middot; 5.1&ndash;5.2 open</span>
+          <p>Isolated gateway check &rarr; independent paper worker &rarr; credential review<small>Use a separate empty test instance; the configured gateway contains provider accounts. This page does not start anything.</small></p>
           <span class="chip purple">AI help &middot; optional</span>
-          <p>Compatible coding client &harr; OmniRoute &harr; one approved model API<small>Only after separate approval. GitHub Copilot can keep using its own native sign-in instead.</small></p>
+          <p>Compatible coding client &harr; OmniRoute &harr; approved provider APIs<small>Free and prepaid routes are separate. GitHub Copilot can keep its own native sign-in.</small></p>
           <span class="chip">Paper run &middot; tested</span>
           <p>Manual Node-RED button &rarr; FastAPI &rarr; Python &rarr; PostgreSQL &rarr; read-only dashboard<small>Manual tests used fictional fills. No model, broker or automatic timer. Start the database and API before pressing the button.</small></p>
         </div>
@@ -588,8 +588,8 @@
     <div class="heading">
       <div>
         <div class="eyebrow">WSL2 + Docker &middot; preview status</div>
-        <h1 id="workflow-title">OmniRoute first for setup, Node-RED first for a run</h1>
-        <p>The top row is a checklist, not a wire between services. A paper trade never travels through the development gateway. No accounts are connected by this guide.</p>
+        <h1 id="workflow-title">One paper workflow, separate development AI</h1>
+        <p>This is a dated snapshot, not a live control panel. A paper trade never travels through the development gateway. This guide does not sign in or connect accounts.</p>
       </div>
       <a class="btn" id="save-workflow" download="trading-lab-workflow.svg">Save diagram (SVG) &darr;</a>
     </div>
@@ -605,7 +605,7 @@
       <div class="workflow-frame" role="region" tabindex="0" aria-label="Scrollable workflow and branch diagram">
         <svg id="workflow-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1032" width="1200" height="1032" role="img" aria-labelledby="wf-title wf-desc">
           <title id="wf-title">Agentic Trading Lab: gateway setup and the independent paper workflow</title>
-          <desc id="wf-desc">First verify OmniRoute without accounts, stop it and check account requirements. The paper run is independent: manual Node-RED to FastAPI, Python and PostgreSQL. Streamlit displays results without per-run note links. Eight of seventeen tool checks passed; replay and forecasting are missing. Keep main and the tools preview.</desc>
+          <desc id="wf-desc">The paper run is independent of the development gateway: manual Node-RED to FastAPI, Python and PostgreSQL. Streamlit displays results without per-run evidence links. Ten of seventeen tool checks are marked complete; replay and forecasting remain to build.</desc>
           <style>
             #workflow-chart text {font-family:"Liberation Sans",Arial,sans-serif;fill:#294354;font-size:16px}
             #workflow-chart .wf-head {font-size:27px;font-weight:bold;fill:white}
@@ -630,9 +630,9 @@
           <rect width="1200" height="1032" fill="#ffffff"/>
           <rect width="1200" height="86" fill="#10283d"/>
           <text x="24" y="36" class="wf-head">Agentic Trading Lab  /  Workflow and readiness</text>
-          <text x="24" y="64" class="wf-sub">18 Dec 2026   ·   Evidence through 40dcd89   ·   Isolated tests, not live container status</text>
-          <text x="1176" y="36" text-anchor="end" class="wf-head">8 of 17 checks passed</text>
-          <text x="1176" y="64" text-anchor="end" class="wf-sub">9 open   ·   Tool stack only</text>
+          <text x="24" y="64" class="wf-sub">18 Dec 2026   ·   Checklist snapshot   ·   Not live container status</text>
+          <text x="1176" y="36" text-anchor="end" class="wf-head">10 of 17 checks complete</text>
+          <text x="1176" y="64" text-anchor="end" class="wf-sub">7 open   ·   Tool stack only</text>
           <g transform="translate(24 108)">
             <circle r="7" cx="7" fill="#138565"/><text x="21" y="6">Verified in tests</text>
             <circle r="7" cx="173" fill="#c58917"/><text x="187" y="6">Partial / unverified</text>
@@ -642,32 +642,32 @@
             <path d="M880 0h35" class="wf-line wf-dash"/><text x="925" y="6">Planned connection</text>
           </g>
           <rect x="0" y="128" width="1200" height="186" fill="#f2f0fb"/>
-          <text x="24" y="156" class="wf-section">A   Setup order   /   next on the Windows PC</text>
-          <text x="1176" y="156" text-anchor="end">No sign-in, purchase or model call for this test.</text>
+          <text x="24" y="156" class="wf-section">A   Gateway   /   independent of paper execution</text>
+          <text x="1176" y="156" text-anchor="end">Formal acceptance remains open.</text>
           <g transform="translate(0 170)">
             <g class="wf-part" transform="translate(24 0)">
               <rect width="364" height="100" rx="11"/>
-              <text class="wf-key" x="15" y="23">1   NEXT CHECK   /   5.1</text>
-              <text class="wf-name" x="15" y="49">Verify OmniRoute locally</text>
-              <text x="15" y="72">Empty setup on 127.0.0.1:20128.</text>
-              <text x="15" y="91">No providers. Stop after the check.</text>
+              <text class="wf-key" x="15" y="23">1   PARTIAL   /   5.1</text>
+              <text class="wf-name" x="15" y="49">Isolated gateway check</text>
+              <text x="15" y="72">Provider-free observation recorded.</text>
+              <text x="15" y="91">Complete acceptance evidence.</text>
             </g>
             <g class="wf-off" transform="translate(418 0)">
               <rect width="364" height="100" rx="11"/>
-              <text class="wf-key" x="15" y="23">2   OWNER REVIEW   /   NO SIGN-IN</text>
-              <text class="wf-name" x="15" y="49">Check account requirements</text>
-              <text x="15" y="72">Google sign-in works only where offered.</text>
-              <text x="15" y="91">It does not grant API access or credits.</text>
+              <text class="wf-key" x="15" y="23">2   OWNER REVIEW   /   5.2</text>
+              <text class="wf-name" x="15" y="49">Protect provider accounts</text>
+              <text x="15" y="72">Local credentials encrypted at rest.</text>
+              <text x="15" y="91">Complete recovery and isolation checks.</text>
             </g>
             <g class="wf-part" transform="translate(812 0)">
               <rect width="364" height="100" rx="11"/>
               <text class="wf-key" x="15" y="23">3   PROVE INDEPENDENCE</text>
               <text class="wf-name" x="15" y="49">Test the worker with AI off</text>
-              <text x="15" y="72">Run the fictional example without a model.</text>
-              <text x="15" y="91">Confirm the database retry separately.</text>
+              <text x="15" y="72">Fictional worker and retry tested.</text>
+              <text x="15" y="91">Record required acceptance evidence.</text>
             </g>
           </g>
-          <text x="600" y="297" text-anchor="middle" style="font-weight:bold;fill:#513983">Optional AI route later:  compatible coding client  ↔  OmniRoute  ↔  approved provider API.  No link to the ledger.</text>
+          <text x="600" y="297" text-anchor="middle" style="font-weight:bold;fill:#513983">Optional development AI: compatible client ↔ OmniRoute ↔ approved providers. No link to the paper ledger.</text>
           <g transform="translate(0 186)">
           <text x="24" y="154" class="wf-section">B   Manual paper run   /   independent of A</text>
           <text x="1176" y="154" text-anchor="end">Fictional buy and sell prices supplied up front. No broker calls.</text>
@@ -725,23 +725,23 @@
               <text class="wf-name" x="14" y="50">Dated retrieval</text>
               <text x="14" y="76">Text + pgvector</text><text x="14" y="97">Synthetic vectors only</text>
             </g>
-            <g class="wf-part" transform="translate(496 0)">
+            <g class="wf-yes" transform="translate(496 0)">
               <rect width="208" height="114" rx="11"/>
-              <text class="wf-key" x="14" y="24">UNVERIFIED   /   4.1</text>
+              <text class="wf-key" x="14" y="24">TESTED   /   4.1</text>
               <text class="wf-name" x="14" y="50">MLflow</text>
-              <text x="14" y="76">Tracking configured</text><text x="14" y="97">Trial + restart pending</text>
+              <text x="14" y="76">Fictional run saved</text><text x="14" y="97">Restart verified</text>
             </g>
-            <g class="wf-part" transform="translate(732 0)">
+            <g class="wf-yes" transform="translate(732 0)">
               <rect width="208" height="114" rx="11"/>
-              <text class="wf-key" x="14" y="24">UNVERIFIED   /   4.3</text>
+              <text class="wf-key" x="14" y="24">TESTED   /   4.3</text>
               <text class="wf-name" x="14" y="50">Monitoring</text>
-              <text x="14" y="76">Prometheus + Grafana</text><text x="14" y="97">Check live metrics</text>
+              <text x="14" y="76">Prometheus + Grafana</text><text x="14" y="97">Scrape verified</text>
             </g>
             <g class="wf-off" transform="translate(968 0)">
               <rect width="208" height="114" rx="11"/>
               <text class="wf-key" x="14" y="24">OFF   /   OPTIONAL</text>
               <text class="wf-name" x="14" y="50">Hosted AI</text>
-              <text x="14" y="76">Separate API approval</text><text x="14" y="97">No provider selected</text>
+              <text x="14" y="76">Separate API accounts</text><text x="14" y="97">Outside paper workflow</text>
             </g>
           </g>
           <text x="24" y="555" class="wf-section">D   Still to build</text>
@@ -797,16 +797,18 @@
           </g>
         </svg>
       </div>
-      <p class="notice"><strong>Tested does not mean running.</strong> The isolated preview services were stopped after verification. Only the D1 database was last reported running; the later Docker status check was blocked. This page never contacts your PC, GitHub or a broker to refresh its figures.</p>
+      <p class="notice"><strong>Snapshot, not live status.</strong> On 18 December the separate <code>agentic-d3</code> test stack and OmniRoute were healthy; this page does not recheck them. Node-RED starts in safe mode and the paper examples are fictional. <a href="../DEPLOYMENT.md">Check the operating guide</a> before starting or stopping anything.</p>
       <div class="card stack">
         <div class="bar"><h2 id="account-title" tabindex="-1">1. Who signs in, and where?</h2><a href="../DEPLOYMENT.md#gateway-check-51">First task for Copilot &rarr;</a></div>
         <p>One project Google account can be your sign-in where it is offered and approved. It cannot automatically log you into every tool or pay for model calls. Keep sign-ins private and use MFA. Do not give a coding assistant your email password or session.</p>
         <div class="grid compact">
-          <div class="card"><span class="badge amber">Local test first</span><h3>OmniRoute · 20128</h3><p>Verify the local page with no providers or saved account data. Stop it. This proves neither model access nor available credit.</p></div>
-          <div class="card"><span class="badge purple">Owner only</span><h3>GitHub and model APIs</h3><p>Copilot uses an entitled GitHub account. A future provider needs its own approved project, API permission and budget. Use Google sign-in only if supported.</p></div>
-          <div class="card"><span class="badge">Local access</span><h3>Paper services</h3><p>Node-RED and Grafana each use a local operator login. FastAPI and PostgreSQL use separate service credentials. No Google login or AI credits are needed for the fictional run.</p></div>
+          <div class="card"><span class="badge amber">Separate development gateway</span><h3>OmniRoute · 20128</h3><p>Provider accounts are configured locally. Free-only routes and prepaid access are separate; provider terms, quotas and privacy policies still apply.</p></div>
+          <div class="card"><span class="badge purple">Owner only</span><h3>GitHub and model APIs</h3><p>Copilot uses its own GitHub account. Each external provider requires its own approved account and terms; sign in yourself and never share keys in chat.</p></div>
+          <div class="card"><span class="badge">Local access</span><h3>Paper services</h3><p>Node-RED and Grafana use separate local <code>operator</code> logins. FastAPI uses a bearer token; PostgreSQL uses service credentials. No AI account is needed for a fictional run.</p></div>
         </div>
-        <p class="small">Streamlit and MLflow have no Google sign-in configured here. Obsidian can open a local note without sync. A broker account is separate and not needed. <a href="../DEPLOYMENT.md#account-map">Account checklist</a> &middot; <a href="#connections">Preview model routes</a></p>
+        <p class="small">Streamlit and MLflow have no application login configured; use them only on a trusted local machine. Node-RED starts in safe mode. Credentials are in ignored local secret files; never paste them here. A broker account is not needed. <a href="../DEPLOYMENT.md#account-map">Account checklist</a></p>
+        <p><strong>Local test links:</strong> <a href="http://127.0.0.1:1880">Node-RED</a> &middot; <a href="http://127.0.0.1:8000/health">API health</a> &middot; <a href="http://127.0.0.1:8501">Streamlit</a> &middot; <a href="http://127.0.0.1:5000">MLflow</a> &middot; <a href="http://127.0.0.1:3000">Grafana</a> &middot; <a href="http://127.0.0.1:20128">OmniRoute</a>. These work only when the corresponding services are running on your machine.</p>
+        <p class="small"><strong>Actual connections:</strong> Node-RED calls FastAPI; the worker writes the paper ledger; Streamlit reads its restricted database views; Prometheus scrapes API metrics and Grafana reads Prometheus. MLflow stores experiments separately. OmniRoute is for optional development use, not paper execution.</p>
       </div>
       <div class="card stack">
         <div class="bar">
@@ -829,7 +831,7 @@
           <div><h3 class="good">Verified in the handoff</h3><div id="checks-passed"></div></div>
           <div><h3 class="warn">Still open</h3><div id="checks-open"></div></div>
         </div>
-        <p class="small">The preview checkpoint reported 22 tests passed and one optional macro test skipped. <a href="current-implementation-status.md">Read the status snapshot</a> &middot; <a href="../openspec/changes/full-local-tool-stack/tasks.md">Read the acceptance checklist</a></p>
+        <p class="small">The earlier handoff reported 22 tests passed and one optional macro test skipped. <a href="current-implementation-status.md">Read the earlier status snapshot</a> &middot; <a href="../openspec/changes/full-local-tool-stack/tasks.md">Read the current acceptance checklist</a></p>
       </div>
       <div class="card stack">
         <h2 id="branches-title" tabindex="-1">4. Why keep two branches?</h2>
@@ -843,9 +845,9 @@
       <div class="card stack">
         <h2 id="next-title" tabindex="-1">5. What to do next, in order</h2>
         <ol>
-          <li><strong>Now &middot; 5.1:</strong> test OmniRoute alone, stop it, review account needs and verify the worker independently. <a href="../DEPLOYMENT.md#gateway-check-51">Return the report and stop.</a></li>
-          <li><strong>Next &middot; 5.2, then 1.3:</strong> document separate access requirements without connecting any account. Check native Obsidian with the fictional <a href="../vault/Example.md">example note</a>. Do not mount a personal vault.</li>
-          <li><strong>Then &middot; 4.1–4.3:</strong> save and reload one fictional MLflow experiment, link the actual evidence IDs to each run, then verify Prometheus and Grafana. Test one group at a time.</li>
+          <li><strong>Gateway &middot; 5.1&ndash;5.2:</strong> reconcile the isolated gateway and worker evidence, then finish the disposable-credential, image and recovery-key checks. Keep both tasks open until accepted. <a href="../DEPLOYMENT.md#gateway-check-51">Read the gateway procedure.</a></li>
+          <li><strong>Desktop &middot; 1.3:</strong> check native Obsidian with the fictional <a href="../vault/Example.md">example note</a>. Do not mount a personal vault.</li>
+          <li><strong>Review &middot; 4.2:</strong> link actual evidence and revisions to individual runs before claiming provenance. MLflow and monitoring have separate test evidence.</li>
           <li><strong>Finish the preview &middot; 6.1–6.3:</strong> verify resource use, restart, backups and safe shutdown under an approved test plan. Review results before merging.</li>
           <li><strong>Return to the research goal &middot; D2:</strong> test fictional price history, a strict 09:00 IST cutoff, a baseline forecast and later scoring. Keep any recurring timer or forward feed off until the forecast, risk and permissions checks pass. Real orders are out of scope.</li>
         </ol>
@@ -1737,7 +1739,7 @@
   choices("manual-actions",labels(manualActions),showManualAction);
   showManualAction("submit");
 
-  // Frozen acceptance evidence from full-local-tool-stack at 40dcd89, not a service probe.
+  // Checklist snapshot, not a live service probe.
   const toolChecks = {
     passed:[
       ["1.1","Worker image","Pinned library imports checked, not a trained model."],
@@ -1747,15 +1749,15 @@
       ["2.3","API example","Loopback request and error responses checked."],
       ["3.1","Docker profiles","Configuration and local port bindings checked."],
       ["3.2","Node-RED","Manual run, status, retry and restart tested."],
-      ["3.3","Workflow controls","Start, pause and stop instructions tested."]
+      ["3.3","Workflow controls","Start, pause and stop instructions tested."],
+      ["4.1","MLflow","Fictional experiment and artifact persisted and were viewed."],
+      ["4.3","Monitoring","API scrape and loopback Grafana dashboard checked."]
     ],
     open:[
-      ["5.1","First: OmniRoute isolation","Check the empty gateway, stop it and verify the worker independently."],
-      ["5.2","Credential handling","Verify the documented separation without sharing secrets."],
+      ["5.1","OmniRoute isolation","Complete the formal report with isolated gateway and worker evidence."],
+      ["5.2","Credential handling","Finish disposable-credential, worker-image and recovery-key checks."],
       ["1.3","Native Obsidian","Open the fictional note on the target desktop."],
-      ["4.1","MLflow","Save an experiment and confirm it survives restart."],
       ["4.2","Streamlit","The page renders. Link evidence to the specific run."],
-      ["4.3","Monitoring","Confirm real scrape data and Windows dashboard access."],
       ["6.1","Operations guide","Check startup, backup and shutdown instructions end to end."],
       ["6.2","Combined checks","Measure approved profiles and verify restart and persistence."],
       ["6.3","Release evidence","Validate OpenSpec and record versions, results and gaps."]
