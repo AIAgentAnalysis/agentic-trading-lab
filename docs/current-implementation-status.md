@@ -12,6 +12,13 @@ evidence.
 
 ## Executive summary
 
+- **Later PC B update, 18 December: 5.1 remains BLOCKED.** The owner
+  reports OmniRoute reached Docker health and was stopped. The [older
+  missing-image report](../handoff/REPORT-7314511-gateway-check-20261218-attempt2.txt)
+  predates that run. No same-run WSL and Windows UI evidence was supplied.
+  A later Docker access error in a different shell is a separate issue.
+  No full-stack resource failure has been measured. Follow the
+  [5.1 checks](../DEPLOYMENT.md#gateway-check-51) before any worker tests.
 - The D2/D3 implementation baseline is **pushed to GitHub** on
   `wip/d2-d3-tools`, at `b49987461cdb2b6fdd15d81a5644f1c595ae60ce`. The local
   WIP worktree was clean at that commit, and a direct GitHub ref check
@@ -86,7 +93,7 @@ does not validate the absent data-dependent macro path.
 | MLflow | Service/profile, tracking DB role and persistent artifact volume are configured. | Task 4.1: record and view a fictional experiment, verify persistence and prove it lacks ledger-write access. Runtime tracking is not verified. |
 | Streamlit review | Launch repair and page/render smoke check were recorded; read-only curated views exist. | Task 4.2 remains open: run-specific evidence provenance is not linked in the curated views. Do not invent provenance or grant write access to make the screen look complete. |
 | Prometheus/Grafana | Services, scrape configuration and dashboard provisioning are present. | Task 4.3: verify runtime scrape health, dashboard access and loopback binding on the target. `/metrics` shares the API listener; resolve/record that exposure boundary. |
-| OmniRoute | Optional `development-gateway` profile, pinned image, separate network and loopback port are configured. | Tasks 5.1–5.2: verify startup with no provider credentials and verify the paper worker works with the gateway stopped. No provider is selected or configured. |
+| OmniRoute | Configured; healthy inside Docker per owner. A loopback mapping is requested, not yet proven. | 5.1: confirm the [host/UI path](deployment-review.md#gateway-51-network-decision), provider silence and shutdown. Then confirm the worker runs independently. 5.2 is separate. |
 | Integrated setup | A deployment guide and service profiles exist. | Tasks 6.1–6.3 remain unchecked for the full documented startup/backup/shutdown sequence, measured approved-profile operation, and final version/image/runtime/Git report. |
 
 The current task list has these **nine unchecked items**: 1.3, 4.1, 4.2,
@@ -138,7 +145,7 @@ test services were stopped and their volumes retained. The last recorded
 observation said the existing D1 database container was the only container
 still running.
 
-That runtime state could **not** be rechecked while writing this document:
+That earlier runtime state could **not** be rechecked while writing the original snapshot:
 the current process was denied access to `/var/run/docker.sock`. Treat the
 container status above as the prior recorded state, not a live check. No
 complete tool stack was deployed to a hosted cloud runtime.

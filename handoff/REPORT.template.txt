@@ -37,7 +37,18 @@ Test services stopped / resources retained:
 
 Preview only (record NOT RUN when out of scope):
 OpenSpec task ID / proof for each box changed:
-5.1: Local UI / provider requests observed or unverified / gateway stopped:
+5.1 only (record NOT RUN for later stages when blocked):
+WSL shell and approved Docker access consistent? Engine type/version, context matched:
+Pinned image verified / start UTC / same test container throughout:
+Container health and /healthz HTTP / restarts / exit code / OOMKilled:
+Requested host binding / actual runtime mapping / Compose port result:
+WSL UTC, /healthz and / HTTP codes, curl exits, sanitised errors:
+Native Windows UTC, /healthz and / HTTP codes, curl exits, sanitised errors:
+Windows browser on target PC / local page rendered or unverified:
+Provider request observation method and result (none / observed / unverified):
+Host available RAM and swap before/after / container memory and CPU samples:
+Final container state before stop / stop UTC / running services after stop:
+First failing boundary / worker checks allowed or skipped and why:
 Account needs (status only; no identifiers or secrets):
 Independent worker: offline smoke / isolated PostgreSQL run and retry:
 Resolved process / actual Windows URL checked / screen contents or error:

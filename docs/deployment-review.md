@@ -1,11 +1,10 @@
 # Deployment review and Copilot work queue
 
-**18 December 2026 | Evidence through P1–P3 checkpoint `a17f230`**
+**18 December 2026 | P1–P3 checkpoint `a17f230` plus the PC B gateway update**
 
 **Next: [gateway check 5.1](../DEPLOYMENT.md#gateway-check-51) only.**
-The owner has moved this isolated development check ahead of Obsidian.
-The gateway does not trigger Node-RED. Keep accounts disconnected and verify
-that the fictional worker can run after the gateway stops.
+Find the first failing boundary **while the isolated gateway is running**.
+Do not start the other profiles. This is not evidence of a RAM shortage.
 
 **Verdict: keep WSL2 and Docker.** The offline ledger and dated retrieval
 follow the plan. The principal deviation is sequencing: dashboards and
@@ -19,6 +18,71 @@ because run-specific evidence provenance is not linked in the curated views.
 Do not repeat the completed P1/P2/P3 work or create another implementation.
 Continue one task at a time using the
 [active OpenSpec checklist](../openspec/changes/full-local-tool-stack/tasks.md).
+
+## Gateway 5.1 network decision
+
+| Evidence | What we can conclude | What we cannot conclude |
+| --- | --- | --- |
+| Earlier [attempt 2](../handoff/REPORT-7314511-gateway-check-20261218-attempt2.txt) | The selected daemon had no cached tag at that time. No container was started in that attempt. | Not a registry failure, a reason to downgrade or evidence about the later run. |
+| Later owner report from PC B | The gateway started, reported healthy inside Docker and was stopped. The browser probe did not originate in the WSL shell. | No contemporaneous WSL HTTP result or reliable Windows UI confirmation. No proof of provider silence or completed worker checks. |
+| A later shell failed to access Docker | Check shell identity, Docker permissions, selected context and daemon first. A group change may not apply to a terminal already open. | A failed daemon request cannot determine whether an image exists. It does not establish a registry, gateway or memory failure. |
+| About ten image tags were counted | Old build tags and base layers can exist without any active processes. Shared layers also make tag sizes non-additive. | Not the count of active services, RAM demand or a measured out-of-memory event. |
+| Compose declares a local UI and a 2 GiB limit | The [profile](../compose.tools.yaml) requests `127.0.0.1:20128` and the [test overlay](../compose.gateway-check.yaml) uses an internal-only bridge, disposable storage and no provider file. | A requested binding is not a live listener. A container limit is not measured usage. |
+
+**Leading hypothesis, not a finding on PC B:** Docker's port publication
+may be absent on the internal-only bridge. In the previously reported
+Linux Engine 29.10.2 code, the [bridge skips gateway assignment on an
+internal network](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/bridge_linux.go#L1469-L1476).
+The bridge enables [ordinary IPv4 host bindings on the selected network
+gateway](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/bridge_linux.go#L1589-L1600)
+and [uses that selection when creating port mappings](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/port_mapping_linux.go#L205-L220).
+Here “gateway” means a Docker network route, not the OmniRoute application.
+Confirm the actual engine version, network and mapping on PC B before
+attributing the failure. A similar [moby/moby#53960](https://github.com/moby/moby/issues/53960)
+report concerns a different machine and version.
+
+**Decision for this attempt: preserve isolation.** Keep the current
+development-only service off the worker network. A Docker health check
+probes the container's own loopback; the WSL shell, native Windows browser
+and remote editor can each have a different `localhost`. Test each in order
+using the [same-instance procedure](../DEPLOYMENT.md#gateway-check-51).
+
+- **If Docker shows no active mapping and WSL cannot connect:** stop the
+  test. A future, separately approved change could split the check into
+  an isolated process test and a fixed-target, loopback-only UI relay
+  with independently enforced outbound denial. Require no general proxy,
+  provider routes, account state, Docker socket or worker access. Verify
+  the isolation and Windows path before adoption. Do not replace the
+  existing isolation with a normal internet-enabled bridge to pass a test.
+- **If Docker publishes the expected port and WSL HTTP succeeds:** do not
+  change the container network. Check native Windows HTTP before the browser.
+  For [WSL networking](https://learn.microsoft.com/windows/wsl/networking),
+  record NAT versus mirrored mode. `localhostForwarding` applies to NAT,
+  not mirrored mode. With [Docker Desktop](https://docs.docker.com/desktop/features/networking/),
+  Windows may be the publishing host. A remote editor's browser is not a
+  substitute for either measurement. Report differences rather than
+  changing host networking or firewall policy.
+- **If Windows HTTP succeeds but the page does not render:** distinguish
+  an expected local redirect or login page from a browser error. Record
+  only HTTP codes and the failure category. Never enter account data.
+
+### Measure resources by stage
+
+Record `free -h` (available memory and swap) and `df -h .` before the
+attempt. During the **gateway only** check, sample the specific container
+with `docker stats --no-stream`, its restart count and `OOMKilled` flag.
+Sample again during the UI check and after shutdown record host memory.
+Label these observations as samples, not peak usage. A killed process or
+exit 137 alone is not proof of a host-wide memory problem. Escalate only
+with measurements such as a recorded OOM, repeated restarts under memory
+pressure or an explicit allocation error.
+
+If pressure is actually observed, stop only the new test service, retain
+the existing deployment, and report the measurements. Later, on separate
+approval, measure the worker by itself, then one operational group at a
+time. If a stage cannot fit, defer the optional group and mark it **NOT
+RUN**. Never start the full stack for a capacity estimate, reduce safety
+checks or adjust WSL limits during 5.1. See the [service limit budget](#remaining-assignments-one-at-a-time).
 
 ## What changed and how it compares with the plan
 
@@ -55,8 +119,9 @@ Continue one task at a time using the
   retry (`200`, idempotent), status, safe restart, pause/resume and persisted
   context. The test services were stopped and their volumes retained.
 - **Still unverified:** native Obsidian, MLflow experiment tracking,
-  Prometheus/Grafana runtime, OmniRoute startup/provider configuration,
-  Windows port forwarding and full integrated-stack acceptance. Leave those
+  Prometheus/Grafana runtime, gateway publication and Windows UI access,
+  zero provider requests, worker independence in this attempt and full
+  integrated-stack acceptance. Leave those
   tasks open until their target checks pass; do not infer them from Compose
   configuration alone.
 
@@ -155,7 +220,7 @@ python3 scripts/init-d1-secrets.py
 
 | Order / OpenSpec | Concrete gap | Acceptance evidence on PC B |
 | --- | --- | --- |
-| First / 5.1, then 5.2 separately | The regular gateway can read a provider file and saved configuration. | Use the [test-only overlay](../compose.gateway-check.yaml), verify no provider requests and stop the test gateway. Prove independent worker operation. For 5.2 review account and secret handling without connecting a provider. |
+| First / 5.1, then 5.2 separately | The container reportedly became healthy; the host UI path is unresolved. | Use the [test-only overlay](../compose.gateway-check.yaml). Verify actual binding, WSL HTTP, Windows HTTP, visible UI and no provider requests in one run. Stop the test gateway. Only then prove worker independence. Review credential handling separately in 5.2. |
 | P2 / 2.3, 3.1 — complete | The corrected API example uses a separate fictional book and checks conflict and authentication responses. | Verified loopback API: create 201, identical retry 200, status 200, changed inputs 409, missing authentication 401; durable state after API restart. |
 | P3 / 3.2–3.3 — complete | Node-RED seeds an editable flow into its volume, runs only manually in safe mode and persists retry context. | Verified manual run/status/retry, two ledger events, safe restart without an automatic run, unchanged tracked flow and pause/resume. |
 | P4 / 1.2–1.3 | No explicit host-note bind is supplied. `index-vault` on the packaged example does not index the Windows desktop. Current vault updates replace the current revision. | Use a separate opt-in, read-only mount of a small approved **fictional subfolder** only. Verify two imports, no source changes, correct source IDs, changed revisions and removed files. Document the empty-folder behaviour. Do not expose the whole vault or use this search as dated evidence. |

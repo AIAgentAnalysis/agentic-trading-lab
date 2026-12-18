@@ -33,7 +33,7 @@ its acceptance checks pass. Do not archive this change early.
 
 ## 5. Development model gateway
 
-- [ ] 5.1 Verify the pinned OmniRoute profile in isolation: local UI only, no provider credentials or requests. Stop it, then verify the worker runs independently, including a fictional PostgreSQL settlement and identical retry.
+- [ ] 5.1 Verify the [isolated gateway](../../../DEPLOYMENT.md#gateway-check-51) only. In one authorised session record container health, actual loopback mapping, WSL HTTP, native Windows HTTP/UI, scoped resource samples and evidence of no provider credentials or requests. Always confirm shutdown. Only if those checks pass, verify worker independence including isolated fictional PostgreSQL settlement and identical retry. Leave open for missing evidence.
 - [ ] 5.2 Document adding provider credentials through local secret files only; verify no credential values are committed, logged, or included in the worker image.
 
 ## 6. Integrated local setup

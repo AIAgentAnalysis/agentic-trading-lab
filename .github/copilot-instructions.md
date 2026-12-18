@@ -2,8 +2,10 @@
 
 - For a WSL2 deployment handoff, read [DEPLOYMENT.md](../DEPLOYMENT.md)
   first. On the preview, the next named assignment is [5.1](../DEPLOYMENT.md#gateway-check-51)
-  only: use the isolated gateway check, stop it, and prove independent worker
-  operation. Do not sign in, provision accounts or load any provider file.
+  only: check actual port publication and WSL HTTP before native Windows
+  HTTP/UI while the isolated gateway is running. Always stop the test gateway.
+  Only after passing those checks verify worker independence. Do not sign
+  in, provision accounts or load any provider file.
   Use [the review](../docs/deployment-review.md)
   and [active tasks](../openspec/changes/full-local-tool-stack/tasks.md).
   Confirm the owner-supplied base SHA and requested task before editing.

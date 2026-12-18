@@ -2,27 +2,29 @@
 
 ## Start here on the preview
 
-**Next task: 5.1 only.** This supersedes the older P1 and Obsidian-first
-prompts. Use `wip/d2-d3-tools`, not `main`. Keep `main` as the D1 baseline.
+**Next task: 5.1 only — find the first failed connection.** PC B reported
+that OmniRoute became healthy inside Docker. The local UI is **not yet
+verified**. This is not a demonstrated RAM failure or a reason to switch
+images. Use `wip/d2-d3-tools`, not `main`. Keep `main` as the D1 baseline.
 The old fix commit `a17f230` is already included at `b499874`. Do not
 recreate its branch, switch worktrees or merge the preview into `main`.
 
 **Copy into GitHub Copilot Agent mode.** Replace `EXPECTED_SHA` with the
 full preview revision supplied by the owner. No other chat history needed.
 
-> Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Run gateway check 5.1
-> only. If the pinned image is missing, use the separate cache procedure
-> only with explicit owner approval for this attempt. Otherwise report
-> BLOCKED. Restart preflight after caching. Test OmniRoute without providers,
-> stop it, then prove the worker works independently. No sign-in, other
-> profiles or live data. Return a short local report and stop.
+> Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Run **5.1 only** in one
+> authorised WSL Bash session. Start only the isolated gateway. While it is
+> running record container health, actual port mapping, WSL HTTP first,
+> then native Windows HTTP and UI. Stop that gateway even on failure.
+> If blocked, report the first failed check and stop. Only after passing
+> those checks verify worker independence. No downloads, logins, provider
+> files, other profiles, host changes, commits or pushes. Return a short
+> local report, not raw logs.
 
-**Optional approval for PC B:** only if you intend to allow the download,
-add this sentence to the prompt yourself. Reading this file is not approval.
-
-> For this attempt I approve one Docker Hub pull of
-> `cheaperinference/omniroute:3.8.55` if missing on the target engine.
-> Verify the digest before restarting 5.1. No other downloads.
+**Jump to [the procedure](#gateway-check-51)**, not the cache instructions.
+The [diagnosis table](#classify-the-first-failure) explains the evidence.
+Have the Windows operator ready before starting; a probe on another PC,
+in a remote browser or after shutdown cannot test this PC's localhost.
 
 **Why this order?** We are checking the development tools first, not
 putting AI in charge of trading. See the [workflow diagram](docs/lab-explorer.html#workflow).
@@ -45,11 +47,16 @@ checks only the selected Docker engine. “No such image” does not mean
 Docker is broken, the registry rejected a pull or a downgrade is needed.
 Git transfers the configuration, not Docker images.
 
+This is not the next step for the reported healthy container. First rule out
+a different shell, insufficient Docker access or a different engine. A
+failed daemon request is **not** evidence of a missing image.
+
 Skip to [step 1](#gateway-check-51) first. Return here **only** if it confirms a
 missing local tag and the owner approves **one** method on the target PC.
 For a permission, daemon or context error, stop and report it instead.
 Use the same approved WSL Docker engine for inspection, preparation and
-testing. Do not replace an existing tag, switch to `latest`, change the
+testing. On PC B use the `engine` array from 1A in place of `docker`
+below. Do not replace an existing tag, switch to `latest`, change the
 registry, install via npm or start any service during preparation.
 
 **A. Online (preferred).** From WSL on the deployment PC, pull just the
@@ -104,44 +111,75 @@ pull or load is not a gateway pass.
 
 ### Gateway check 5.1
 
-Use Bash in the existing WSL2 preview checkout. Work one command at a time.
-The check itself is offline: no installs, automatic pulls, credential
-changes, tracked edits or changes to existing services. The only permitted
-preparation is the separately approved [cache procedure](#cache-the-gateway-image-if-missing).
-Never start a whole profile with an unqualified `up`.
-Use [the local report form](handoff/REPORT.template.txt), not screenshots of
-account details. If access is denied, stop; do not change host permissions.
+**Acceptance is a sequence, not a single green health icon.** Use the
+existing WSL2 preview checkout. Run one command at a time. Never start all
+profiles. No downloads, sign-in, provider files, model calls, host changes
+or changes to the working deployment. Do not run `up` without a service.
 
-**1. Preflight.** Confirm the branch, full SHA and clean working tree before
-continuing. Docker must be the intended local engine. Check the name is new,
-the pinned image is cached, and port 20128 is free on WSL **and Windows**.
-If another gateway is active or the port is unavailable, leave it alone.
+```text
+Same WSL shell + Docker engine
+  -> running test container -> actual loopback publication -> WSL HTTP
+  -> Windows HTTP -> Windows browser -> stop and confirm stopped
+  -> only if verified: independent worker and isolated ledger retry
+```
+
+**1A. Preflight: use one terminal and one Docker identity.** In WSL Bash
+from the repository root, confirm the branch, owner-supplied full SHA and
+clean tree. Keep this terminal open through shutdown: `CHECK`, `engine`
+and `gateway` are shell variables, not global settings. A fresh Copilot
+terminal can have different groups, Docker context or environment. If the
+operator already uses an approved secure sudo prompt for this engine,
+substitute `engine=(sudo -A docker)` for `engine=(docker)` **before**
+the first Docker command. Never alternate between the two.
 
 ```bash
 git status --short --branch
 git rev-parse --verify HEAD
-docker context show
-docker version
-docker compose version
-docker compose ls -a
-docker ps --format '{{.Image}} {{.Ports}}'
+engine=(docker)
+"${engine[@]}" context show
+"${engine[@]}" version --format 'Engine={{.Server.Version}} {{.Server.Os}}/{{.Server.Arch}}'
+"${engine[@]}" info --format 'Platform={{.OperatingSystem}}'
+"${engine[@]}" compose version
+"${engine[@]}" compose ls -a
+"${engine[@]}" ps --format '{{.Image}} {{.Ports}}'
+command -v curl
 ss -ltn 'sport = :20128'
+free -h
+df -h .
 ```
 
-Use Compose 2.24.4+ with `!override` support. Use this **same shell**
-through shutdown. The [test override](compose.gateway-check.yaml) removes
-the optional provider file, replaces persisted app data with temporary
-memory, disables restart and makes the gateway-only network internal.
-Do not omit it. `--env-file /dev/null` skips the checkout's default `.env`.
+Use that array for Compose, inspect and stop. On access denial stop:
+have the operator restore the approved shell/session, then repeat 1A.
+Do not modify groups, sockets, Docker context, firewall or WSL settings.
+Record whether the engine is native in WSL or Docker Desktop. Context name
+alone is not sufficient. Do not print environment variables or credentials.
+
+In **Windows PowerShell on PC B**, check availability before startup:
+
+```powershell
+Get-NetTCPConnection -State Listen -ErrorAction Stop | Where-Object LocalPort -eq 20128 | Select-Object LocalPort
+Get-Command curl.exe -ErrorAction Stop
+```
+
+Require port 20128 free on both sides and an accessible, approved local
+engine. Stop if another instance owns the port. A free port **before**
+startup says nothing about forwarding **after** startup. `ss` is supporting
+evidence only: Docker can forward traffic without a userspace listener.
+
+**1B. WSL: verify the isolated project.** Use Compose 2.24.4+ with
+`!override` support. The [test override](compose.gateway-check.yaml) must
+be last. It removes the provider file, uses temporary data, disables
+restart and keeps the gateway on a dedicated internal network.
+`--env-file /dev/null` skips the checkout's default `.env`.
 
 ```bash
 CHECK="gateway-check-$(date -u +%Y%m%d%H%M%S)"
 echo "$CHECK"
-docker ps -a --filter "label=com.docker.compose.project=$CHECK" --format '{{.Names}}'
-gateway=(docker compose --env-file /dev/null -p "$CHECK" -f compose.yaml -f compose.tools.yaml -f compose.gateway-check.yaml --profile development-gateway)
-"${gateway[@]}" config --quiet
-"${gateway[@]}" config --images omniroute
-docker image inspect cheaperinference/omniroute:3.8.55 \
+"${engine[@]}" ps -a --filter "label=com.docker.compose.project=$CHECK" --format '{{.Names}}'
+gateway=("${engine[@]}" compose --env-file /dev/null -p "$CHECK" -f compose.yaml -f compose.tools.yaml -f compose.gateway-check.yaml --profile development-gateway)
+"${gateway[@]}" config --no-env-resolution --quiet
+"${gateway[@]}" config --no-env-resolution --images omniroute
+"${engine[@]}" image inspect cheaperinference/omniroute:3.8.55 \
   --format '{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}'
 ```
 
@@ -151,37 +189,141 @@ Require no existing test container, valid configuration and exactly
 | Inspection result | Next action |
 | --- | --- |
 | Matching cached image verified by registry digest or approved transfer record | Skip preparation. Continue to step 2 with `--pull never`. |
-| `No such image` | Pause here. With explicit approval, [cache the pinned image](#cache-the-gateway-image-if-missing) and repeat step 1. Otherwise report **BLOCKED** and request approval. |
+| `No such image` after successful daemon access on the intended engine | Report **BLOCKED**. Only a separate owner-approved [cache procedure](#cache-the-gateway-image-if-missing) may download or load it. Restart 1A afterwards. |
 | Any other error, mismatched tag or unverified image | Stop and report the discrepancy. Do not overwrite, retag or start it. |
 
 Do not use the normal gateway volume, load account files or display
 expanded config, container environments, authentication screens or raw logs.
 
-**2. Check the gateway, then stop it.** Start only `omniroute`. A health
-check alone is insufficient: verify the Windows browser opens the local UI
-at `http://127.0.0.1:20128` without adding accounts. If that is not possible,
-report the actual result. Do not loosen network isolation. Verify that
-no upstream provider was requested using approved local observation; if
-that cannot be observed, record it as unverified. A blocked network alone
-does not prove the application made no attempts.
+**2A. WSL: start only the test gateway.** Have Windows PowerShell ready.
+Run interactively, not as an unattended script that exits before cleanup.
+Allow up to five minutes after startup for observation. On failure or
+timeout, record the first failing boundary and go to **2E** after the
+applicable diagnostics below. Do not proceed to worker tests.
+If the operator is unavailable, stop the gateway rather than wait in chat.
 
 ```bash
+date -u
 "${gateway[@]}" up --no-deps --no-build --pull never --wait --wait-timeout 90 -d omniroute
-"${gateway[@]}" ps
+echo "Startup exit=$?"
+"${gateway[@]}" ps --all
+CID=$("${gateway[@]}" ps --all --quiet omniroute)
+echo "Test container: $CID"
+```
+
+Even if `up` timed out, collect `ps` and the container state if available.
+If there is not exactly one test container ID, skip all `CID` commands and
+go to **2E**. Inspect the state even for an exited container:
+
+```bash
+"${engine[@]}" inspect --format 'running={{.State.Running}} health={{.State.Health.Status}} oom={{.State.OOMKilled}} exit={{.State.ExitCode}} restarts={{.RestartCount}}' "$CID"
+```
+
+Require startup exit 0 and only the new `omniroute` running and healthy
+in this project. Otherwise go to **2E**. Keep a short ID **locally** to
+match observations. Sample this container only; this is not peak usage.
+
+```bash
+"${engine[@]}" stats --no-stream --format 'memory={{.MemUsage}} cpu={{.CPUPerc}}' "$CID"
+```
+
+**2B. WSL: distinguish process health from host publication.** Run while
+the same container is up. The Compose health check calls `/` **inside**
+the container and accepts any response below 500, including 404. Test the
+[pinned gateway's health path](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/scripts/dev/healthcheck.mjs)
+directly and compare Docker's requested and active port maps.
+
+```bash
+"${gateway[@]}" exec -T omniroute node --input-type=module -e '
+const response = await fetch("http://127.0.0.1:20128/healthz", {
+  redirect: "manual", signal: AbortSignal.timeout(5000)
+});
+console.log("container health HTTP", response.status);
+if (!response.ok) process.exitCode = 1;
+'
+"${engine[@]}" inspect --format 'requested={{json .HostConfig.PortBindings}} active={{json .NetworkSettings.Ports}}' "$CID"
 "${gateway[@]}" port omniroute 20128
 ```
 
-Expect only the test gateway, bound to `127.0.0.1:20128`. No database,
-editor, worker or model connection in this project. Do not click a login,
-connect a provider or send a prompt. If startup or a check fails, still
-stop only the new test gateway before reporting the failure.
+Expect HTTP 2xx and `20128/tcp` mapped **only** to `127.0.0.1:20128`
+in both maps, with matching `compose port` output. An empty active map,
+`null` for that port or a missing port result
+is itself evidence: if the container is still healthy and the port was
+free in 1A, record the discrepancy and do the WSL probe in 2C before
+stopping. If the binding is public, unexpected or belongs to another
+service, stop immediately. Never accept a successful request to a different
+process as proof.
+
+**2C. WSL first, while running.** Run these commands in that same Linux
+terminal, **not** a browser tool, PowerShell or a second PC. They send a
+local GET without credentials, body output or following redirects.
+
+```bash
+date -u
+curl -q --noproxy 127.0.0.1 --connect-timeout 3 --max-time 8 -sS -o /dev/null -w 'WSL health HTTP %{http_code}\n' http://127.0.0.1:20128/healthz
+echo "WSL health curl exit=$?"
+curl -q --noproxy 127.0.0.1 --connect-timeout 3 --max-time 8 -sS -o /dev/null -w 'WSL UI HTTP %{http_code}\n' http://127.0.0.1:20128/
+echo "WSL UI curl exit=$?"
+"${engine[@]}" inspect --format 'running={{.State.Running}} health={{.State.Health.Status}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' "$CID"
+```
+
+Record both HTTP codes, exit codes and sanitised errors immediately. If
+the runtime mapping is missing, record 2C as diagnostic only and go to 2E
+even if a response arrives. Do not declare success from that response.
+`000` means no HTTP response; exit 7 means connection failed, 28 a timeout.
+An HTTP error still proves a server responded, not that the UI works.
+Require a stable running instance, active loopback mapping, health 2xx and
+a 2xx page or expected local redirect. Otherwise go to 2E. Do not label
+a failed WSL check a Windows failure.
+
+**2D. Native Windows, same PC, same time window.** Keep the WSL terminal
+and service running. Ask the operator to run this in Windows PowerShell:
+
+```powershell
+(Get-Date).ToUniversalTime().ToString('o')
+curl.exe -q --noproxy 127.0.0.1 --connect-timeout 3 --max-time 8 -sS -o NUL -w 'Windows health HTTP %{http_code}\n' http://127.0.0.1:20128/healthz
+"Windows health curl exit=$LASTEXITCODE"
+curl.exe -q --noproxy 127.0.0.1 --connect-timeout 3 --max-time 8 -sS -o NUL -w 'Windows UI HTTP %{http_code}\n' http://127.0.0.1:20128/
+"Windows UI curl exit=$LASTEXITCODE"
+```
+
+Require the same success criteria as WSL. Then open
+`http://127.0.0.1:20128/` in a **native Windows browser on PC B**. Confirm
+the expected local OmniRoute page or sign-in screen renders. Do not sign in,
+follow external redirects, configure a provider or submit a prompt. No
+screenshots of account details. If the browser's location is unknown, mark
+the UI **UNVERIFIED**. Confirm no provider requests using approved local
+observation. Record only the observation method and outcome. Blocked egress
+alone does not prove the application never tried to contact a provider.
+
+**2E. WSL: always stop this test, including on errors.** Where available,
+record the final state for the same running `CID` before stopping. If
+there is no running test container, skip directly to the stop block.
+Use the same project array even if `up` failed. Never substitute a different
+project or a broad stop. If access was lost, ask the authorised operator
+to confirm shutdown of this exact test project and leave 5.1 blocked.
+
+```bash
+date -u
+"${engine[@]}" inspect --format 'running={{.State.Running}} health={{.State.Health.Status}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' "$CID"
+"${engine[@]}" stats --no-stream --format 'memory={{.MemUsage}} cpu={{.CPUPerc}}' "$CID"
+```
+
+Run the stop block even if either observation above failed:
 
 ```bash
 "${gateway[@]}" stop omniroute
 "${gateway[@]}" ps --status running --services
+date -u
+free -h
 ```
 
-The last command must list no running services. Never remove volumes.
+Require `ps --status running --services` to succeed with **empty output**,
+not an error. If shutdown is uncertain, report **BLOCKED** immediately.
+Never remove volumes. Check for changes in health or restart count during
+the probes. If any required observation is missing or failed, skip steps
+3–4, mark **NOT RUN** and report at step 5. Never use a refusal after
+shutdown to diagnose a running service.
 
 **3. Check accounts, not credentials.** Use the matrix below. Record only
 `not required`, `available`, `unknown` or `needs approval` per service.
@@ -194,8 +336,8 @@ This command runs only the fictional in-memory exercise without a network,
 secrets, mounted files or access to the working ledger.
 
 ```bash
-docker image inspect agentic-trading-lab-worker:d1 --format '{{.Id}}'
-docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
+"${engine[@]}" image inspect agentic-trading-lab-worker:d1 --format '{{.Id}}'
+"${engine[@]}" run --rm --pull=never --network none --read-only --tmpfs /tmp \
   agentic-trading-lab-worker:d1 run-example
 ```
 
@@ -208,10 +350,31 @@ the gateway stopped. If that evidence is missing, request a separate
 use an existing deployment or its credentials to fill this gap.
 
 **5. Stop here.** Complete a copy of [the form](handoff/REPORT.template.txt)
-as `handoff/REPORT-<short-sha>-<attempt>.txt`. Return only: revision, local
-gateway result, provider observation, account status, independent worker
-results and first blocker. Use **BLOCKED** for missing evidence and **FAIL**
-for a wrong result. Do not commit, push or start task 5.2 automatically.
+as `handoff/REPORT-<short-sha>-<attempt>.txt`. Return revision, first failing
+boundary, timed probe results, resource observations, provider observation,
+shutdown and independent worker evidence. Use **BLOCKED** for missing
+permissions or evidence and **FAIL** for a reproducible wrong result.
+Keep 5.1 open in both cases. Do not commit, push or start task 5.2.
+
+### Classify the first failure
+
+| First observation | Interpretation and next decision |
+| --- | --- |
+| Docker server command denied, context changed or Bash array lost | Shell/engine access, not an image or memory failure. Return to the authorised WSL session; repeat 1A before a new attempt. |
+| Missing image on a confirmed accessible engine | Cache prerequisite only. Do not reinstall or downgrade Docker. |
+| Container exits, restarts or fails `/healthz` | Gateway process problem first. Capture exit, restart and OOM fields. Do not troubleshoot the browser yet. |
+| Requested binding only, active binding absent and WSL fails | Likely Docker publication on the internal-only test network. See the [architecture decision](docs/deployment-review.md#gateway-51-network-decision). Preserve isolation and report; no change to Windows settings. |
+| Active binding present but WSL fails | Check whether the Docker engine is native WSL or Docker Desktop. Confirm container listener and publishing path, not just the container's own localhost. A remote engine is the wrong test environment. |
+| WSL works but native Windows fails | Investigate host forwarding for that engine, WSL mode and local policy. With Desktop, Windows can be the publishing host. Do not assume all traffic passes through WSL. |
+| HTTP 3xx, 401/403, 404 or 5xx | A server answered. A redirect is not a rendered UI; 401/403 means access was refused, 404 means the path was not found, and 5xx is a server error. Record the path and code; do not log in. |
+| Windows HTTP works but the browser fails | Check browser location, HTTP versus HTTPS, local redirect and rendering. TCP reachability is not a successful page render. |
+| UI works but provider silence or shutdown is unverified | Incomplete evidence, not permission to continue. Keep worker checks pending. |
+| Worker check fails after confirmed stop | Separate worker image or ledger issue. Do not restart the gateway to make the worker pass. |
+| Suspected memory pressure | Use state and measured usage, not tag counts, configured caps or a connection refusal. A container OOM is not automatically host RAM exhaustion. |
+
+Do not disable `internal: true`, attach the gateway to another bridge,
+publish on all interfaces, open firewall ports, restart Docker/WSL or
+start the full stack for this check. Keep reports local.
 
 ### Account map
 

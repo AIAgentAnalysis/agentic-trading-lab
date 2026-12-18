@@ -10,9 +10,12 @@ agents, connect to a broker or place orders.
 
 **On `wip/d2-d3-tools` start with [Gateway check 5.1](DEPLOYMENT.md#gateway-check-51).**
 Use the [short Copilot prompt](DEPLOYMENT.md#start-here-on-the-preview).
-Verify the isolated local gateway with **no providers**, stop it, review
-[which tools need accounts](DEPLOYMENT.md#account-map), then check that
-the worker does not depend on it. No sign-up, purchase or live data is needed.
+Inside Docker the gateway reportedly became healthy. The open question is
+whether the same running instance responds from WSL and native Windows.
+Check its actual port mapping, WSL HTTP, then Windows HTTP and UI. Always
+stop the isolated gateway. Only after those checks pass, verify worker
+independence. See the [diagnosis and resource plan](docs/deployment-review.md#gateway-51-network-decision).
+No account, provider, live data or full-stack startup is needed.
 
 ```text
 Development (optional later): coding client <-> OmniRoute <-> approved API
