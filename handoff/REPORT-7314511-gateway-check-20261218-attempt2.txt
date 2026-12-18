@@ -1,0 +1,34 @@
+Mode: named development task, OpenSpec 5.1 / gateway check
+Attempt: 2026-12-18, after approved Docker access
+Expected SHA: Not separately supplied; requested branch was wip/d2-d3-tools.
+Actual full base Git SHA: 7314511dfd67e56d36842dceb86513e8e16b334e
+Branch: wip/d2-d3-tools
+Working tree: clean
+Docker context: default
+Docker Engine: 29.10.2
+Docker Compose: 5.8.1
+Result: BLOCKED
+
+Successful checks:
+- The Docker daemon was accessible using the approved secure sudo prompt.
+- Existing Compose projects were listed; the existing D1 project was left
+  untouched.
+- WSL port 20128 had no listener; Windows port 20128 was free.
+- The unique test project `gateway-check-20261218064722` had no existing
+  containers.
+- The isolated gateway Compose configuration passed `config --quiet`.
+
+First unmet check:
+- The required pinned image `cheaperinference/omniroute:3.8.55` is not present
+  locally. `docker image inspect` returned “No such image”.
+- Stopped as instructed. Did not pull/download an image, start the gateway,
+  create a container or volume, or continue to worker checks.
+
+Provider/account status: NOT RUN; no credentials or account stores inspected.
+Gateway: NOT STARTED; no provider request was possible to observe.
+Existing deployments and services: NOT TOUCHED.
+No OpenSpec task was marked complete.
+
+Required next step: an owner-approved way to obtain/cache the pinned image.
+Then restart the 5.1 preflight from the beginning. Do not use a different
+tag or registry image without approval.
