@@ -44,13 +44,13 @@ services:
     profiles: ["workflow"]
     environment:
       TZ: Asia/Kolkata
-      NODE_RED_ENABLE_SAFE_MODE: "true"
       NODE_RED_ENABLE_PROJECTS: "false"
       NODE_OPTIONS: --max_old_space_size=384
     volumes:
       - node_red_data:/data
       - ./node-red/settings.js:/data/settings.js:ro
-      - ./node-red/flows.json:/data/flows.json:rw
+      - ./node-red/flows.json:/usr/src/node-red/flows-seed.json:ro
+      - ./scripts/start-node-red.sh:/usr/src/node-red/start-node-red.sh:ro
     secrets:
       - node_red_admin_password
       - node_red_credential_secret
@@ -61,6 +61,7 @@ services:
     networks: [tools_private, tools_loopback]
     ports:
       - "127.0.0.1:1880:1880"
+    entrypoint: ["/bin/bash", "/usr/src/node-red/start-node-red.sh"]
     mem_limit: 640m
     cpus: 1.0
     healthcheck:
@@ -114,10 +115,8 @@ services:
       dockerfile: Dockerfile
     user: "${D1_UID:-1000}:${D1_GID:-1000}"
     profiles: ["review"]
+    entrypoint: ["python", "-m", "streamlit"]
     command:
-      - python
-      - -m
-      - streamlit
       - run
       - /app/src/agentic_trading_lab/review_app.py
       - --server.address=0.0.0.0

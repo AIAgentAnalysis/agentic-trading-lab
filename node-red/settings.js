@@ -9,6 +9,7 @@ function secret(path) {
 
 module.exports = {
     uiPort: 1880,
+    flowFile: "d3-paper-controls.json",
     credentialSecret: secret("/run/secrets/node_red_credential_secret"),
     adminAuth: {
         type: "credentials",
@@ -20,6 +21,9 @@ module.exports = {
     },
     functionGlobalContext: {
         workerApiToken: secret("/run/secrets/worker_api_token")
+    },
+    contextStorage: {
+        default: { module: "localfilesystem" }
     },
     editorTheme: { projects: { enabled: false } },
     logging: { console: { level: "info", metrics: false, audit: false } }

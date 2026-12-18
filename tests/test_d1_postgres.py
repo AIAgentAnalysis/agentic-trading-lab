@@ -105,6 +105,29 @@ class PostgresD1AcceptanceTests(unittest.TestCase):
         self.assertEqual(status.json()["snapshot_hash"], "sha256:api-integration")
         self.assertEqual(self._service().count_events(request.run_id), 2)
 
+    def test_api_rejects_changed_inputs_and_missing_authentication(self) -> None:
+        request = self._request()
+        api = TestClient(create_app(self._service(), api_token="test-conflict-token"))
+        payload = {
+            "run_id": request.run_id,
+            "snapshot_hash": "sha256:api-conflict",
+            "trade": request.trade.canonical_dict(),
+        }
+        headers = {"Authorization": "Bearer test-conflict-token"}
+
+        unauthenticated = api.post("/runs", json=payload)
+        first = api.post("/runs", json=payload, headers=headers)
+        changed_payload = {
+            **payload,
+            "trade": {**payload["trade"], "buy_fill": "501"},
+        }
+        changed = api.post("/runs", json=changed_payload, headers=headers)
+
+        self.assertEqual(unauthenticated.status_code, 401)
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertEqual(changed.status_code, 409)
+        self.assertEqual(self._service().count_events(request.run_id), 2)
+
     def test_concurrent_identical_submission_creates_one_settlement(self) -> None:
         request = self._request()
         barrier = threading.Barrier(2)

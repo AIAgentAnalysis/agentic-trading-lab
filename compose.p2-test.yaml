@@ -1,0 +1,7 @@
+services:
+  worker:
+    image: agentic-trading-lab-worker:p2-74e18ef
+  api:
+    image: agentic-trading-lab-worker:p2-74e18ef
+  streamlit:
+    image: agentic-trading-lab-worker:p2-74e18ef

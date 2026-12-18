@@ -4,11 +4,14 @@ from __future__ import annotations
 import pandas as pd
 import psycopg
 import streamlit as st
-from .db_config import connection_dsn
+from agentic_trading_lab.db_config import connection_dsn
 
 st.set_page_config(page_title="Paper run review", layout="wide")
 st.title("Paper run review")
-st.caption("Read-only view of settled paper ledger data and local note provenance.")
+st.caption(
+    "Read-only settled paper-run data. Indexed note metadata is listed separately "
+    "and is not linked to individual runs."
+)
 
 dsn = connection_dsn("DASHBOARD_DB")
 with psycopg.connect(dsn) as conn:
@@ -40,7 +43,7 @@ if runs.empty:
 else:
     st.dataframe(runs, hide_index=True, use_container_width=True)
 
-st.subheader("Indexed note provenance")
+st.subheader("Indexed note metadata (not linked to individual runs)")
 if provenance.empty:
     st.info("No project-vault notes have been indexed yet.")
 else:

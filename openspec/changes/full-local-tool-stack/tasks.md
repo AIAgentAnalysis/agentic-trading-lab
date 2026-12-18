@@ -15,13 +15,13 @@ checks have been observed on the target. Do not archive this change early.
 
 - [x] 2.1 Add additive migrations for MLflow tracking storage, dashboard read-only views, and service roles; verify the ledger writer, retrieval reader, dashboard reader, and experiment service each have only their required privileges.
 - [x] 2.2 Add authenticated FastAPI run and status endpoints backed only by PostgreSQL; verify a manual paper run returns its durable status and an identical retry returns the existing result.
-- [ ] 2.3 Document the API contract and local authentication setup; verify the documented loopback request and status query work as written.
+- [x] 2.3 Document the API contract and local authentication setup; verify the documented loopback request and status query work as written.
 
 ## 3. Workflow services
 
-- [ ] 3.1 Add a Compose overlay with profiles, private networks, loopback-only interface bindings, local secrets, persistent volumes, health checks, and conservative memory limits; verify Compose config passes, PostgreSQL has no host-published port, and API/UI ports bind only to loopback.
-- [ ] 3.2 Add a secured Node-RED flow that starts in safe mode with its timer disabled and calls only the FastAPI worker; verify manual run/status works and restarting Node-RED leaves schedules disabled.
-- [ ] 3.3 Document the workflow startup, manual execution, pause, restart, and stop commands; verify each command against the overlay.
+- [x] 3.1 Add a Compose overlay with profiles, private networks, loopback-only interface bindings, local secrets, persistent volumes, health checks, and conservative memory limits; verify Compose config passes, PostgreSQL has no host-published port, and API/UI ports bind only to loopback.
+- [x] 3.2 Add a secured Node-RED flow that starts in safe mode with its timer disabled and calls only the FastAPI worker; verify manual run/status, identical retry, persisted run context, and restart without an automatic run.
+- [x] 3.3 Document the workflow startup, manual execution, pause, restart, and stop commands; verify each command against the overlay.
 
 ## 4. Experiment review and service monitoring
 

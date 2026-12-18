@@ -615,13 +615,22 @@ Prometheus and PostgreSQL have no host-published ports. The API contract, bearer
 handling, and a fictional manual run/status request are documented in
 [docs/local-service-api.md](docs/local-service-api.md).
 
-Node-RED requests safe mode. Verify actual startup and restart behaviour
-before deploying the manual flow. Its two inject nodes have no recurring
-timer. The run button creates a fresh ID **and book**; it is not a retry.
-The other button requests the latest status. Verify a real same-input retry
-with the [API example](docs/local-service-api.md) separately. Do not edit
-or deploy against the tracked flow mount until P3 is addressed. Stopping
-Node-RED stops workflow access; it cannot cancel a committed settlement.
+Node-RED starts in **safe mode**. On first startup, its wrapper copies the
+tracked [manual flow](node-red/flows.json) into the persistent `node_red_data`
+volume; later editor changes stay in that volume and do not modify the
+tracked seed. The worker token, admin password, and credential secret are
+mounted as local secrets, not printed or embedded in the flow.
+
+Open `http://127.0.0.1:1880`, authenticate with the local Node-RED operator
+credentials, and manually select **Deploy** to start the flow. It has no
+recurring timer or startup trigger. **Manual: run fictional example** creates
+a paper run; **Manual: retry same run** resends the exact saved ID and payload
+and requires the API to confirm an idempotent replay; **Manual: check latest
+run** fetches its durable status. The last run ID and payload use persistent
+flow context. Restarting Node-RED returns it to safe mode; deploy manually
+again before using a button. Stopping Node-RED stops workflow access; it
+cannot cancel a committed settlement. Back up `node_red_data` before
+recreating or migrating the service.
 
 ```bash
 docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools.yaml stop node-red
@@ -629,7 +638,8 @@ docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools
 docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools.yaml restart node-red
 ```
 
-After each restart, verify no unexpected run or timer. Grafana provisioning
+After a restart, verify the safe-mode message and that the run count has not
+changed before manually deploying. Grafana provisioning
 defines a read-only dashboard. Prometheus targets `api:8000/metrics`; that
 same API also has a loopback mapping. A successful scrape is not a ledger
 or forecast check.

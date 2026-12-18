@@ -46,7 +46,7 @@
     "type": "function",
     "z": "d3-paper-control",
     "name": "Prepare paper request",
-    "func": "const token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nconst runId = `node-red-${Date.now()}`;\nflow.set(\"lastRunId\", runId);\nmsg.runId = runId;\nmsg.method = \"POST\";\nmsg.url = \"http://api:8000/runs\";\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = {\n    run_id: runId,\n    snapshot_hash: \"sha256:node-red-fictional-example\",\n    trade: {\n        book: `node-red-${runId}`,\n        session: \"2026-12-17\",\n        instrument: \"EXAMPLE_EQ\",\n        starting_cash: \"100000\",\n        quantity: 10,\n        buy_fill: \"500\",\n        sell_fill: \"502\",\n        entry_charges: \"12\",\n        exit_charges: \"12\",\n        cutoff_ist: \"09:00\",\n        mode: \"exercise\",\n        experiment_version: \"node-red-manual-fixture\"\n    }\n};\nreturn msg;",
+    "func": "const token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nconst runId = `node-red-${Date.now()}`;\nconst payload = {\n    run_id: runId,\n    snapshot_hash: \"sha256:node-red-fictional-example\",\n    trade: {\n        book: `node-red-${runId}`,\n        session: \"2026-12-17\",\n        instrument: \"EXAMPLE_EQ\",\n        starting_cash: \"100000\",\n        quantity: 10,\n        buy_fill: \"500\",\n        sell_fill: \"502\",\n        entry_charges: \"12\",\n        exit_charges: \"12\",\n        cutoff_ist: \"09:00\",\n        mode: \"exercise\",\n        experiment_version: \"node-red-manual-fixture\"\n    }\n};\nflow.set(\"lastRunId\", runId);\nflow.set(\"lastRunPayload\", payload);\nmsg.runId = runId;\nmsg.requestKind = \"new\";\nmsg.method = \"POST\";\nmsg.url = \"http://api:8000/runs\";\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = payload;\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -55,6 +55,51 @@
     "libs": [],
     "x": 430,
     "y": 120,
+    "wires": [
+      [
+        "d3-post-run"
+      ]
+    ]
+  },
+  {
+    "id": "d3-retry-button",
+    "type": "inject",
+    "z": "d3-paper-control",
+    "name": "Manual: retry same run",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 170,
+    "wires": [
+      [
+        "d3-prepare-run-retry"
+      ]
+    ]
+  },
+  {
+    "id": "d3-prepare-run-retry",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Reuse last paper request",
+    "func": "const payload = flow.get(\"lastRunPayload\");\nif (!payload || typeof payload.run_id !== \"string\") {\n    node.error(\"Run a paper example before retrying it.\", msg);\n    return null;\n}\nconst token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nmsg.runId = payload.run_id;\nmsg.requestKind = \"retry\";\nmsg.method = \"POST\";\nmsg.url = \"http://api:8000/runs\";\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = JSON.parse(JSON.stringify(payload));\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 450,
+    "y": 170,
     "wires": [
       [
         "d3-post-run"
@@ -90,7 +135,7 @@
     "type": "function",
     "z": "d3-paper-control",
     "name": "Check run and request status",
-    "func": "if (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId) {\n    node.error(`Worker POST /runs failed with HTTP ${msg.statusCode || \"network error\"}.`, msg);\n    return null;\n}\nconst token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nmsg.method = \"GET\";\nmsg.url = `http://api:8000/runs/${encodeURIComponent(msg.runId)}`;\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = \"\";\nreturn msg;",
+    "func": "const expectedReplay = msg.requestKind === \"retry\";\nif (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId || msg.payload.idempotent_replay !== expectedReplay) {\n    node.error(`Worker POST /runs failed or returned an unexpected replay result (HTTP ${msg.statusCode || \"network error\"}).`, msg);\n    return null;\n}\nmsg.runRequest = {\n    kind: msg.requestKind,\n    http_status: msg.statusCode,\n    idempotent_replay: msg.payload.idempotent_replay\n};\nflow.set(\"lastRequestResult\", msg.runRequest);\nconst token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nmsg.method = \"GET\";\nmsg.url = `http://api:8000/runs/${encodeURIComponent(msg.runId)}`;\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = \"\";\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
@@ -179,7 +224,7 @@
     "type": "function",
     "z": "d3-paper-control",
     "name": "Sanitize status output",
-    "func": "if (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId) {\n    node.error(`Worker GET /runs/{run_id} failed with HTTP ${msg.statusCode || \"network error\"}.`, msg);\n    return null;\n}\nconst run = msg.payload;\nmsg.payload = {\n    run_id: run.run_id,\n    status: run.status,\n    idempotent_replay: run.idempotent_replay,\n    cash_after_exit: run.cash_after_exit,\n    shares_after_exit: run.shares_after_exit,\n    gross_pnl: run.gross_pnl,\n    total_charges: run.total_charges,\n    net_pnl: run.net_pnl,\n    event_count: Array.isArray(run.events) ? run.events.length : 0\n};\ndelete msg.headers;\ndelete msg.method;\ndelete msg.url;\nreturn msg;",
+    "func": "if (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId) {\n    node.error(`Worker GET /runs/{run_id} failed with HTTP ${msg.statusCode || \"network error\"}.`, msg);\n    return null;\n}\nconst run = msg.payload;\nmsg.payload = {\n    run_id: run.run_id,\n    status: run.status,\n    request: msg.runRequest || null,\n    idempotent_replay: run.idempotent_replay,\n    cash_after_exit: run.cash_after_exit,\n    shares_after_exit: run.shares_after_exit,\n    gross_pnl: run.gross_pnl,\n    total_charges: run.total_charges,\n    net_pnl: run.net_pnl,\n    event_count: Array.isArray(run.events) ? run.events.length : 0\n};\ndelete msg.headers;\ndelete msg.method;\ndelete msg.url;\nreturn msg;",
     "outputs": 1,
     "timeout": 0,
     "noerr": 0,
