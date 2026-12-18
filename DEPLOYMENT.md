@@ -358,6 +358,132 @@ test the scenarios, validate the change, then archive and review the updated
 `openspec/specs/` and release instructions. Send the new SHA to B. Do not
 turn future requirements into claims about the current release.
 
+## D1: deploy the offline worker with Docker Compose
+
+This runbook applies to the D1 branch. It starts only PostgreSQL with pgvector.
+The Python worker is a one-shot command in the same private Compose network; it
+does not start FastAPI, a scheduler, model gateway, market feed, broker client
+or dashboard. The worker image is built once from the pinned Python and package
+versions. Its runtime network is internal to Compose, so the worker cannot make
+provider or model calls after the build.
+
+Run these commands from the repository root inside Ubuntu WSL2. On this PC the
+WSL user can use Docker through sudo; the user is not added to the Docker group.
+The Compose file defaults the worker UID/GID to 1000. On a Linux host with
+different IDs, export D1_UID and D1_GID to the values from id -u and id -g
+before running Compose. Do not put credentials in those variables.
+
+### First start
+
+Create local random credentials once. The script refuses to overwrite existing
+secrets and does not print their values. These files are ignored by Git and
+excluded from the Docker build context.
+
+```bash
+python3 scripts/init-d1-secrets.py
+sudo docker compose -p agentic-d1 config --quiet
+sudo docker compose -p agentic-d1 build --pull worker
+sudo docker compose -p agentic-d1 pull db
+sudo docker compose -p agentic-d1 up -d db
+sudo docker compose -p agentic-d1 run --rm worker migrate
+sudo docker compose -p agentic-d1 run --rm worker load-fixtures
+sudo docker compose -p agentic-d1 ps
+```
+
+Require the migration output to list all applied migrations and the database
+health check to pass. The worker UID/GID must match the owner of the local
+secret files so it can read their mounted copies. If you change D1_UID or
+D1_GID, preserve owner-only permissions on .secrets.
+
+### Run the paper example and dated retrieval
+
+```bash
+sudo docker compose -p agentic-d1 run --rm worker paper-run \
+  --run-id paper-example-20261217-a \
+  --snapshot-hash fictional-snapshot-20261217
+sudo docker compose -p agentic-d1 run --rm worker retrieve \
+  --query "cash reserve risk control" \
+  --issuer-id FIC-ISSUER-01 --trading-horizon next_session \
+  --session 2026-12-17 --cutoff-ist 09:00 \
+  --vector "0.95,0.10,0.05"
+```
+
+Use a unique run ID for a new paper decision. Repeating an identical request
+with that ID returns its original settlement; changing its inputs conflicts.
+Retrieval takes its note cutoff as the market session plus local cutoff time
+in Asia/Kolkata. Omitting --vector runs full-text search only. D1 vectors are
+synthetic test values in the d1-synthetic-v1 vector space; the worker does not
+generate embeddings or call a model. Add --evidence-id to require an exact
+evidence identifier match.
+
+The results command returns status, the session and cutoff, the snapshot hash,
+balances, holdings, charges, and stable event keys. Confirm the example has
+INR 94,988 and ten shares after entry, INR 99,996 and zero shares after exit,
+gross INR 20, charges INR 24, net INR -4, and two events. PostgreSQL has no
+published host port; docker compose ps should show only the container port
+5432/tcp, with no host mapping.
+
+### Isolated D1 verification
+
+Use a separate Compose project name so its database volume cannot mix with the
+working paper ledger. This requires Docker access, but does not need a provider
+API, market data or an internet connection after the images are built.
+
+```bash
+sudo docker compose -p d1-check config --quiet
+sudo docker compose -p d1-check build worker
+sudo docker compose -p d1-check up -d db
+sudo docker compose -p d1-check run --rm worker migrate
+sudo docker compose -p d1-check run --rm worker load-fixtures
+sudo docker compose -p d1-check run --rm --entrypoint python worker \
+  -B -m unittest discover -s tests -v
+sudo docker compose -p d1-check run --rm worker paper-run \
+  --run-id d1-check-example-001
+sudo docker compose -p d1-check down
+```
+
+The final down stops and removes only that test project's containers and
+network; it preserves its named database volume. Never add -v when stopping
+a database whose data you may need.
+
+### Back up and test a restore
+
+Write a custom-format backup outside the checkout. The test restore creates a
+new database in the same PostgreSQL service, leaving the source database alone.
+
+```bash
+backup_file="$HOME/agentic-lab-$(date +%F-%H%M%S).dump"
+sudo docker compose -p agentic-d1 exec -T db \
+  pg_dump -Fc -U lab_admin -d agentic_lab > "$backup_file"
+test -s "$backup_file"
+
+sudo docker compose -p agentic-d1 exec -T db \
+  createdb -U lab_admin d1_restore_check
+cat "$backup_file" | sudo docker compose -p agentic-d1 exec -T db \
+  pg_restore --exit-on-error --single-transaction --no-owner \
+  -U lab_admin -d d1_restore_check
+sudo docker compose -p agentic-d1 exec -T db \
+  psql -U lab_admin -d d1_restore_check -c \
+  "SELECT run_id, cash_after_exit, shares_after_exit FROM runs WHERE run_id = 'paper-example-20261217-a';"
+sudo docker compose -p agentic-d1 exec -T db \
+  psql -U lab_admin -d d1_restore_check -c \
+  "SELECT id, fill_sequence, book, session, instrument, decision FROM ledger_events WHERE run_id = 'paper-example-20261217-a' ORDER BY id;"
+sudo docker compose -p agentic-d1 run --rm \
+  -e LEDGER_DB_URL=postgresql://d1_ledger_login@db:5432/d1_restore_check \
+  worker paper-run --run-id paper-example-20261217-a \
+  --snapshot-hash fictional-snapshot-20261217
+```
+
+Require the restored balances and event IDs to match the source, and the final
+retry to report an idempotent replay with exactly two events. Keep the backup
+outside Git and outside the Docker image. A failed restore stays in the
+separate test database for diagnosis; do not restore over the source database.
+
+To stop the running D1 database while preserving its volume, use
+sudo docker compose -p agentic-d1 stop db. To stop the isolated test
+project, use sudo docker compose -p d1-check down. Do not run a scheduler
+or start both the SQLite exercise and PostgreSQL worker as operational ledgers.
+
 ## Future service deployment: design only, not D0 commands
 
 The [system map](docs/lab-explorer.html#map) shows one Python engine.

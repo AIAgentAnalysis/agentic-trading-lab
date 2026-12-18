@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!requirements.lock
+!pyproject.toml
+!src/
+!src/**
+!fixtures/
+!fixtures/**
+!tests/
+!tests/**
+!vault/
+!vault/Example.md
