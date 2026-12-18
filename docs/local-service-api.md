@@ -33,10 +33,13 @@ Authorization: Bearer <local token>
   `quantity`, `buy_fill`, `sell_fill`, `entry_charges`,
   `exit_charges`, `cutoff_ist`, `mode`, and `experiment_version`.
 - `GET /runs/{run_id}` returns the durable result and ledger events.
-- `GET /vault/search?query=...` searches the locally indexed project vault
+- `GET /vault/search?query=...` searches the current locally indexed project vault
   through the read-only retrieval role and returns source path, revision hash,
-  and passage content. It requires the same bearer token.
-- `GET /metrics` exports Prometheus metrics on the private service network.
+  and passage content. It requires the same bearer token. This route does not
+  apply historical availability or settlement filters. Do not feed it into replay.
+- `GET /metrics` exports Prometheus metrics on the same listener, reachable
+  on the private service network and the published API loopback address.
+  The health endpoint reports process status; it is not a ledger read test.
 
 A new request returns HTTP 201. Repeating the same `run_id` with identical
 inputs returns HTTP 200 and `idempotent_replay: true`; it does not add ledger
@@ -46,9 +49,12 @@ HTTP 422; an unknown status ID returns HTTP 404.
 
 ## Manual request and status check
 
-After starting the API profile from the local deployment guide, run this
-Python example from the repository root. It reads the token file directly and
-does not print the token or put it in process arguments.
+For **P2 only**, after starting an isolated `workflow` profile's `api`
+service (not Node-RED), run this example from the matching checkout root.
+Use a fresh project for the first 201 response. The separate fictional
+book avoids colliding with the CLI example. Repeating it later returns
+200 even for the first submission. Never change the ID to bypass a conflict.
+The example reads the token locally without printing it.
 
 ```python
 import json
@@ -62,7 +68,7 @@ payload = {
     "run_id": run_id,
     "snapshot_hash": "sha256:fictional-local-example",
     "trade": {
-        "book": "paper-exercise",
+        "book": "paper-api-check-001",
         "session": "2026-12-17",
         "instrument": "EXAMPLE_EQ",
         "starting_cash": "100000",
@@ -84,19 +90,24 @@ def request(path, *, method="GET", body=None):
         headers["Content-Type"] = "application/json"
     req = Request(base + path, data=data, headers=headers, method=method)
     with urlopen(req) as response:
-        return json.load(response)
+        return response.status, json.load(response)
 
-created = request("/runs", method="POST", body=payload)
-retried = request("/runs", method="POST", body=payload)
-status = request(f"/runs/{run_id}")
+first_code, created = request("/runs", method="POST", body=payload)
+retry_code, retried = request("/runs", method="POST", body=payload)
+get_code, status = request(f"/runs/{run_id}")
+assert first_code in (200, 201) and retry_code == get_code == 200
+assert created["idempotent_replay"] == (first_code == 200)
 assert created["status"] == "SETTLED"
 assert retried["idempotent_replay"] is True
 assert status["run_id"] == run_id
-assert len(status["events"]) == 2
-print({"created": created["status"], "retry": retried["idempotent_replay"], "events": len(status["events"])})
+assert created["events"] == retried["events"] == status["events"]
+assert len(status["events"]) == 2 and status["cash_after_exit"] == "99996.00"
+print({"first": first_code, "retry": retry_code, "status": get_code, "events": len(status["events"])})
 ```
 
 The example uses fictional values and is safe to repeat with the same run ID.
-Use a new ID when changing inputs. The test suite covers the same API contract
+Changing inputs for the same ID conflicts, as does reusing the same economic
+event under a different ID. A new decision needs a genuinely distinct book,
+session, instrument or decision key. The test suite covers the API contract
 against both the test-only SQLite store and PostgreSQL; the deployed API itself
 uses PostgreSQL only.

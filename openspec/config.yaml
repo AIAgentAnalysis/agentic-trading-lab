@@ -5,7 +5,7 @@ context: |
   This is an educational Indian-equity paper-trading lab. Current work uses virtual INR and fictional prices; implemented orders are simulated. Live broker order placement and real capital are outside current scope and require a separate proposal and explicit approval.
   Treat non-fictional market data as permission-gated. API availability does not establish rights to collect, retain, backtest, train on, display, or send data to a model. Preserve source and permission status, timestamps, and as-of cutoffs; never let future information affect historical decisions.
   Keep accounting, paper fills, risk limits, and runtime state deterministic and auditable. Language-model outputs and retrieved notes may explain or suggest, but must not directly write ledger entries or change risk limits.
-  PostgreSQL is planned as the authority for mutable run and ledger state. The Markdown vault is optional reference memory; full-text and vector indexes are derived and must not replace the ledger or source notes.
+  PostgreSQL is the operational authority for mutable run and ledger state. SQLite is for isolated tests only. Current vault search is not historical evidence. Only cutoff-filtered, eligible revisions may inform replay.
   Treat model improvement as reproducible offline evaluation with versioned candidates and explicit promotion. P&L must not automatically rewrite a strategy, reward, risk limit, or active model.
   Keep secrets out of Git, vault notes, prompts, traces, and metrics. Chat subscriptions do not grant API access or usage budget.
 

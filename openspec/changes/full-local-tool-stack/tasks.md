@@ -1,5 +1,10 @@
 # Tasks
 
+For the current WSL2 preview, follow the [review sequence](../../../docs/deployment-review.md)
+and [branch instructions](../../../DEPLOYMENT.md) before acting. Start with
+P0 and **4.2 only** when authorised. Keep a box open until all its acceptance
+checks have been observed on the target. Do not archive this change early.
+
 ## 1. Python toolchain and Obsidian source
 
 - [x] 1.1 Add hash-checked pinned analysis, workflow, API, and review dependencies to the single worker image; verify the image builds and imports DuckDB, pandas, NumPy, scikit-learn, NetworkX, LangGraph, FastAPI, Streamlit, MLflow client, and Prometheus client.
@@ -32,5 +37,5 @@
 ## 6. Integrated local setup
 
 - [ ] 6.1 Update the deployment guide with service profiles, exact startup order, local URLs, secret initialization, Obsidian source scope, backup/recovery, and shutdown instructions; verify commands match Compose.
-- [ ] 6.2 Run the full service startup in the selected profiles and verify healthy services, disabled scheduler, loopback-only UIs, internal database/API ports, persistent data after restart, and clean shutdown with volumes retained.
+- [ ] 6.2 Run only the approved profiles within the measured WSL budget. Verify healthy services, disabled scheduler, loopback-only UIs and API, unpublished database and Prometheus ports, persistence after restart and shutdown with volumes retained.
 - [ ] 6.3 Validate the OpenSpec change and record installed versions, image digests, service status, unresolved provider/vault choices, and the final Git state in a local handoff report.

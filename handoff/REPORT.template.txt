@@ -2,11 +2,11 @@ PC B -> PC A | Verification or implementation result (not a command file)
 Copy to REPORT-<short-sha>-<attempt>.txt. Fill only the copy. Never commit a completed report.
 Remove credentials, private paths, internal identifiers and licensed data before sharing.
 
-Mode (verify D0 or implement D1) / attempt / date:
+Mode (verify D0 / verify D1 / P0+P1 / other named task) / attempt / date:
 Expected full base Git SHA:
 Actual full base Git SHA:
 OS / shell / Git version / browser:
-Layout (D0 browser only or D1 isolated test project):
+Layout / isolated Compose project / enabled profiles:
 Required files / clean base / final Git status:
 Result for requested mode: PASS / BLOCKED / FAIL
 Last successful step / first unmet check:
@@ -24,15 +24,22 @@ Journal inputs: starting cash / quantity / buy / sell / fees per leg:
 Journal result: cash and shares after entry and exit / gross / fees / net:
 Optional macro snapshot: ABSENT / MATCH / MISMATCH / NOT RUN
 
-D1 only:
+D1 or development checks:
 Branch / changed paths / how the owner can review the work:
 Engine and Compose versions / build / migrations / database health:
+Image IDs and digests / WSL resource limits / observed peak usage:
 CLI result / invalid input / insufficient funds:
 Duplicate and concurrent runs / changed inputs / interruption and restart:
 Text and synthetic vector retrieval / eligible and excluded evidence IDs:
 Isolated restore / event IDs and balances before and after retry:
 Automated tests / D0 regression checks / unrun checks and reasons:
 Test services stopped / resources retained:
+
+Preview only (record NOT RUN when out of scope):
+OpenSpec task ID / proof for each box changed:
+Resolved process / actual Windows URL checked / screen contents or error:
+Smoke run ID / snapshot / balances and event count before and after refresh:
+Manual workflow only / other profiles left off / existing deployment untouched:
 
 Proposed documentation correction, if any:
 Decision or investigation requested from PC A:
