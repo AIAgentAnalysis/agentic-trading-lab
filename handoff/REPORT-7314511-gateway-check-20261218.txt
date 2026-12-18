@@ -1,0 +1,32 @@
+Mode: named development task, OpenSpec 5.1 / gateway check
+Attempt: 2026-12-18
+Expected SHA: Not separately supplied; requested branch was wip/d2-d3-tools.
+Actual full base Git SHA: 7314511dfd67e56d36842dceb86513e8e16b334e
+OS / shell: Linux environment; WSL status not independently confirmed
+Branch: wip/d2-d3-tools
+Working tree before check: clean
+Result: BLOCKED
+
+Last successful step:
+- `docker context show` returned `default`.
+
+First unmet check:
+- `docker version` could not connect to `/var/run/docker.sock`:
+  permission denied.
+- Stopped at this point, as required by DEPLOYMENT.md. No sudo, permission
+  changes, Docker configuration changes, installs, or workarounds were used.
+
+Not run:
+- Compose version and project/container inventory after the failure.
+- Port 20128 checks, image availability check, or test-project creation.
+- OmniRoute startup, local UI check, provider-request observation, or shutdown.
+- Account inventory and independent worker smoke/PostgreSQL retry checks.
+
+Provider/account status: NOT RUN; no credentials or account stores inspected.
+Gateway: NOT STARTED; no test containers or volumes created.
+Existing deployments and services: NOT TOUCHED.
+No OpenSpec task was marked complete.
+
+Required next step: owner-provided Docker daemon access for this user/session,
+without changing host permissions through this check; then restart the 5.1
+preflight from the beginning and stop at the first unmet check.

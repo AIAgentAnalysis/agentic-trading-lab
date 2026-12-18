@@ -1,0 +1,66 @@
+PC B -> PC A | Verification result (local, ignored report)
+
+Mode / attempt / date:
+Named development task / OmniRoute gateway 5.1 provider observation / attempt 6 / 2026-12-18
+Expected full base Git SHA:
+659eee8958717f33f0e6ae67ed67830cda4ac5d0
+Actual full base Git SHA:
+659eee8958717f33f0e6ae67ed67830cda4ac5d0
+OS / shell / Git version / browser:
+Ubuntu 26.04 under WSL2 NAT / Bash / Git 2.53.0 / native Windows default browser
+Layout / isolated Compose project / enabled profiles:
+One-service gateway test under development-gateway profile only. Test overlay excluded provider env_file and retained an internal-only network. A temporary loopback relay was pinned to this container.
+Required files / clean base / final Git status:
+Tracked checkout clean before and after. Temporary relay script and Compose override were outside the checkout and removed. This report is ignored by Git.
+Result for requested mode: BLOCKED
+Last successful step / first unmet check:
+Provider silence was verified with packet capture and the offline worker smoke passed. 5.1 remains blocked on the separate isolated PostgreSQL paper-run and identical retry evidence required for full acceptance.
+
+Step ID / command or click:
+Capture prerequisite and isolated gateway startup.
+Expected:
+tcpdump available; exactly one healthy test container; dedicated internal-only bridge; provider file excluded.
+Observed:
+Passed. tcpdump 4.99.6/libpcap 1.10.6 installed. Container running and healthy, exit 0, OOM false, zero restarts. One internal=true bridge endpoint. Effective app port request/active publication was empty/null.
+Resource sample:
+530.5 MiB of 2 GiB and 0.10% CPU shortly after the capture-covered restart; 531 MiB and 1.03% CPU before stop.
+
+Step ID / command or click:
+Container, WSL and Windows reachability.
+Expected:
+Container loopback and interface return service responses; WSL and native Windows loopback relay return 200 for health and 307 for root.
+Observed:
+Passed. Container loopback `/healthz`: 200; container loopback `/`: 200. WSL direct container `/healthz`: 200; `/`: 307. WSL relay `/healthz`: 200; `/`: 307. Windows relay `/healthz`: 200; `/`: 307. Owner confirmed the native Windows browser rendered the local page without sign-in.
+
+Step ID / command or click:
+Provider-attempt observation.
+Expected:
+Capture from before container startup through browser observation and stop; no provider/DNS/TCP/UDP traffic attributable to the OmniRoute container.
+Observed:
+Passed for provider silence. The capture was recorded at 50,899,715 bytes. It contained 55,305 host-wide packets, including unrelated host DNS/VS Code traffic. When filtered to the test container IP, there were 0 DNS packets, 0 UDP packets, 0 app-origin TCP SYN packets excluding relay port 20128, and 0 TCP packets outside relay port 20128.
+No prompt was sent and no provider credential was loaded or entered.
+
+Provider attempt observation method, coverage from start to stop, result:
+tcpdump on `any` from before container startup through final stop. Coverage/result: NONE ATTRIBUTABLE TO CONTAINER. This does not claim that unrelated host services made no network calls.
+
+Final container state before stop / stop UTC / running services after stop:
+Healthy, zero restarts, not OOM-killed / stop completed 2026-12-18T08:56Z / none. Relay listener was stopped and port 20128 was free. Test project containers and network were removed. Existing D1 was untouched.
+
+Independent worker: offline smoke / isolated PostgreSQL run and retry:
+Passed offline smoke. Worker image `sha256:73d9af3c8ab9944fa721d6de67d689e076706709689a702396b4d30238a33ab1` ran with `--network none --read-only --tmpfs /tmp`. Result: sqlite-test-only, SETTLED, starting cash INR 100000, cash after exit INR 99996, two retry ledger events, identical replay true, no live orders. Isolated PostgreSQL run and retry: NOT RUN.
+
+First failing boundary / worker checks allowed or skipped and why:
+Full 5.1 acceptance still requires an isolated PostgreSQL paper-run and identical retry. The offline worker smoke passed and provider observation passed. No provider request or live order evidence was found.
+
+Next decision for owner (proposed only; no networking or host changes):
+Run the separate isolated D1 PostgreSQL verification with the gateway stopped, or keep 5.1 open. Do not start the full stack or task 5.2.
+
+Account needs:
+Not assessed; no credentials loaded or entered.
+Manual workflow only / other profiles left off / existing deployment untouched:
+Yes / Yes / Yes. No full stack or worker network deployment was started.
+
+Proposed documentation correction, if any:
+Record tcpdump 4.99.6 as the approved provider-observation method for this run. No tracked documentation or Compose changes were needed.
+Decision or investigation requested from PC A:
+Approve the separate isolated PostgreSQL paper-run and retry. If rejected, continue to keep 5.1 open rather than marking it complete.

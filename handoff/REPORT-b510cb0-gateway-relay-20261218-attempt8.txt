@@ -1,0 +1,65 @@
+PC B -> PC A | Verification result (local, ignored report)
+
+Mode / attempt / date:
+Named development task / test-only gateway relay / attempt 8 / 2026-12-18
+Base Git SHA:
+b510cb0860e7497c2a78b01db8091f7bf2cdbb47
+Result for formal task 5.1: BLOCKED pending review of the revised relay
+contract and the limitations below. This was an approved diagnostic, not
+the single-container host-port publication required by the existing guide.
+
+Preconditions and isolation:
+The operator approved a temporary fixed-destination relay and a temporary
+pause of the configured gateway and agentic-d3 services. A new gateway-only
+Compose project used the test overlay, temporary app data, no provider
+environment file and an additional test-only override removing app port
+publication. The app used one internal bridge with one endpoint. Its image
+was OmniRoute 3.8.55, digest
+sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1.
+The host relay bound 127.0.0.1:20128 and forwarded only to the current
+isolated container on port 20128; it had no dynamic destination selection.
+The test and configured gateway never ran simultaneously.
+
+Results:
+The isolated app started 2026-12-18T15:45:31Z and remained healthy with
+zero restarts and no OOM. Sample memory was 570.8 MiB / 2 GiB at startup
+and 566.6 MiB / 2 GiB before shutdown; these are not peak measurements.
+WSL /healthz returned 200 and / returned 307, both curl exit 0.
+Native Windows at 2026-12-18T15:46:21Z returned 200 and 307, both exit 0.
+The operator confirmed the native Windows browser rendered the fresh
+OmniRoute page. No sign-in, provider credential or prompt was used.
+
+The relay stopped and its port was free; the isolated gateway reported no
+running services after stop at 2026-12-18T15:48:11Z. The test container and
+network were retained. Host-wide packet capture covered startup through
+stop: 2,298 packets involved the container, and none originated from its
+address except responses from its app port. This does not establish that
+blocked attempts or container-loopback DNS attempts could not occur; provider
+silence remains unverified. The capture was discarded after counting.
+
+Independent worker:
+With both gateway instances stopped, the existing worker image digest
+sha256:43509e33a3aa93889dc80d9b92db5eda8bb51bfdce1f825f3ddcb93b9cc6b13e
+matched the checkout's 22 Python and SQL source files. Its offline smoke
+passed: SETTLED, INR 99,996 cash after exit, two events after identical
+retry, and no live orders.
+
+A separate PostgreSQL project with newly generated test credentials applied
+migrations, recorded a fictional paper run, restarted the database, and
+returned an identical retry. The saved result was SETTLED, INR 99,996 cash,
+two events and no live orders. The test DB was stopped and its volume
+retained; no working database credentials were used. The disposable test
+credentials were removed after the check, so that retained test volume is
+not ready for reuse.
+
+Limitations:
+Tool calls used multiple shell invocations, not the existing guide's single
+interactive shell. The earlier worker image referenced by attempt 6 was
+no longer locally available; this test used the source-matched current
+image identified above. No formal 5.1 acceptance box was changed. 5.2 and
+run-specific Streamlit provenance were not started.
+
+Restoration:
+The configured OmniRoute and all previously running agentic-d3 services
+were restored healthy, with gateway and MLflow health endpoints returning
+HTTP 200. Existing D1 was not stopped. All working volumes were retained.

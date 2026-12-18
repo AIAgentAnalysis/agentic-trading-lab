@@ -1,0 +1,46 @@
+Mode: named development task, OpenSpec 5.1 only
+Attempt: 2026-12-18
+Expected SHA: Latest requested WIP revision
+Actual full base Git SHA: 659eee8958717f33f0e6ae67ed67830cda4ac5d0
+Branch: wip/d2-d3-tools
+Working tree before test: clean
+Docker backend: Ubuntu Docker Engine in WSL2, NAT mode
+Docker Engine / platform: 29.10.2 / linux/amd64
+Docker Compose: 5.8.1
+Result: BLOCKED — requested host port has no active mapping
+
+Preflight:
+- WSL and Windows port 20128 were free.
+- Existing D1 project was running; it was not touched.
+- Host memory before test: 7.5 GiB total, 4.8 GiB available; swap 2.0 GiB.
+- Disk had 946 GiB available.
+- Pinned OmniRoute image matched the approved registry digest and platform.
+- Fresh project: gateway-check-20261218081934.
+- Test Compose config was valid; only the isolated gateway was started.
+
+Gateway observations:
+- Startup exit 0; container became healthy, with OOM=false and restarts=0.
+- Container loopback and its single interface both returned HTTP 200 on
+  `/healthz`.
+- Network was the single expected bridge, `internal=true`, one endpoint.
+- Requested host binding was `127.0.0.1:20128`, but active binding was
+  `20128/tcp: null`; `docker compose port` returned `:0`.
+- WSL curl to both `/healthz` and `/` returned HTTP 000, exit 7.
+- This matches the documented likely publication failure on an internal-only
+  bridge. It is not evidence of a RAM failure.
+- Container sample: 505.3 MiB / 2 GiB, CPU 0.32%; health remained healthy.
+- Windows HTTP/browser checks were NOT RUN because the WSL active mapping
+  was absent. Provider-request observation was UNVERIFIED; tcpdump, tshark
+  and conntrack were not available, and no credentials were loaded.
+
+Shutdown:
+- Stopped only the test gateway.
+- `ps --status running --services` returned empty output.
+- Final host memory: 7.5 GiB total, 4.8 GiB available; swap 2.0 GiB.
+- No worker or PostgreSQL test was run after the first failed boundary.
+- Existing D1 service was untouched. Test volumes were not removed.
+- No OpenSpec task was marked complete.
+
+Next step: return the evidence for owner review under
+`docs/deployment-review.md#gateway-repair-proposal`. Do not weaken the
+internal network or change Windows/WSL settings in this acceptance attempt.

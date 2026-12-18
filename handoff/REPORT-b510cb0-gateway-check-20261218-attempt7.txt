@@ -1,0 +1,67 @@
+PC B -> PC A | Verification result (local, ignored report)
+
+Mode / attempt / date:
+Named development task / OmniRoute gateway 5.1 / attempt 7 / 2026-12-18
+Expected and actual base Git SHA:
+b510cb0860e7497c2a78b01db8091f7bf2cdbb47
+Branch / worktree:
+wip/d2-d3-tools / clean at preflight; local branch ahead of GitHub.
+Result for requested mode: BLOCKED
+
+First unmet check:
+The single isolated container was healthy on its own loopback and interface,
+but Docker did not publish its requested 127.0.0.1:20128 mapping. WSL
+connections consequently failed. The procedure requires stopping here.
+The tool used separate shell invocations with the same Docker group and
+context; the procedure's one-terminal requirement was not established.
+
+Preflight:
+Ubuntu 26.04.1 LTS / WSL NAT / Docker Engine 29.10.2 linux/amd64 /
+Compose v5.8.1 / context default. The operator approved temporarily stopping
+the configured gateway and agentic-d3 services; both projects were stopped
+before the check and their volumes were retained. WSL and native Windows
+reported port 20128 free; native Windows curl.exe was available.
+Cached OmniRoute 3.8.55 image and repository digest:
+sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1.
+An earlier worker image used in attempt 6 was no longer locally available.
+
+Isolated test:
+Project gateway-check-b510cb0-20261218; test-only overlay, no provider
+environment file and temporary app data. Compose config validated. Startup
+at 2026-12-18T15:38:09Z succeeded. Exactly one app container; one bridge,
+internal=true, one endpoint. Health healthy, exit 0, OOM false, restarts 0.
+Docker requested 127.0.0.1:20128; runtime port mapping was null and Compose
+reported :0. App /healthz returned 200 on container loopback and its single
+non-loopback interface.
+
+WSL probes at 2026-12-18T15:38:42Z:
+/healthz HTTP 000, curl exit 7; / HTTP 000, curl exit 7. Both returned
+connection refused. Container remained healthy, OOM false, restarts 0.
+Native Windows HTTP and browser: NOT RUN because publication was absent.
+Provider-attempt observation: UNVERIFIED. A temporary host-wide diagnostic
+capture was stopped and removed without analysis after the mapping failure;
+no provider silence is claimed. No prompt or provider credential was used.
+
+Resources:
+Before: 2.7 GiB available RAM. Samples for the isolated container:
+555.5 MiB / 2 GiB and 0.08% CPU shortly after start; 507.2 MiB / 2 GiB
+and 0.47% CPU before stop. These are samples, not peaks.
+After test stop: 4.2 GiB available RAM and 2.0 GiB swap free.
+
+Shutdown and restoration:
+Isolated gateway stopped at 2026-12-18T15:38:54Z; the exact test project
+reported no running services. Its container and network were retained.
+The configured OmniRoute and all previously running agentic-d3 services
+were restored healthy; gateway and MLflow health endpoints returned 200.
+The existing D1 project was not stopped.
+
+Independent worker / PostgreSQL retry: NOT RUN in this attempt because the
+gateway publication check failed. Earlier offline and isolated PostgreSQL
+checks do not replace the required successful sequence.
+Task 5.2: NOT RUN. No OpenSpec task was closed.
+
+Next decision:
+Review the isolated fixed-destination relay proposal in
+docs/deployment-review.md. It needs separate approval and an explicitly
+updated test contract; do not silently substitute a relay for a published
+single-container mapping.

@@ -1,0 +1,48 @@
+Mode: named development task, OpenSpec 5.1 / gateway check
+Attempt: 2026-12-18
+Actual full base Git SHA: a1767a3d8949622aa149ea7f874003995c3f40bb
+Branch: wip/d2-d3-tools
+Working tree before deployment: clean
+Docker Engine: 29.10.2, linux/amd64
+Docker Compose: 5.8.1
+Isolated project: gateway-check-20261218071950
+Result: BLOCKED — Windows loopback acceptance remains unverified
+
+Successful checks:
+- The pinned `cheaperinference/omniroute:3.8.55` image was pulled after
+  explicit owner approval.
+- Its linux/amd64 platform matched the WSL Docker engine. Its RepoDigest
+  matched the deployment guide's expected registry digest:
+  sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1.
+- WSL and Windows port 20128 were free before startup.
+- The test Compose configuration passed `config --quiet`; the test project
+  had no existing containers.
+- Only the isolated `omniroute` service was started. It reached healthy
+  status inside Docker.
+
+Initial runtime observations:
+- While the gateway was running, Compose listed only `20128/tcp` and
+  `compose port` returned `:0`; the integrated browser returned
+  `ERR_CONNECTION_REFUSED` for `http://127.0.0.1:20128`.
+- Stopped only the test `omniroute` service immediately. The follow-up
+  `ps --status running --services` returned no running services.
+
+Read-only follow-up after stop:
+- The merged Compose configuration contains host IP `127.0.0.1` and
+  published port `20128`; the stopped container's `HostConfig.PortBindings`
+  also contains `127.0.0.1:20128`.
+- The integrated browser check was not a Windows-host browser check.
+  Therefore Windows loopback reachability is unverified; the earlier runtime
+  output and the configured binding remain unreconciled.
+
+Provider observation: NOT VERIFIED. No account or credentials were loaded,
+and no login or prompt was attempted. The test network was internal; that
+alone does not prove the application made no upstream request.
+Independent worker test: NOT RUN after the failed gateway acceptance check.
+Existing D1 project and other services: NOT TOUCHED.
+Test project volumes: retained; no volume removal was run.
+No OpenSpec task was marked complete.
+
+Next step: on a fresh authorized 5.1 attempt, verify the live port mapping
+and test `127.0.0.1:20128` from Windows while the gateway is running. Do not
+continue to worker checks until this acceptance check passes.

@@ -8,7 +8,6 @@ __pycache__/
 /data/
 /models/
 /mlruns/
-/handoff/REPORT-*.txt
 vault/*
 !vault/Example.md
 # D1 local secrets, backups and generated test artifacts

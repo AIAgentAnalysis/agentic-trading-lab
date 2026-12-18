@@ -1,0 +1,76 @@
+PC B -> PC A | Verification result (local, ignored report)
+
+Mode / attempt / date:
+Named development task / OmniRoute gateway 5.1 relay check / attempt 5 / 2026-12-18
+Expected full base Git SHA:
+659eee8958717f33f0e6ae67ed67830cda4ac5d0
+Actual full base Git SHA:
+659eee8958717f33f0e6ae67ed67830cda4ac5d0
+OS / shell / Git version / browser:
+Ubuntu 26.04 under WSL2 NAT / Bash / Git 2.53.0 / native Windows default browser
+Layout / isolated Compose project / enabled profiles:
+Isolated one-service gateway test; development-gateway profile only. Temporary relay overlay removed the app's ineffective port request. A short-lived host relay was bound to WSL loopback and pinned to the test container.
+Required files / clean base / final Git status:
+Tracked checkout clean before and after. Temporary relay script and Compose overlay were outside the checkout and removed after the test. This report is ignored by Git.
+Result for requested mode: BLOCKED
+Last successful step / first unmet check:
+Native Windows browser rendered the local OmniRoute page. Provider-attempt observation was unavailable, so 5.1 acceptance and worker checks remain blocked.
+
+Step ID / command or click:
+Preflight: isolated Compose configuration, test-only override, image cache and loopback port.
+Expected:
+Valid configuration, only the pinned gateway image, no existing test project and no host port mapping in the app.
+Observed:
+Passed. Image `cheaperinference/omniroute:3.8.55`, linux/amd64, registry digest `sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1`. Effective gateway port list was empty. WSL port 20128 was free before startup.
+
+Step ID / command or click:
+Gateway startup and same-container checks.
+Expected:
+Exactly one healthy container, one internal-only network endpoint, no restart/OOM and app health on loopback and its container interface.
+Observed:
+Passed. Container healthy, exit 0, zero restarts, not OOM-killed. One bridge endpoint on an internal network. `/healthz`: HTTP 200 on container loopback and interface. Requested host bindings `{}`; active `20128/tcp` mapping `null`.
+Resource sample:
+523.5 MiB of 2 GiB and 2.88% CPU shortly after startup; a sample, not a peak. Earlier WSL preflight reported about 4.8 GiB available; host memory was not re-sampled for this attempt.
+
+Step ID / command or click:
+Direct WSL host reachability to the exact test endpoint.
+Expected:
+Prove host-to-container connectivity without publishing the app port.
+Observed:
+Passed. WSL `/healthz`: HTTP 200; `/`: HTTP 307. No external redirect was followed.
+
+Step ID / command or click:
+Fixed-destination WSL loopback relay.
+Expected:
+Only `127.0.0.1:20128` listens; relay forwards only to this test container's port 20128.
+Observed:
+Passed. WSL listener was loopback-only. WSL `/healthz`: HTTP 200, curl exit 0; `/`: HTTP 307, curl exit 0.
+
+Step ID / command or click:
+Native Windows HTTP and browser checks.
+Expected:
+Windows reaches the same local endpoint and renders the page without sign-in.
+Observed:
+Passed. Windows `curl.exe` `/healthz`: HTTP 200, exit 0; `/`: HTTP 307, exit 0. Redirect was classified as same local origin before opening. Owner confirmed the page rendered and did not sign in.
+
+Provider attempt observation method, coverage from start to stop, result:
+No approved local telemetry method was available. Coverage/result: UNVERIFIED. The test overlay removed the provider environment file and kept the app on its internal-only network, but that is not proof of provider silence. No prompt was sent.
+
+Final container state before stop / stop UTC / running services after stop:
+Healthy, zero restarts, not OOM-killed / 2026-12-18T08:42:12Z / none. Relay was terminated by its exact PID; WSL port 20128 was free. The exact test Compose project was stopped without removing volumes; no test containers remained. Existing D1 was untouched.
+
+First failing boundary / worker checks allowed or skipped and why:
+Provider-attempt observation is the first unmet acceptance requirement. Worker checks were NOT RUN because provider silence is unverified. OpenSpec 5.1 remains open.
+
+Next decision for owner (proposed only; no networking or host changes):
+Provide or approve a local method that observes attempted provider egress for the full gateway lifetime. Until then, keep worker tests and 5.1 completion pending. Do not start other profiles.
+
+Account needs:
+Not assessed; no credentials loaded or entered.
+Manual workflow only / other profiles left off / existing deployment untouched:
+Yes / Yes / Yes. No full stack or worker was started.
+
+Proposed documentation correction, if any:
+None applied. This was an owner-approved, temporary test-only relay experiment; no tracked files changed.
+Decision or investigation requested from PC A:
+Review the evidence and approve an observation method before any worker test. Do not mark 5.1 complete based on UI reachability alone.

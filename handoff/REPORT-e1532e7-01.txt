@@ -1,0 +1,51 @@
+PC B -> PC A | D1 implementation result
+
+Mode / attempt / date: Implement D1 / 01 / 2026-12-18
+Expected full base Git SHA: e1532e725f97ca732033f689644596924e7b8066
+Actual full base Git SHA: e1532e725f97ca732033f689644596924e7b8066
+OS / shell / Git / browser: Ubuntu 26.04 LTS on WSL2 / Bash / Git 2.53.0 / N/A
+Layout: isolated D1 checkout under the Linux user's home; disposable Compose test projects. No external model, market-data, broker, or workflow service.
+Required files / clean base / final Git status: expected base matched and was clean before implementation. Final tree has uncommitted D1 changes on d1/offline-worker, plus this uncommitted report copy. No commit or push.
+Result for requested mode: PASS
+Last successful step / first unmet check: all D1 checks completed; no unmet D1 check. The optional local macro-snapshot check was skipped because its data file is absent.
+
+D0-only fields:
+Windows diagram / daily-loop reset: N/A.
+Connections / tool choices / selected host: D1 uses one Python worker and PostgreSQL in local WSL2 Compose. No model or external provider.
+Late input: forecast / shares / balance: N/A.
+Journal inputs: starting cash INR 100,000; quantity 10; buy INR 500; sell INR 502; fees INR 12 per leg.
+Journal result: cash/shares after entry INR 94,988 / 10; after exit INR 99,996 / 0; gross INR 20; fees INR 24; net INR -4.
+Optional macro snapshot: ABSENT; corresponding optional test skipped.
+
+Checks and observed commands:
+1. Base preflight. Expected exact base SHA and clean tree. Observed matching SHA and clean starting tree.
+2. Baseline commands: python3 -B -m unittest discover -s tests -v; PYTHONPATH=src python3 -B -m agentic_trading_lab run-example. Observed 5 passed and 1 optional macro test skipped; run-example returned sqlite-test-only, SETTLED, net INR -4, retry idempotent, two events.
+3. OpenSpec: installed Windows CLI invoked through WSL: openspec validate complete-offline-worker --strict. Exit 0, change valid.
+4. Compose: docker compose -p d1-check config --quiet; docker compose -p d1-check build worker; docker compose -p d1-check up -d db; worker migrate. Config/build succeeded; fresh PostgreSQL applied migrations 0001 through 0005; DB health check passed.
+5. Fixture loading: docker compose -p d1-check run --rm worker load-fixtures, run twice. Both returned loaded_or_verified=10.
+6. Full tests: docker compose -p d1-check run --rm --entrypoint python worker -B -m unittest discover -s tests -v. 15 tests; 14 passed, 1 optional macro test skipped. Covers PostgreSQL accounting, concurrent duplicate submission, changed-input and economic-key conflicts, rollback/retry, insufficient cash, migration checksum/rollback, retrieval filters and role permissions.
+7. Missing PostgreSQL config: paper-run with LEDGER_DB_URL empty exited 1 with the expected Required LEDGER_DB_URL database configuration is missing error; no ledger record was written.
+8. Baseline CLI from image: docker compose -p d1-check run --rm worker run-example. Succeeded with sqlite-test-only and an idempotent retry.
+9. Paper ledger: docker compose -p d1-check run --rm worker paper-run with a fictional snapshot. Reported backend postgresql, paper_only=true, live_orders_enabled=false; expected balances and exactly two events. An identical retry returned idempotent_replay=true. PostgreSQL restart preserved the same result.
+10. Retrieval: text-only, synthetic-vector, and exact-ID commands all succeeded at 2026-12-17 09:00 IST. Text-only and exact-ID returned FIC-NOTE-001. Hybrid returned FIC-NOTE-001, FIC-CASE-001, and FIC-NOTE-003 revision R1 with d1-synthetic-v1 provenance.
+11. Retrieval exclusions under analyst role: FIC-NOTE-002 (cutoff), FIC-NOTE-003 revision R2 (later revision), FIC-NOTE-004 (draft), FIC-NOTE-005 (restricted), FIC-CASE-002 (unsettled). Issuer/horizon decoys FIC-NOTE-006 and FIC-NOTE-007 were excluded for the selected issuer and horizon. Tests confirm manager-role access to FIC-NOTE-005.
+12. Recovery: custom-format backup restored into a separate disposable database. Source and restore matched at cash INR 99,996, zero shares, event IDs 34 and 35. Retry against the restored DB returned idempotent_replay=true and exactly two events.
+
+D1:
+Branch: d1/offline-worker
+Engine and Compose: Docker Engine 29.10.2; Compose v5.8.1. Python 3.12.16 slim worker and pgvector/pgvector:1.0.0-pg17-bookworm database. Compose contains PostgreSQL and a one-shot worker, with no published host port; private network reports internal=true.
+Changed paths:
+- .gitignore, .dockerignore, Dockerfile, compose.yaml, requirements.lock, pyproject.toml
+- DEPLOYMENT.md, README.md
+- openspec/config.yaml and openspec/changes/complete-offline-worker/*
+- scripts/init-d1-secrets.py
+- src/agentic_trading_lab/{api.py,cli.py,db_config.py,migration_runner.py,models.py,retrieval.py,simulator.py,storage.py}
+- src/agentic_trading_lab/migrations/0001_ledger.sql through 0005_vector_version.sql and migrations/__init__.py
+- fixtures/evidence/{correction-later,correction-original,cutoff-note,draft-note,early-note-v1,other-horizon-note,other-issuer-note,restricted-note,settled-case,unsettled-case}.md
+- tests/test_d1_postgres.py, tests/test_milestone1.py
+Review the D1 branch and OpenSpec change before committing. This report is a local copy and must not be committed.
+
+Test services stopped / resources retained: both D1 test Compose projects were brought down without deleting volumes. Volumes d1-check_d1_pgdata and d1_test_d1_pgdata remain.
+Unrun checks: optional macro-snapshot test only; skipped because local snapshot data is absent.
+Proposed documentation correction: none.
+Decision or investigation requested from PC A: none.

@@ -988,6 +988,38 @@ After collecting evidence stop only the isolated test with
 backup. Never use `down -v` or prune volumes. For an owner-requested stop of
 the working database use `docker compose -p agentic-d1 -f compose.yaml stop db`.
 
+### Move the full local state to another machine
+
+Git carries the code and configuration only. Passwords (`.secrets/`, including
+the OmniRoute encryption key), private vault notes and the Docker volumes
+(PostgreSQL ledger and MLflow metadata, MLflow artifacts, Grafana, Node-RED,
+Prometheus, OmniRoute providers/routes/keys and the original D1 database) never
+go into Git. [`scripts/state-bundle.sh`](scripts/state-bundle.sh) packs them into
+one AES-256 passphrase-encrypted file:
+
+```bash
+scripts/state-bundle.sh export            # writes backups/lab-state-<UTC>.tar.gpg
+```
+
+Export briefly stops (does not remove) the containers using those volumes for a
+consistent copy, then restarts them. Copy the `.tar.gpg` file by private means
+(USB drive or private storage, never Git). Keep the passphrase separately; without it the
+bundle, and the OmniRoute provider keys inside it, cannot be recovered.
+
+On the new machine, clone the repository, check out the `git_commit` the import
+prints, then:
+
+```bash
+scripts/state-bundle.sh import lab-state-<UTC>.tar.gpg   # refuses to overwrite existing volumes or .secrets/
+docker compose -p agentic-trading-lab-d1 -f compose.yaml up -d db
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile workflow --profile replay --profile review --profile monitoring up -d
+docker compose -p omniroute-local -f compose.yaml -f compose.tools.yaml --profile development-gateway up -d omniroute
+```
+
+Use `--prefix NAME_ --dest DIR` to rehearse a restore beside the live state.
+Rebuild the local worker image from the checked-out commit. A provider may still
+ask you to sign in again if its session is tied to the original machine.
+
 ## D2/D3 local tool overlay (development branch only)
 
 **Reference after the relevant checks pass.** This section describes
