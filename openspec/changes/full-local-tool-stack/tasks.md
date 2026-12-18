@@ -14,7 +14,7 @@
 
 ## 3. Workflow services
 
-- [ ] 3.1 Add a Compose overlay with profiles, private networks, loopback-only interface bindings, local secrets, persistent volumes, health checks, and conservative memory limits; verify Compose config passes and no database or internal API port is published.
+- [ ] 3.1 Add a Compose overlay with profiles, private networks, loopback-only interface bindings, local secrets, persistent volumes, health checks, and conservative memory limits; verify Compose config passes, PostgreSQL has no host-published port, and API/UI ports bind only to loopback.
 - [ ] 3.2 Add a secured Node-RED flow that starts in safe mode with its timer disabled and calls only the FastAPI worker; verify manual run/status works and restarting Node-RED leaves schedules disabled.
 - [ ] 3.3 Document the workflow startup, manual execution, pause, restart, and stop commands; verify each command against the overlay.
 

@@ -484,6 +484,82 @@ sudo docker compose -p agentic-d1 stop db. To stop the isolated test
 project, use sudo docker compose -p d1-check down. Do not run a scheduler
 or start both the SQLite exercise and PostgreSQL worker as operational ledgers.
 
+## D2/D3 local tool overlay (development branch only)
+
+The `compose.tools.yaml` overlay is for local development on
+`wip/d2-d3-tools`; it is not part of the D1 deployment. It adds opt-in
+workflow, replay, review, monitoring, and development-gateway profiles.
+Use a distinct Compose project name to keep its database volume separate from
+the D1 project. The database has no host-published port. The worker API and
+browser interfaces bind only to `127.0.0.1`; services call each other over
+the internal `tools_private` network. A separate bridge network permits
+loopback-published ports without IP masquerading; OmniRoute remains on its
+own optional network.
+
+Initialize local credentials before starting services. This creates missing
+random service passwords and tokens under `.secrets/`, preserves existing
+files, and never prints values:
+
+```bash
+python3 scripts/init-d1-secrets.py
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml config --quiet
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml build worker api streamlit
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml up -d db
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile tools run --rm worker migrate
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile tools run --rm worker load-fixtures
+```
+
+Start only the interfaces you need:
+
+```bash
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile workflow up -d api node-red
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile replay up -d api mlflow
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile review up -d api streamlit
+docker compose -p agentic-d3 -f compose.yaml -f compose.tools.yaml --profile monitoring up -d api prometheus grafana
+```
+
+Local URLs are `http://127.0.0.1:8000` (API),
+`http://127.0.0.1:1880` (Node-RED), `http://127.0.0.1:5000` (MLflow),
+`http://127.0.0.1:8501` (Streamlit), and `http://127.0.0.1:3000` (Grafana).
+Prometheus and PostgreSQL have no host-published ports. The API contract, bearer-token
+handling, and a fictional manual run/status request are documented in
+[docs/local-service-api.md](docs/local-service-api.md).
+
+Node-RED starts in safe mode. Sign in with the local operator password from
+`.secrets/node_red_admin_password` and deploy the checked-in flow to enable
+its manual buttons. The flow has no recurring timer, keeps the API token in
+Node-RED's protected settings context, and calls only the worker API. One
+button submits a fictional paper run and fetches its durable status; another
+checks the latest run. To pause workflow access, stop Node-RED:
+
+```bash
+docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools.yaml stop node-red
+docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools.yaml start node-red
+docker compose --profile workflow -p agentic-d3 -f compose.yaml -f compose.tools.yaml restart node-red
+```
+
+Every Node-RED restart returns to safe mode; there is no active schedule to
+resume. The local monitoring dashboard is provisioned read-only in Grafana.
+Prometheus scrapes only the API's request metrics over the private network.
+
+The optional `development-gateway` profile is isolated from the worker and
+starts without provider credentials. If approved provider credentials are
+later required, put only the provider-specific environment entries in the
+ignored `.secrets/omniroute.env` file and restrict it to the local user
+(`chmod 600 .secrets/omniroute.env`). Do not put credentials in Git, chat,
+the worker environment, prompts, metrics, or logs. Omitting that file is
+supported; no provider is contacted by default.
+
+Stop the selected services without deleting persistent volumes:
+
+```bash
+docker compose --profile '*' -p agentic-d3 -f compose.yaml -f compose.tools.yaml stop
+```
+
+Do not use `down -v` for routine shutdown. The Streamlit app reads only the
+curated dashboard views. Obsidian indexing must be explicitly pointed at the
+approved project vault; do not mount or ingest a home directory or full vault.
+
 ## Future service deployment: design only, not D0 commands
 
 The [system map](docs/lab-explorer.html#map) shows one Python engine.

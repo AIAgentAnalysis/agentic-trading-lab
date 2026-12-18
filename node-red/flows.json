@@ -1,0 +1,266 @@
+[
+  {
+    "id": "d3-paper-control",
+    "type": "tab",
+    "label": "Paper controls",
+    "disabled": false,
+    "info": "Manual paper-run controls only. No recurring timer is configured."
+  },
+  {
+    "id": "d3-flow-notice",
+    "type": "comment",
+    "z": "d3-paper-control",
+    "name": "Manual only",
+    "info": "Node-RED starts in safe mode. Deploy to enable the manual buttons. No recurring schedule is configured.",
+    "x": 180,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "d3-run-button",
+    "type": "inject",
+    "z": "d3-paper-control",
+    "name": "Manual: run fictional example",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 120,
+    "wires": [
+      [
+        "d3-prepare-run"
+      ]
+    ]
+  },
+  {
+    "id": "d3-prepare-run",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Prepare paper request",
+    "func": "const token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nconst runId = `node-red-${Date.now()}`;\nflow.set(\"lastRunId\", runId);\nmsg.runId = runId;\nmsg.method = \"POST\";\nmsg.url = \"http://api:8000/runs\";\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = {\n    run_id: runId,\n    snapshot_hash: \"sha256:node-red-fictional-example\",\n    trade: {\n        book: `node-red-${runId}`,\n        session: \"2026-12-17\",\n        instrument: \"EXAMPLE_EQ\",\n        starting_cash: \"100000\",\n        quantity: 10,\n        buy_fill: \"500\",\n        sell_fill: \"502\",\n        entry_charges: \"12\",\n        exit_charges: \"12\",\n        cutoff_ist: \"09:00\",\n        mode: \"exercise\",\n        experiment_version: \"node-red-manual-fixture\"\n    }\n};\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 430,
+    "y": 120,
+    "wires": [
+      [
+        "d3-post-run"
+      ]
+    ]
+  },
+  {
+    "id": "d3-post-run",
+    "type": "http request",
+    "z": "d3-paper-control",
+    "name": "POST /runs",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 650,
+    "y": 120,
+    "wires": [
+      [
+        "d3-prepare-run-status"
+      ]
+    ]
+  },
+  {
+    "id": "d3-prepare-run-status",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Check run and request status",
+    "func": "if (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId) {\n    node.error(`Worker POST /runs failed with HTTP ${msg.statusCode || \"network error\"}.`, msg);\n    return null;\n}\nconst token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nmsg.method = \"GET\";\nmsg.url = `http://api:8000/runs/${encodeURIComponent(msg.runId)}`;\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = \"\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 920,
+    "y": 120,
+    "wires": [
+      [
+        "d3-get-run-status"
+      ]
+    ]
+  },
+  {
+    "id": "d3-status-button",
+    "type": "inject",
+    "z": "d3-paper-control",
+    "name": "Manual: check latest run",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": 0.1,
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 190,
+    "y": 220,
+    "wires": [
+      [
+        "d3-prepare-latest-status"
+      ]
+    ]
+  },
+  {
+    "id": "d3-prepare-latest-status",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Prepare status request",
+    "func": "const runId = flow.get(\"lastRunId\");\nif (typeof runId !== \"string\" || runId.length === 0) {\n    node.error(\"Run a paper example before requesting its status.\", msg);\n    return null;\n}\nconst token = global.get(\"workerApiToken\");\nif (typeof token !== \"string\" || token.length === 0) {\n    node.error(\"Worker API token is not configured.\", msg);\n    return null;\n}\nmsg.runId = runId;\nmsg.method = \"GET\";\nmsg.url = `http://api:8000/runs/${encodeURIComponent(runId)}`;\nmsg.headers = { Authorization: `Bearer ${token}` };\nmsg.payload = \"\";\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 440,
+    "y": 220,
+    "wires": [
+      [
+        "d3-get-run-status"
+      ]
+    ]
+  },
+  {
+    "id": "d3-get-run-status",
+    "type": "http request",
+    "z": "d3-paper-control",
+    "name": "GET /runs/{run_id}",
+    "method": "use",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 690,
+    "y": 220,
+    "wires": [
+      [
+        "d3-summarize-status"
+      ]
+    ]
+  },
+  {
+    "id": "d3-summarize-status",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Sanitize status output",
+    "func": "if (msg.statusCode < 200 || msg.statusCode >= 300 || !msg.payload || msg.payload.run_id !== msg.runId) {\n    node.error(`Worker GET /runs/{run_id} failed with HTTP ${msg.statusCode || \"network error\"}.`, msg);\n    return null;\n}\nconst run = msg.payload;\nmsg.payload = {\n    run_id: run.run_id,\n    status: run.status,\n    idempotent_replay: run.idempotent_replay,\n    cash_after_exit: run.cash_after_exit,\n    shares_after_exit: run.shares_after_exit,\n    gross_pnl: run.gross_pnl,\n    total_charges: run.total_charges,\n    net_pnl: run.net_pnl,\n    event_count: Array.isArray(run.events) ? run.events.length : 0\n};\ndelete msg.headers;\ndelete msg.method;\ndelete msg.url;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 930,
+    "y": 220,
+    "wires": [
+      [
+        "d3-status-debug"
+      ]
+    ]
+  },
+  {
+    "id": "d3-status-debug",
+    "type": "debug",
+    "z": "d3-paper-control",
+    "name": "Run result (sanitized)",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 1180,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "d3-catch-errors",
+    "type": "catch",
+    "z": "d3-paper-control",
+    "name": "Worker request errors",
+    "scope": null,
+    "uncaught": false,
+    "x": 400,
+    "y": 320,
+    "wires": [
+      [
+        "d3-sanitize-error"
+      ]
+    ]
+  },
+  {
+    "id": "d3-sanitize-error",
+    "type": "function",
+    "z": "d3-paper-control",
+    "name": "Sanitize error output",
+    "func": "msg.payload = { error: msg.error && msg.error.message ? msg.error.message : \"Worker request failed.\" };\ndelete msg.headers;\ndelete msg.method;\ndelete msg.url;\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 650,
+    "y": 320,
+    "wires": [
+      [
+        "d3-error-debug"
+      ]
+    ]
+  },
+  {
+    "id": "d3-error-debug",
+    "type": "debug",
+    "z": "d3-paper-control",
+    "name": "Worker error",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 870,
+    "y": 320,
+    "wires": []
+  }
+]

@@ -12,7 +12,8 @@ The service stack SHALL keep administrative interfaces and service endpoints on 
 #### Scenario: Start the local service stack
 - **WHEN** the operator starts the documented service profiles on the WSL host
 - **THEN** browser interfaces bind only to loopback addresses
-- **AND** database and worker ports have no host-published mapping
+- **AND** the database has no host-published port
+- **AND** the worker API is published only on loopback for documented local requests
 - **AND** the services read credentials from local secret files
 
 ### Requirement: Workflow scheduling requires explicit enablement

@@ -4,6 +4,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    user: "${D1_UID:-1000}:${D1_GID:-1000}"
     profiles: ["workflow", "replay", "review", "monitoring"]
     command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
     environment:
@@ -19,7 +20,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [d1_private, tools_private]
+    networks: [d1_private, tools_private, tools_loopback]
     ports:
       - "127.0.0.1:8000:8000"
     mem_limit: 1536m
@@ -57,7 +58,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [tools_private]
+    networks: [tools_private, tools_loopback]
     ports:
       - "127.0.0.1:1880:1880"
     mem_limit: 640m
@@ -87,7 +88,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    networks: [d1_private, tools_private]
+    networks: [d1_private, tools_private, tools_loopback]
     ports:
       - "127.0.0.1:5000:5000"
     mem_limit: 1280m
@@ -111,6 +112,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    user: "${D1_UID:-1000}:${D1_GID:-1000}"
     profiles: ["review"]
     command:
       - python
@@ -125,11 +127,12 @@ services:
     environment:
       DASHBOARD_DB_URL: postgresql://d1_dashboard_login@db:5432/agentic_lab
       DASHBOARD_DB_PASSWORD_FILE: /run/secrets/dashboard_password
+      HOME: /tmp
     secrets: [dashboard_password]
     depends_on:
       db:
         condition: service_healthy
-    networks: [d1_private]
+    networks: [d1_private, tools_loopback]
     ports:
       - "127.0.0.1:8501:8501"
     mem_limit: 896m
@@ -162,7 +165,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [tools_private]
+    networks: [tools_private, tools_loopback]
     mem_limit: 640m
     cpus: 1.0
     healthcheck:
@@ -186,6 +189,7 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/agentic-lab.json
     secrets: [grafana_admin_password]
+    group_add: ["${D1_GID:-1000}"]
     volumes:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -212,7 +216,8 @@ services:
     image: cheaperinference/omniroute:3.8.55
     profiles: ["development-gateway"]
     env_file:
-      - ./.secrets/omniroute.env
+      - path: ./.secrets/omniroute.env
+        required: false
     environment:
       HOST: 0.0.0.0
       PORT: "20128"
@@ -238,6 +243,10 @@ services:
 networks:
   tools_private:
     internal: true
+  tools_loopback:
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
   omniroute_private:
     driver: bridge
 
@@ -247,3 +256,11 @@ volumes:
   prometheus_data:
   grafana_data:
   omniroute_data:
+
+secrets:
+  node_red_admin_password:
+    file: ./.secrets/node_red_admin_password
+  node_red_credential_secret:
+    file: ./.secrets/node_red_credential_secret
+  grafana_admin_password:
+    file: ./.secrets/grafana_admin_password
