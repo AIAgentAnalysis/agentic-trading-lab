@@ -11,3 +11,7 @@ __pycache__/
 /handoff/REPORT-*.txt
 vault/*
 !vault/Example.md
+# D1 local secrets, backups and generated test artifacts
+/.secrets/
+/backups/
+/.coverage

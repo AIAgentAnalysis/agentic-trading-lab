@@ -1,0 +1,27 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  This is an educational Indian-equity paper-trading lab. Current work uses virtual INR and fictional prices; implemented orders are simulated. Live broker order placement and real capital are outside current scope and require a separate proposal and explicit approval.
+  Treat non-fictional market data as permission-gated. API availability does not establish rights to collect, retain, backtest, train on, display, or send data to a model. Preserve source and permission status, timestamps, and as-of cutoffs; never let future information affect historical decisions.
+  Keep accounting, paper fills, risk limits, and runtime state deterministic and auditable. Language-model outputs and retrieved notes may explain or suggest, but must not directly write ledger entries or change risk limits.
+  PostgreSQL is planned as the authority for mutable run and ledger state. The Markdown vault is optional reference memory; full-text and vector indexes are derived and must not replace the ledger or source notes.
+  Treat model improvement as reproducible offline evaluation with versioned candidates and explicit promotion. P&L must not automatically rewrite a strategy, reward, risk limit, or active model.
+  Keep secrets out of Git, vault notes, prompts, traces, and metrics. Chat subscriptions do not grant API access or usage budget.
+
+rules:
+  proposal:
+    - State the scope, paper-trading boundary, data and provider assumptions, and out-of-scope behavior.
+  specs:
+    - For time-dependent market or ledger behavior, state timestamp, cutoff, provenance, and idempotency requirements where applicable.
+  tasks:
+    - Keep tasks small and reviewable; name concrete verification evidence for each task.
+
+operations:
+  apply:
+    guidance:
+      - Preserve deterministic accounting and validate model output before it can affect a paper decision.
+      - Fail closed when required data permissions, freshness, risk checks, or persistence guarantees are missing.
+  archive:
+    guidance:
+      - Sync only behavior implemented and supported by the completed change.

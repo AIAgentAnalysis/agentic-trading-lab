@@ -88,6 +88,7 @@ class LedgerEvent:
     def to_dict(self) -> dict[str, object]:
         return {
             "run_id": self.run_id,
+            "event_key": list(self.economic_key()),
             "book": self.book,
             "session": self.session,
             "instrument": self.instrument,
@@ -132,6 +133,7 @@ class RunResult:
     idempotent_replay: bool = False
     paper_only: bool = True
     live_orders_enabled: bool = False
+    snapshot_hash: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         data = asdict(self)

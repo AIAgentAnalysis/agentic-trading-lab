@@ -150,6 +150,7 @@ def simulate_round_trip(request: RunRequest) -> RunResult:
         idempotent_replay=False,
         paper_only=True,
         live_orders_enabled=False,
+        snapshot_hash=request.snapshot_hash,
     )
 
 

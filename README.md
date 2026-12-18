@@ -9,10 +9,10 @@ agents, connect to a broker or place orders.
 ## Opening this project on another PC
 
 **For you:** start with the [tool choices and installation locations](DEPLOYMENT.md#tool-choices-and-installation-locations)
-or the [browser comparison table](docs/lab-explorer.html#tools). From the
-first worker release, prefer [Docker Compose for services](DEPLOYMENT.md#what-goes-inside-docker)
-on WSL2 or native Linux. Keep the desktop tools native. A tested direct
-installation remains an alternative. Neither backend ships today.
+or the [browser comparison table](docs/lab-explorer.html#tools). On the D1 branch, the tested deployment is [Docker Compose](DEPLOYMENT.md#d1-deploy-the-offline-worker-with-docker-compose)
+on WSL2 or native Linux. Keep desktop tools native. D1 contains one Python
+worker image and one private PostgreSQL/pgvector service; later-stage tools
+are design choices, not installed services.
 For the full picture, open the [tool connection diagram](docs/lab-explorer.html#connections).
 Compare Node-RED with n8n, trace a coding request through optional OmniRoute,
 and select any tool to see its role. The [Windows one-pager](docs/windows-pc.html)
@@ -27,8 +27,11 @@ Send the full commit ID and choose **one** prompt:
 - [Verify D0 only](DEPLOYMENT.md#verify-d0-only) to check this offline
   guide and exercise without installing or building anything.
 
-This baseline does not contain a runnable trading stack. The D1 prompt is
-an implementation assignment, not a command to start existing services.
+The original baseline commit contains no Compose stack. This D1 branch adds
+a manually invoked offline worker and private PostgreSQL database. The
+implementation prompt above checks out and edits a branch; use the [D1
+runbook](DEPLOYMENT.md#d1-deploy-the-offline-worker-with-docker-compose) to
+start the services.
 
 **For the return trip:** Codex fills a copy of the [report template](handoff/REPORT.template.txt)
 on PC B. Review the sanitised report and transfer it manually to PC A for
@@ -67,12 +70,31 @@ data is absent. The CLI runs the same exercise twice in memory. Expect
 net INR -4, `retry_idempotent_replay: true` and exactly two ledger events.
 This does **not** verify PostgreSQL, restart recovery or API behaviour.
 
-The [package manifest](pyproject.toml) defines optional `db` and `api`
-dependencies. The API reads `DATABASE_URL` from the process environment;
-without it the current API uses the SQLite test store. The CLI exercise
-defaults to memory. Do not put credentials on a command line or commit
-local configuration. The configuration example is a template, not an
-automatically loaded settings file.
+The operational FastAPI service now requires PostgreSQL and a local bearer
+token; it never falls back to SQLite. SQLite remains limited to the original
+exercise and isolated tests. See the [API contract and local authentication
+guide](docs/local-service-api.md). Do not put credentials on command lines or
+commit local configuration.
+
+## Start the D1 offline worker
+
+From Ubuntu WSL2, create local-only credentials, build the worker image, then
+start PostgreSQL and apply migrations. The Compose stack has no host ports,
+HTTP listener, scheduler, model route or market connection.
+
+```bash
+python3 scripts/init-d1-secrets.py
+sudo docker compose -p agentic-d1 build --pull worker
+sudo docker compose -p agentic-d1 up -d db
+sudo docker compose -p agentic-d1 run --rm worker migrate
+sudo docker compose -p agentic-d1 run --rm worker load-fixtures
+sudo docker compose -p agentic-d1 run --rm worker paper-run --run-id paper-example-20261217-a
+sudo docker compose -p agentic-d1 run --rm worker retrieve --query "cash reserve risk control" --issuer-id FIC-ISSUER-01 --trading-horizon next_session --session 2026-12-17 --cutoff-ist 09:00
+```
+
+For the isolated test, backup, restore and stop instructions, follow the
+[D1 runbook](DEPLOYMENT.md#d1-deploy-the-offline-worker-with-docker-compose).
+The original run-example command remains the in-memory SQLite exercise.
 
 ## Market data and paper trading
 
@@ -165,7 +187,7 @@ indexes only approved notes, not everything the editor can open.
 
 | Goal | Requirements |
 | --- | --- |
-| Simulate trades in code | Python 3.12+ with SQLite for isolated tests; PostgreSQL for the durable paper ledger. |
+| Simulate trades in code | Python 3.12+ with SQLite for isolated tests; the D1 Compose worker and PostgreSQL for the durable paper ledger. |
 | Analyse historical prices | Licensed history, Parquet and DuckDB for reproducible research snapshots. |
 | Show a dashboard | Streamlit in the project's Python virtual environment. |
 | Test numerical forecasts | pandas, NumPy and scikit-learn on earlier data only. Log comparisons in MLflow; test LightGBM as a challenger. |
@@ -174,3 +196,20 @@ indexes only approved notes, not everything the editor can open.
 
 None of these extras are required for the example. No broker API key, real
 capital, or paid market feed is needed.
+
+## Plan implementation work with OpenSpec
+
+This workspace uses OpenSpec with project-local Codex skills. OpenSpec keeps
+active proposals and completed change records in `openspec/`; its skills live
+in `.agents/skills/`. The project config records the paper-trading, data-use,
+ledger, and model-promotion guardrails.
+
+In Codex, select `openspec-explore` to clarify an uncertain milestone or
+`openspec-propose` to draft a specific change. Review the proposal, requirements,
+design, and tasks under `openspec/changes/` before starting implementation with
+`openspec-apply-change`. When the implementation is complete, use
+`openspec-sync-specs` and `openspec-archive-change` to update the durable specs
+and retain the change history. Restart Codex if the new skills do not appear.
+
+Start with one bounded milestone at a time. OpenSpec is a planning and review
+workflow; the paper-trading runtime does not depend on it.
