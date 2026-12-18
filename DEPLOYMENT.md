@@ -13,11 +13,12 @@ recreate its branch, switch worktrees or merge the preview into `main`.
 full preview revision supplied by the owner. No other chat history needed.
 
 > Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Run **5.1 only** in one
-> authorised WSL Bash session. Start only the isolated gateway. While it is
-> running record container health, actual port mapping, WSL HTTP first,
-> then native Windows HTTP and UI. Stop that gateway even on failure.
-> If blocked, report the first failed check and stop. Only after passing
-> those checks verify worker independence. No downloads, logins, provider
+> authorised WSL Bash session. Start only the isolated gateway. Check its
+> network, both container addresses and actual port mapping. Test WSL HTTP
+> before native Windows HTTP/UI, all while it runs. Confirm no provider
+> requests. Always stop the test gateway and verify shutdown. If blocked,
+> report the first failed check; do not implement a proposed repair. Only
+> after all checks pass verify worker independence. No downloads, logins, provider
 > files, other profiles, host changes, commits or pushes. Return a short
 > local report, not raw logs.
 
@@ -25,6 +26,9 @@ full preview revision supplied by the owner. No other chat history needed.
 The [diagnosis table](#classify-the-first-failure) explains the evidence.
 Have the Windows operator ready before starting; a probe on another PC,
 in a remote browser or after shutdown cannot test this PC's localhost.
+See the [PC map](#pc-b-what-should-be-visible) for the setup sequence and
+the [repair decision](docs/deployment-review.md#gateway-repair-proposal)
+for what to propose **after** reporting the results.
 
 **Why this order?** We are checking the development tools first, not
 putting AI in charge of trading. See the [workflow diagram](docs/lab-explorer.html#workflow).
@@ -39,6 +43,53 @@ Starting the gateway is not a model call. A person's Google login is not
 an API key. Node-RED coordinates the manual run; it does not connect
 every account. The [workflow tests](docs/local-service-api.md#node-red-manual-flow)
 already cover manual run, status and retry. No timer or model is required.
+
+### PC B: what should be visible
+
+**Reference, not a startup list.** A Git pull transfers definitions, not
+images, local credentials, volumes or running applications. The base
+[D1 deployment](compose.yaml) starts a private database, not a website.
+The worker command exits when finished. The HTML explorer is an offline
+guide, not a live console. Earlier isolated tests stopped their services.
+
+```text
+Windows: browser and native PowerShell on the deployment PC
+    |  http://127.0.0.1:<port> only while that service is running
+    +-- Native Engine in Ubuntu: WSL localhost forwarding -> Docker port
+    +-- Docker Desktop backend: Windows port -> Linux VM -> container
+
+WSL: Git checkout + Bash + Compose -> ONE intended local Docker engine
+    |  5.1 only: isolated OmniRoute, no database or provider account
+    |  Separate paper startup: local secrets + image -> db -> migrations
+    |                          -> fictional fixtures -> API -> Node-RED
+    +  Manual request: Node-RED -> api:8000 -> simulator -> db:5432
+```
+
+Confirm which backend owns the port; do not install a second engine.
+WSL then Windows is the **test order**, not a claim that Desktop routes
+Windows traffic through the Ubuntu terminal. For an existing deployment,
+preserve its data and credentials; do not repeat [first start](#first-start).
+
+| Windows view | What connects behind it | Evidence, not current uptime |
+| --- | --- | --- |
+| OmniRoute `:20128` | Development UI only, outside the paper workflow | Reported healthy inside Docker; publication and Windows rendering unresolved. **Only target now.** |
+| Node-RED `:1880` and API `:8000/health` | Manual controls call the authenticated API by service name. The API runs simulator code; health returns data, not a dashboard. | Run, retry, status and restart tested. Safe mode on startup; no timer. |
+| Streamlit `:8501` | Reads curated PostgreSQL views, not the Node-RED editor | Page rendered. Linking evidence to each run remains open (4.2). |
+| MLflow `:5000` | Experiment tracking, not the paper ledger | Worker tracking destination and a persisted experiment still needed (4.1). No replay engine implied. |
+| Grafana `:3000` | Queries private Prometheus, which reads `api:8000/metrics` | Verify the internal-only network's actual publication and live metrics separately (4.3). |
+| Obsidian desktop | Local Markdown; only explicitly scoped notes may be indexed | Indexing tested; native app and project vault check pending (1.3). |
+
+PostgreSQL and Prometheus have **no host ports**. pgvector is a database
+extension; DuckDB, pandas, scikit-learn and LangGraph are libraries in the
+shared Python image. None needs a separate Windows server or Google login.
+See [account boundaries](#account-map) and [later profiles](#d2d3-local-tool-overlay-development-branch-only).
+
+[Spec-driven development](#development-only-spec-driven-development-sdd)
+separates **defined** (Compose), **tested** (recorded behaviour) and
+**accepted** (all checks passed). For example, a retry must leave two
+ledger events, and opening the gateway alone cannot close 5.1. The
+[checklist](openspec/changes/full-local-tool-stack/tasks.md) and a local
+report track evidence, not live status. Integrated operation is still 6.1–6.3.
 
 ### Cache the gateway image if missing
 
@@ -152,7 +203,10 @@ Use that array for Compose, inspect and stop. On access denial stop:
 have the operator restore the approved shell/session, then repeat 1A.
 Do not modify groups, sockets, Docker context, firewall or WSL settings.
 Record whether the engine is native in WSL or Docker Desktop. Context name
-alone is not sufficient. Do not print environment variables or credentials.
+alone is not sufficient. If the operator cannot confirm the intended local
+backend, stop before startup. Record `wslinfo --networking-mode` if already
+available, otherwise `unknown`; do not install anything to obtain it.
+Do not print environment variables or credentials.
 
 In **Windows PowerShell on PC B**, check availability before startup:
 
@@ -196,6 +250,11 @@ Do not use the normal gateway volume, load account files or display
 expanded config, container environments, authentication screens or raw logs.
 
 **2A. WSL: start only the test gateway.** Have Windows PowerShell ready.
+Agree how to observe provider request attempts from startup through
+shutdown using existing approved local diagnostics. Include failed or
+blocked attempts. If there is no such visibility, still collect the
+connectivity evidence, but mark provider silence **UNVERIFIED** and skip
+the worker. Never send a test prompt to establish this.
 Run interactively, not as an unattended script that exits before cleanup.
 Allow up to five minutes after startup for observation. On failure or
 timeout, record the first failing boundary and go to **2E** after the
@@ -227,32 +286,54 @@ match observations. Sample this container only; this is not peak usage.
 "${engine[@]}" stats --no-stream --format 'memory={{.MemUsage}} cpu={{.CPUPerc}}' "$CID"
 ```
 
-**2B. WSL: distinguish process health from host publication.** Run while
-the same container is up. The Compose health check calls `/` **inside**
-the container and accepts any response below 500, including 404. Test the
-[pinned gateway's health path](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/scripts/dev/healthcheck.mjs)
-directly and compare Docker's requested and active port maps.
+**2B. WSL: separate the app listener from Docker port publication.**
+First confirm the running container has only the expected project bridge.
+Keep names and IDs local; report only whether they matched.
 
 ```bash
-"${gateway[@]}" exec -T omniroute node --input-type=module -e '
-const response = await fetch("http://127.0.0.1:20128/healthz", {
-  redirect: "manual", signal: AbortSignal.timeout(5000)
-});
-console.log("container health HTTP", response.status);
-if (!response.ok) process.exitCode = 1;
-'
+"${engine[@]}" inspect --format 'networks={{len .NetworkSettings.Networks}}{{range $name, $net := .NetworkSettings.Networks}} {{$name}}{{end}}' "$CID"
+"${engine[@]}" network inspect --format 'driver={{.Driver}} internal={{.Internal}} endpoints={{len .Containers}}' "${CHECK}_omniroute_private"
 "${engine[@]}" inspect --format 'requested={{json .HostConfig.PortBindings}} active={{json .NetworkSettings.Ports}}' "$CID"
 "${gateway[@]}" port omniroute 20128
 ```
 
-Expect HTTP 2xx and `20128/tcp` mapped **only** to `127.0.0.1:20128`
-in both maps, with matching `compose port` output. An empty active map,
-`null` for that port or a missing port result
-is itself evidence: if the container is still healthy and the port was
-free in 1A, record the discrepancy and do the WSL probe in 2C before
-stopping. If the binding is public, unexpected or belongs to another
-service, stop immediately. Never accept a successful request to a different
-process as proof.
+Require `networks=1` with `${CHECK}_omniroute_private`, `driver=bridge
+internal=true endpoints=1`, and a request for `20128/tcp` **only** on
+`127.0.0.1:20128`. Expect the same active mapping and `compose port`
+result. On an inspection error, unexpected network, additional endpoint
+or wrong/public binding go straight to **2E**. If the request is correct
+but the active mapping is empty, `null` or missing from `compose port`,
+record the discrepancy and continue the local diagnostics below.
+
+Docker's health check calls `/` inside the container and accepts even
+HTTP 404. Check the [pinned health path](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/scripts/dev/healthcheck.mjs)
+on **two addresses belonging to this same container**. The second checks
+whether the app answers on the interface Docker would deliver traffic to.
+Neither is a WSL host test. Do not copy container IPs into Windows URLs.
+
+```bash
+"${gateway[@]}" exec -T omniroute node --input-type=module -e '
+import { networkInterfaces } from "node:os";
+const addresses = Object.values(networkInterfaces()).flat()
+  .filter(a => a.family === "IPv4" && !a.internal);
+if (addresses.length !== 1) {
+  console.error("Expected one container IPv4 interface; stop the test");
+  process.exit(1);
+}
+for (const [label, host] of [["loopback", "127.0.0.1"], ["interface", addresses[0].address]]) {
+  const result = await fetch(`http://${host}:20128/healthz`, {
+    redirect: "manual", signal: AbortSignal.timeout(5000)
+  }).then(r => r.status, error => error.cause?.code ?? error.name);
+  console.log(label, result);
+  if (!(result >= 200 && result < 300)) process.exitCode = 1;
+}
+'
+```
+
+Require two 2xx results. If only loopback works, report the interface
+failure and go to **2E**; adding a host port cannot fix a loopback-only
+listener. If both work but publication is missing, collect **2C** as
+diagnostic evidence, then stop even if some other process responds.
 
 **2C. WSL first, while running.** Run these commands in that same Linux
 terminal, **not** a browser tool, PowerShell or a second PC. They send a
@@ -362,8 +443,9 @@ Keep 5.1 open in both cases. Do not commit, push or start task 5.2.
 | --- | --- |
 | Docker server command denied, context changed or Bash array lost | Shell/engine access, not an image or memory failure. Return to the authorised WSL session; repeat 1A before a new attempt. |
 | Missing image on a confirmed accessible engine | Cache prerequisite only. Do not reinstall or downgrade Docker. |
-| Container exits, restarts or fails `/healthz` | Gateway process problem first. Capture exit, restart and OOM fields. Do not troubleshoot the browser yet. |
-| Requested binding only, active binding absent and WSL fails | Likely Docker publication on the internal-only test network. See the [architecture decision](docs/deployment-review.md#gateway-51-network-decision). Preserve isolation and report; no change to Windows settings. |
+| Container exits, restarts or fails loopback `/healthz` | Gateway process problem first. Capture exit, restart and OOM fields. Do not troubleshoot the browser yet. |
+| Loopback 2xx but container interface fails | Check app listening address or interface-specific HTTP handling, not Windows forwarding. Report both results. |
+| Both container checks pass, requested binding only, active binding absent and WSL fails | Likely Docker publication on the internal-only test network. Return the [repair proposal](docs/deployment-review.md#gateway-repair-proposal) for review. Do not change isolation or Windows settings. |
 | Active binding present but WSL fails | Check whether the Docker engine is native WSL or Docker Desktop. Confirm container listener and publishing path, not just the container's own localhost. A remote engine is the wrong test environment. |
 | WSL works but native Windows fails | Investigate host forwarding for that engine, WSL mode and local policy. With Desktop, Windows can be the publishing host. Do not assume all traffic passes through WSL. |
 | HTTP 3xx, 401/403, 404 or 5xx | A server answered. A redirect is not a rendered UI; 401/403 means access was refused, 404 means the path was not found, and 5xx is a server error. Record the path and code; do not log in. |

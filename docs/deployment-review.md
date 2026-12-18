@@ -5,6 +5,8 @@
 **Next: [gateway check 5.1](../DEPLOYMENT.md#gateway-check-51) only.**
 Find the first failing boundary **while the isolated gateway is running**.
 Do not start the other profiles. This is not evidence of a RAM shortage.
+Use the [PC B service map](../DEPLOYMENT.md#pc-b-what-should-be-visible)
+to distinguish a missing screen from a service that is intentionally off.
 
 **Verdict: keep WSL2 and Docker.** The offline ledger and dated retrieval
 follow the plan. The principal deviation is sequencing: dashboards and
@@ -37,9 +39,13 @@ The bridge enables [ordinary IPv4 host bindings on the selected network
 gateway](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/bridge_linux.go#L1589-L1600)
 and [uses that selection when creating port mappings](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/port_mapping_linux.go#L205-L220).
 Here “gateway” means a Docker network route, not the OmniRoute application.
-Confirm the actual engine version, network and mapping on PC B before
-attributing the failure. A similar [moby/moby#53960](https://github.com/moby/moby/issues/53960)
-report concerns a different machine and version.
+In the same release, both the [iptables](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/internal/iptabler/port.go#L45-L48)
+and [nftables](https://github.com/moby/moby/blob/docker-v29.10.2/daemon/libnetwork/drivers/bridge/internal/nftabler/port.go#L24-L27)
+implementations skip per-port rules for internal networks. That explains
+why a valid Compose request can coexist with an unreachable host port.
+It does **not** establish the active backend, mapping or listener on PC B.
+The similar [moby/moby#53960](https://github.com/moby/moby/issues/53960)
+report concerns a different host; do not apply its host-specific remedies.
 
 **Decision for this attempt: preserve isolation.** Keep the current
 development-only service off the worker network. A Docker health check
@@ -47,24 +53,59 @@ probes the container's own loopback; the WSL shell, native Windows browser
 and remote editor can each have a different `localhost`. Test each in order
 using the [same-instance procedure](../DEPLOYMENT.md#gateway-check-51).
 
-- **If Docker shows no active mapping and WSL cannot connect:** stop the
-  test. A future, separately approved change could split the check into
-  an isolated process test and a fixed-target, loopback-only UI relay
-  with independently enforced outbound denial. Require no general proxy,
-  provider routes, account state, Docker socket or worker access. Verify
-  the isolation and Windows path before adoption. Do not replace the
-  existing isolation with a normal internet-enabled bridge to pass a test.
-- **If Docker publishes the expected port and WSL HTTP succeeds:** do not
-  change the container network. Check native Windows HTTP before the browser.
-  For [WSL networking](https://learn.microsoft.com/windows/wsl/networking),
-  record NAT versus mirrored mode. `localhostForwarding` applies to NAT,
-  not mirrored mode. With [Docker Desktop](https://docs.docker.com/desktop/features/networking/),
-  Windows may be the publishing host. A remote editor's browser is not a
-  substitute for either measurement. Report differences rather than
-  changing host networking or firewall policy.
-- **If Windows HTTP succeeds but the page does not render:** distinguish
-  an expected local redirect or login page from a browser error. Record
-  only HTTP codes and the failure category. Never enter account data.
+### Gateway repair proposal
+
+**Decision for PC A after the report, not instructions to modify PC B.**
+Use the first failing check, not a guessed fix. Stop the gateway first.
+
+| Evidence from the same run | Smallest corrective action to review |
+| --- | --- |
+| Container loopback succeeds but its own interface refuses connections | Check the application listener. The [pinned image](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/Dockerfile#L308-L310) already declares `HOSTNAME=0.0.0.0` and `PORT=20128`. Verify effective listening behaviour before proposing an in-container bind correction. Keep the **host** binding loopback-only. HTTP 4xx is a response, not a refused connection. |
+| Both container addresses pass, internal bridge confirmed, no active publication and WSL cannot connect | Review the isolated UI path below. Changing Windows settings cannot create a missing Docker mapping. |
+| Docker shows the expected mapping but WSL fails | Match the daemon, current container and timestamps. For native Docker, check host forwarding; for Desktop, identify the Windows publisher and the WSL integration path. Do not add another publisher to an occupied port. |
+| WSL succeeds but Windows HTTP fails | Preserve Compose. For a [native WSL engine](https://learn.microsoft.com/en-us/windows/wsl/networking), check operator policy and effective mode. [localhostForwarding](https://learn.microsoft.com/en-us/windows/wsl/wsl-config) defaults on in NAT and is ignored in mirrored mode. For [Docker Desktop](https://docs.docker.com/desktop/features/networking/), review the Windows backend's forwarding and local policy instead. Escalate to the operator; do not reset either host. |
+| HTTP succeeds on both hosts but UI fails | Check the actual `http://127.0.0.1:20128/` page in a native browser. Distinguish a local redirect, blocked page assets and a browser error. Do not follow external redirects, sign in or share account screens. |
+
+**Only for confirmed missing publication:** keep OmniRoute on its single
+internal network. In a separately approved test-only revision, remove the
+ineffective port request from the app and give exactly one short-lived,
+fixed-destination UI relay ownership of `127.0.0.1:20128`. Do not run the
+normal profile, grant the app internet access or attach it to the worker.
+
+```text
+Windows browser -> loopback listener :20128 -> only this test OmniRoute :20128
+                                               no providers / no paper network
+```
+
+- **Native Engine in WSL:** first establish that the Docker host can reach
+  the exact test endpoint. A normal [internal bridge](https://docs.docker.com/engine/network/port-publishing/#gateway-modes)
+  can allow host access even without port publication; `isolated` gateway
+  mode differs. If reachable, prefer an unprivileged WSL listener pinned
+  to that instance, not a permanent Windows port-forward or a hard-coded IP.
+- **Docker Desktop:** the Linux bridge is [inside its VM](https://docs.docker.com/desktop/features/networking/networking-how-tos/#per-container-ip-addressing-is-not-possible).
+  Do not assume Windows or the WSL client can route to the container IP.
+  Review a dedicated relay with a loopback-published ingress and only the
+  isolated app as its upstream. Require independently enforced outbound
+  denial; a second ordinary bridge or disabled masquerading is not proof.
+- **Acceptance before adoption:** no arbitrary destinations, Docker socket,
+  provider files, persisted accounts or worker access. If these constraints
+  cannot be enforced, stay blocked. Update the test's expected port owner
+  and network membership explicitly; the current single-container check
+  must not silently accept a relay. Repeat the timed WSL and Windows checks,
+  observe no provider attempts, then verify both processes and the listener
+  are gone before worker checks. Roll back by stopping only that test and
+  returning to the original overlay, never by removing volumes.
+
+### Later visibility gap
+
+For the separate integrated checks (6.1–6.3), propose a **read-only**
+overview in the existing review UI rather than another service. Show
+configured location, last observed state, observation time and source
+for each approved group. Distinguish intentionally stopped, untested,
+unreachable and verified on Windows. An internal health probe cannot
+assert that a browser rendered a page. Use approved status data, not a
+Docker socket, admin credentials or start/stop buttons. This is not built,
+not a 5.1 dependency and not permission to start monitoring.
 
 ### Measure resources by stage
 
