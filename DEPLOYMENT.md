@@ -10,11 +10,19 @@ recreate its branch, switch worktrees or merge the preview into `main`.
 **Copy into GitHub Copilot Agent mode.** Replace `EXPECTED_SHA` with the
 full preview revision supplied by the owner. No other chat history needed.
 
-> Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Follow only “Gateway
-> check 5.1” below: check OmniRoute with no providers, stop it, review
-> account needs without signing in, then prove the worker works without it.
-> No setup changes, no other profiles, no live data. Return a short local
-> report and stop. If blocked, report the failed step; do not improvise.
+> Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Run gateway check 5.1
+> only. If the pinned image is missing, use the separate cache procedure
+> only with explicit owner approval for this attempt. Otherwise report
+> BLOCKED. Restart preflight after caching. Test OmniRoute without providers,
+> stop it, then prove the worker works independently. No sign-in, other
+> profiles or live data. Return a short local report and stop.
+
+**Optional approval for PC B:** only if you intend to allow the download,
+add this sentence to the prompt yourself. Reading this file is not approval.
+
+> For this attempt I approve one Docker Hub pull of
+> `cheaperinference/omniroute:3.8.55` if missing on the target engine.
+> Verify the digest before restarting 5.1. No other downloads.
 
 **Why this order?** We are checking the development tools first, not
 putting AI in charge of trading. See the [workflow diagram](docs/lab-explorer.html#workflow).
@@ -30,11 +38,77 @@ an API key. Node-RED coordinates the manual run; it does not connect
 every account. The [workflow tests](docs/local-service-api.md#node-red-manual-flow)
 already cover manual run, status and retry. No timer or model is required.
 
+### Cache the gateway image if missing
+
+**Separate prerequisite, not part of offline startup.** `docker image inspect`
+checks only the selected Docker engine. “No such image” does not mean
+Docker is broken, the registry rejected a pull or a downgrade is needed.
+Git transfers the configuration, not Docker images.
+
+Skip to [step 1](#gateway-check-51) first. Return here **only** if it confirms a
+missing local tag and the owner approves **one** method on the target PC.
+For a permission, daemon or context error, stop and report it instead.
+Use the same approved WSL Docker engine for inspection, preparation and
+testing. Do not replace an existing tag, switch to `latest`, change the
+registry, install via npm or start any service during preparation.
+
+**A. Online (preferred).** From WSL on the deployment PC, pull just the
+image named in [the overlay](compose.tools.yaml). This does not start it.
+
+```bash
+docker image pull cheaperinference/omniroute:3.8.55
+docker image inspect cheaperinference/omniroute:3.8.55 \
+  --format '{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}'
+```
+
+The [Docker Hub tag](https://hub.docker.com/r/cheaperinference/omniroute/tags?name=3.8.55)
+was checked on 18 December 2026 for `linux/amd64` and `linux/arm64`.
+Compare the pull's `Digest:` with this **registry index digest**, not
+the local image ID or a platform-specific manifest digest:
+
+```text
+sha256:92329fb56a0bc7f938e6919e53c678f925e88f6f2933de96b8a36373104d1ac1
+```
+
+Compare the image platform with `docker version --format '{{.Server.Os}}/{{.Server.Arch}}'`.
+If the pull fails, requests login, or the digest or platform cannot be
+confirmed, stop before startup. Report the sanitised error or mismatch
+for owner review. Do not retry with another tag or bypass network policy.
+
+**B. Offline transfer (alternative, separately approved).** On an approved
+source machine with the same Linux architecture, use the exact image
+verified as above. In a new directory **outside Git**, export just that tag:
+
+```bash
+docker image save --output omniroute-3.8.55.tar cheaperinference/omniroute:3.8.55
+sha256sum omniroute-3.8.55.tar
+```
+
+Transfer the archive through an approved channel. Obtain the expected
+archive checksum, source platform and local image ID separately from the
+trusted sender. On PC B run `sha256sum omniroute-3.8.55.tar` and compare
+before loading. Do not load on mismatch. The archive checksum is **not**
+the registry digest. No registry upload, volume or account export is needed.
+
+```bash
+docker image load --input omniroute-3.8.55.tar
+docker image inspect cheaperinference/omniroute:3.8.55 \
+  --format '{{.Os}}/{{.Architecture}} {{.Id}}'
+```
+
+Require the same platform and image ID as the sender. For either method,
+record the cache result in the local report, return to the repository root
+and **restart [5.1](#gateway-check-51) from step 1**. If the tag is still
+missing, report **BLOCKED** rather than repeating the download. A successful
+pull or load is not a gateway pass.
+
 ### Gateway check 5.1
 
-Use Bash in the existing WSL2 preview checkout. Work one block at a time.
-No installs, downloads, credential changes, edits to tracked files or
-existing services. Never start a whole profile with an unqualified `up`.
+Use Bash in the existing WSL2 preview checkout. Work one command at a time.
+The check itself is offline: no installs, automatic pulls, credential
+changes, tracked edits or changes to existing services. The only permitted
+preparation is the separately approved [cache procedure](#cache-the-gateway-image-if-missing).
+Never start a whole profile with an unqualified `up`.
 Use [the local report form](handoff/REPORT.template.txt), not screenshots of
 account details. If access is denied, stop; do not change host permissions.
 
@@ -67,11 +141,19 @@ docker ps -a --filter "label=com.docker.compose.project=$CHECK" --format '{{.Nam
 gateway=(docker compose --env-file /dev/null -p "$CHECK" -f compose.yaml -f compose.tools.yaml -f compose.gateway-check.yaml --profile development-gateway)
 "${gateway[@]}" config --quiet
 "${gateway[@]}" config --images omniroute
-docker image inspect cheaperinference/omniroute:3.8.55 --format '{{.Id}}'
+docker image inspect cheaperinference/omniroute:3.8.55 \
+  --format '{{.Os}}/{{.Architecture}} {{.Id}} {{json .RepoDigests}}'
 ```
 
-Require no existing test container, valid configuration and the matching
-local image. If missing, return **BLOCKED** and name the prerequisite.
+Require no existing test container, valid configuration and exactly
+`cheaperinference/omniroute:3.8.55` from `config --images omniroute`.
+
+| Inspection result | Next action |
+| --- | --- |
+| Matching cached image verified by registry digest or approved transfer record | Skip preparation. Continue to step 2 with `--pull never`. |
+| `No such image` | Pause here. With explicit approval, [cache the pinned image](#cache-the-gateway-image-if-missing) and repeat step 1. Otherwise report **BLOCKED** and request approval. |
+| Any other error, mismatched tag or unverified image | Stop and report the discrepancy. Do not overwrite, retag or start it. |
+
 Do not use the normal gateway volume, load account files or display
 expanded config, container environments, authentication screens or raw logs.
 
