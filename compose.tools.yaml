@@ -1,0 +1,249 @@
+services:
+  api:
+    image: agentic-trading-lab-worker:d1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["workflow", "replay", "review", "monitoring"]
+    command: ["serve", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      LEDGER_DB_URL: postgresql://d1_ledger_login@db:5432/agentic_lab
+      LEDGER_DB_PASSWORD_FILE: /run/secrets/ledger_password
+      RETRIEVAL_DB_URL: postgresql://d1_retrieval_login@db:5432/agentic_lab
+      RETRIEVAL_DB_PASSWORD_FILE: /run/secrets/retrieval_password
+      WORKER_API_TOKEN_FILE: /run/secrets/worker_api_token
+    secrets:
+      - ledger_password
+      - retrieval_password
+      - worker_api_token
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [d1_private, tools_private]
+    ports:
+      - "127.0.0.1:8000:8000"
+    mem_limit: 1536m
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  node-red:
+    image: nodered/node-red:5.0.11-24
+    profiles: ["workflow"]
+    environment:
+      TZ: Asia/Kolkata
+      NODE_RED_ENABLE_SAFE_MODE: "true"
+      NODE_RED_ENABLE_PROJECTS: "false"
+      NODE_OPTIONS: --max_old_space_size=384
+    volumes:
+      - node_red_data:/data
+      - ./node-red/settings.js:/data/settings.js:ro
+      - ./node-red/flows.json:/data/flows.json:rw
+    secrets:
+      - node_red_admin_password
+      - node_red_credential_secret
+      - worker_api_token
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [tools_private]
+    ports:
+      - "127.0.0.1:1880:1880"
+    mem_limit: 640m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:1880').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.2-full
+    profiles: ["replay"]
+    entrypoint: ["python"]
+    command: ["/opt/agentic/run_mlflow.py"]
+    environment:
+      MLFLOW_SERVER_ENABLE_JOB_EXECUTION: "false"
+    volumes:
+      - ./scripts/run_mlflow.py:/opt/agentic/run_mlflow.py:ro
+      - mlflow_artifacts:/mlartifacts
+    secrets: [mlflow_password]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [d1_private, tools_private]
+    ports:
+      - "127.0.0.1:5000:5000"
+    mem_limit: 1280m
+    cpus: 1.25
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 15
+      start_period: 45s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  streamlit:
+    image: agentic-trading-lab-worker:d1
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["review"]
+    command:
+      - python
+      - -m
+      - streamlit
+      - run
+      - /app/src/agentic_trading_lab/review_app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    environment:
+      DASHBOARD_DB_URL: postgresql://d1_dashboard_login@db:5432/agentic_lab
+      DASHBOARD_DB_PASSWORD_FILE: /run/secrets/dashboard_password
+    secrets: [dashboard_password]
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [d1_private]
+    ports:
+      - "127.0.0.1:8501:8501"
+    mem_limit: 896m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    profiles: ["monitoring"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [tools_private]
+    mem_limit: 640m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/healthy"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_USER: operator
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/agentic-lab.json
+    secrets: [grafana_admin_password]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks: [tools_private]
+    ports:
+      - "127.0.0.1:3000:3000"
+    mem_limit: 640m
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+  omniroute:
+    image: cheaperinference/omniroute:3.8.55
+    profiles: ["development-gateway"]
+    env_file:
+      - ./.secrets/omniroute.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "20128"
+      OMNIROUTE_MEMORY_MB: "1024"
+    volumes:
+      - omniroute_data:/app/data
+    networks: [omniroute_private]
+    ports:
+      - "127.0.0.1:20128:20128"
+    mem_limit: 2g
+    cpus: 2.0
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:20128').then(r => process.exit(r.status < 500 ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 20s
+      timeout: 8s
+      retries: 15
+      start_period: 40s
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    init: true
+    restart: unless-stopped
+
+networks:
+  tools_private:
+    internal: true
+  omniroute_private:
+    driver: bridge
+
+volumes:
+  node_red_data:
+  mlflow_artifacts:
+  prometheus_data:
+  grafana_data:
+  omniroute_data:
