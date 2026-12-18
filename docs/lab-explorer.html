@@ -303,19 +303,33 @@
   .net-links button {color:#006e60; font-weight:650; text-decoration:underline; text-underline-offset:3px}
   #tool-info {border:1px solid var(--line); border-radius:16px; padding:22px; color:var(--ink); width:min(490px,91vw)}
   #tool-info::backdrop {background:#0d253c99}
-  @media screen and (max-width:1490px) {
+  #workflow-chart {display:block; width:100%; height:auto}
+  .workflow-frame {overflow-x:auto; border-radius:15px; border:1px solid var(--line); background:white}
+  .workflow-frame svg {min-width:970px}
+  .progress-strip {display:flex; gap:4px}
+  .progress-strip span {flex:1; height:15px; border-radius:3px; background:#f1ce8c}
+  .progress-strip .passed {background:var(--teal)}
+  #workflow .receipt {display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:8px; align-items:start}
+  #workflow .receipt p {color:var(--ink)}
+  #workflow .receipt small {display:block; color:var(--muted)}
+  #workflow .receipt .badge {letter-spacing:.04em}
+  #workflow .path {font-size:.88rem}
+  #workflow h2:focus {outline-offset:5px}
+  @media screen and (max-width:1600px) {
     .nav .mark {display:none}
   }
   .pan-note {display:none}
-  @media(max-width:1160px) {
+  @media(max-width:1240px) {
     .nav {gap:4px}
     .nav a {font-size:.82rem}
   }
   [hidden] {display:none !important}
-  @media(max-width:1050px) {
+  @media(max-width:1120px) {
     .nav {display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:0 6px}
     .nav a {justify-content:center; padding:8px 0}
-    .nav a:first-child {grid-column:span 2}
+  }
+  @media(max-width:1050px) {
+    #workflow .pan-note {display:block}
     #connections .pan-note {display:block}
     .map,.route {grid-template-columns:1fr}
     .filters {grid-template-columns:1fr 1fr}
@@ -358,7 +372,6 @@
     .brand {font-size:1.04rem}
     .brand svg {width:32px; height:32px}
     .nav {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 6px}
-    .nav a:first-child {grid-column:span 2}
     .nav a {font-size:.8rem; padding:8px 0; justify-content:center; gap:4px}
     .nav .mark {display:none}
     .heading {padding-block:20px 16px}
@@ -414,7 +427,9 @@
     #architecture[hidden] {display:grid !important}
     .run-map .exchange {break-inside:avoid}
     .run-map .exchange.focus .stage {outline:none}
-    .wiring svg,#blueprint {min-width:0}
+    .wiring svg,#blueprint,.workflow-frame svg {min-width:0}
+    .workflow-frame {overflow:visible; break-inside:avoid}
+    #workflow .pan-note {display:none}
     .net-row {grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px}
     .net-node {padding:8px}
     .net-node+.net-node::before {content:"\2192"; left:-21px; top:calc(50% - 13px); width:20px}
@@ -471,7 +486,8 @@
         <span class="chip grey">Offline design demo &middot; no feed, training or orders</span>
       </div>
       <div class="bar">
-        <a class="btn" href="#connections">All tool connections &rarr;</a>
+        <a class="btn" href="#workflow">What works today? &rarr;</a>
+        <a href="#connections">All tool connections &rarr;</a>
         <a href="windows-pc.html">Windows PC in one page &rarr;</a>
         <a href="#map" data-view="architecture">Workflow and agents &rarr;</a>
         <a href="#tools">Which tool, where and when? &rarr;</a>
@@ -548,6 +564,237 @@
         <p>Use one visual scheduler, not n8n alongside Node-RED. Add NetworkX for dated relationships only when there is a hypothesis to test. Save reinforcement learning for a tested simulator. Approved enterprise chat is not automatic permission to call an API.</p>
       </details>
       <div class="bar"><a href="#map" data-view="cycle">Play the daily loop &rarr;</a><a href="#tools">Browse the tool guide &rarr;</a><a href="#costs">Estimate costs &rarr;</a></div>
+    </div>
+  </section>
+  <section id="workflow" aria-labelledby="workflow-title" hidden>
+    <div class="heading">
+      <div>
+        <div class="eyebrow">WSL2 + Docker &middot; preview status</div>
+        <h1 id="workflow-title">What works today?</h1>
+        <p>In tests, a manual trade settled once even after a retry. The lab cannot yet predict tomorrow’s opening price or run unattended.</p>
+      </div>
+      <a class="btn" id="save-workflow" download="trading-lab-workflow.svg">Save diagram (SVG) &darr;</a>
+    </div>
+    <div class="stack">
+      <div class="bar net-links no-print" id="workflow-jumps">
+        <button type="button" data-jump="manual-title">1. Trace one trade</button>
+        <button type="button" data-jump="progress-title">2. See all 17 checks</button>
+        <button type="button" data-jump="branches-title">3. Understand the branches</button>
+        <button type="button" data-jump="next-title">4. What to do next</button>
+      </div>
+      <p class="small pan-note">Swipe across the diagram or use the numbered sections for a text walkthrough.</p>
+      <div class="workflow-frame" role="region" tabindex="0" aria-label="Scrollable workflow and branch diagram">
+        <svg id="workflow-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 846" width="1200" height="846" role="img" aria-labelledby="wf-title wf-desc">
+          <title id="wf-title">Agentic Trading Lab: verified manual workflow, remaining work and Git branches</title>
+          <desc id="wf-desc">18 December 2026 snapshot. Eight of seventeen tool checks passed. In an isolated test, Node-RED sent a manual request to FastAPI. Python settled the fictional trade in PostgreSQL. Streamlit can display it, but the notes are not linked to individual runs. Historical replay and unattended trading are not ready. The tools preview includes main and the fixes.</desc>
+          <style>
+            #workflow-chart text {font-family:"Liberation Sans",Arial,sans-serif;fill:#294354;font-size:16px}
+            #workflow-chart .wf-head {font-size:27px;font-weight:bold;fill:white}
+            #workflow-chart .wf-sub {fill:#c9dfed;font-size:16px}
+            #workflow-chart .wf-section {font-size:20px;font-weight:bold;fill:#10283d}
+            #workflow-chart .wf-name {font-size:19px;font-weight:bold;fill:#10283d}
+            #workflow-chart .wf-key {font-size:13px;font-weight:bold;letter-spacing:.7px}
+            #workflow-chart .wf-yes rect {fill:#dcf6eb;stroke:#58af93}
+            #workflow-chart .wf-yes .wf-key {fill:#00634d}
+            #workflow-chart .wf-part rect {fill:#fff1cf;stroke:#d4a344}
+            #workflow-chart .wf-part .wf-key {fill:#815007}
+            #workflow-chart .wf-gap rect {fill:#ffe8e4;stroke:#dd8c82}
+            #workflow-chart .wf-gap .wf-key {fill:#a0352c}
+            #workflow-chart .wf-off rect {fill:#e8effc;stroke:#829fce}
+            #workflow-chart .wf-off .wf-key {fill:#214e8e}
+            #workflow-chart .wf-line {stroke:#446579;stroke-width:2.5;fill:none;marker-end:url(#wf-arrow)}
+            #workflow-chart .wf-dash {stroke-dasharray:5 4}
+          </style>
+          <defs>
+            <marker id="wf-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#446579"/></marker>
+          </defs>
+          <rect width="1200" height="846" fill="#ffffff"/>
+          <rect width="1200" height="86" fill="#10283d"/>
+          <text x="24" y="36" class="wf-head">Agentic Trading Lab  /  Workflow and readiness</text>
+          <text x="24" y="64" class="wf-sub">18 Dec 2026   ·   Evidence through 40dcd89   ·   Isolated tests, not live container status</text>
+          <text x="1176" y="36" text-anchor="end" class="wf-head">8 of 17 checks passed</text>
+          <text x="1176" y="64" text-anchor="end" class="wf-sub">9 open   ·   Tool stack only</text>
+          <g transform="translate(24 108)">
+            <circle r="7" cx="7" fill="#138565"/><text x="21" y="6">Verified in tests</text>
+            <circle r="7" cx="173" fill="#c58917"/><text x="187" y="6">Partial / unverified</text>
+            <circle r="7" cx="359" fill="#c95748"/><text x="373" y="6">Not built</text>
+            <circle r="7" cx="483" fill="#547bb7"/><text x="497" y="6">Off by design</text>
+            <path d="M670 0h35" class="wf-line"/><text x="715" y="6">Tested handoff</text>
+            <path d="M880 0h35" class="wf-line wf-dash"/><text x="925" y="6">Planned connection</text>
+          </g>
+          <text x="24" y="154" class="wf-section">1   Manual paper run</text>
+          <text x="1176" y="154" text-anchor="end">Fictional buy and sell prices supplied up front. No broker calls.</text>
+          <g transform="translate(0 170)">
+            <g class="wf-yes" transform="translate(24 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">01   VERIFIED</text>
+              <text class="wf-name" x="14" y="50">Node-RED</text>
+              <text x="14" y="76">Manual button</text><text x="14" y="97">Run ID + trade inputs</text>
+            </g>
+            <path class="wf-line" d="M235 57h21"/>
+            <g class="wf-yes" transform="translate(260 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">02   VERIFIED</text>
+              <text class="wf-name" x="14" y="50">FastAPI</text>
+              <text x="14" y="76">Authenticate request</text><text x="14" y="97">POST /runs</text>
+            </g>
+            <path class="wf-line" d="M471 57h21"/>
+            <g class="wf-yes" transform="translate(496 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">03   VERIFIED</text>
+              <text class="wf-name" x="14" y="50">Python simulator</text>
+              <text x="14" y="76">Check cash and fees</text><text x="14" y="97">Calculate both fills</text>
+            </g>
+            <path class="wf-line" d="M707 57h21"/>
+            <g class="wf-yes" transform="translate(732 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">04   VERIFIED</text>
+              <text class="wf-name" x="14" y="50">PostgreSQL</text>
+              <text x="14" y="76">2 events, 0 shares</text><text x="14" y="97">INR 99,996 cash</text>
+            </g>
+            <path class="wf-line" d="M943 57h21"/>
+            <g class="wf-part" transform="translate(968 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">05   PARTIAL</text>
+              <text class="wf-name" x="14" y="50">Streamlit</text>
+              <text x="14" y="76">Balances displayed</text><text x="14" y="97">Evidence link missing</text>
+            </g>
+            <path class="wf-line" d="M836 116v17H128v-14"/>
+            <text x="482" y="156" text-anchor="middle">Status via FastAPI: retry the same ID and inputs → same result, still two events.</text>
+          </g>
+          <rect x="0" y="345" width="1200" height="181" fill="#f1f5f8"/>
+          <text x="24" y="374" class="wf-section">2   Supporting tools</text>
+          <text x="1176" y="374" text-anchor="end">Separate checks, not a chain. These tools do not place trades.</text>
+          <g transform="translate(0 392)">
+            <g class="wf-part" transform="translate(24 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">NEXT   /   1.3</text>
+              <text class="wf-name" x="14" y="50">Obsidian</text>
+              <text x="14" y="76">Note index tested</text><text x="14" y="97">Desktop check open</text>
+            </g>
+            <g class="wf-yes" transform="translate(260 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">VERIFIED   /   D1</text>
+              <text class="wf-name" x="14" y="50">Dated retrieval</text>
+              <text x="14" y="76">Text + pgvector</text><text x="14" y="97">Synthetic vectors only</text>
+            </g>
+            <g class="wf-part" transform="translate(496 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">UNVERIFIED   /   4.1</text>
+              <text class="wf-name" x="14" y="50">MLflow</text>
+              <text x="14" y="76">Tracking configured</text><text x="14" y="97">Trial + restart pending</text>
+            </g>
+            <g class="wf-part" transform="translate(732 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">UNVERIFIED   /   4.3</text>
+              <text class="wf-name" x="14" y="50">Monitoring</text>
+              <text x="14" y="76">Prometheus + Grafana</text><text x="14" y="97">Check live metrics</text>
+            </g>
+            <g class="wf-off" transform="translate(968 0)">
+              <rect width="208" height="114" rx="11"/>
+              <text class="wf-key" x="14" y="24">OFF   /   OPTIONAL</text>
+              <text class="wf-name" x="14" y="50">OmniRoute</text>
+              <text x="14" y="76">Development only</text><text x="14" y="97">No provider selected</text>
+            </g>
+          </g>
+          <text x="24" y="555" class="wf-section">3   Still to build</text>
+          <text x="1176" y="555" text-anchor="end">The original goal: predict before the outcome, then learn from settled results.</text>
+          <g transform="translate(0 572)">
+            <g class="wf-gap" transform="translate(24 0)">
+              <rect width="208" height="93" rx="11"/>
+              <text class="wf-key" x="14" y="23">MISSING   /   D2</text>
+              <text class="wf-name" x="14" y="50">Price history</text>
+              <text x="14" y="75">Start with fictional bars</text>
+            </g>
+            <path class="wf-line wf-dash" d="M235 47h21"/>
+            <g class="wf-gap" transform="translate(260 0)">
+              <rect width="208" height="93" rx="11"/>
+              <text class="wf-key" x="14" y="23">MISSING   /   D2</text>
+              <text class="wf-name" x="14" y="50">Replay engine</text>
+              <text x="14" y="75">Only facts known then</text>
+            </g>
+            <path class="wf-line wf-dash" d="M471 47h21"/>
+            <g class="wf-gap" transform="translate(496 0)">
+              <rect width="208" height="93" rx="11"/>
+              <text class="wf-key" x="14" y="23">MISSING   /   D2</text>
+              <text class="wf-name" x="14" y="50">Forecast</text>
+              <text x="14" y="75">Baseline vs candidate</text>
+            </g>
+            <path class="wf-line wf-dash" d="M707 47h21"/>
+            <g class="wf-gap" transform="translate(732 0)">
+              <rect width="208" height="93" rx="11"/>
+              <text class="wf-key" x="14" y="23">MISSING   /   D2</text>
+              <text class="wf-name" x="14" y="50">Evaluate &amp; learn</text>
+              <text x="14" y="75">Unseen days and costs</text>
+            </g>
+            <path class="wf-line wf-dash" d="M943 47h21"/>
+            <g class="wf-off" transform="translate(968 0)">
+              <rect width="208" height="93" rx="11"/>
+              <text class="wf-key" x="14" y="23">GATED   /   D3–D4</text>
+              <text class="wf-name" x="14" y="50">Forward paper</text>
+              <text x="14" y="75">No timer or live feed</text>
+            </g>
+          </g>
+          <rect y="685" width="1200" height="161" fill="#edf2fa"/>
+          <text x="24" y="714" class="wf-section">4   One repository, three branch names</text>
+          <text x="1176" y="714" text-anchor="end">Both inputs are already in the preview. Nothing flows back to main automatically.</text>
+          <rect x="24" y="730" width="472" height="42" rx="9" fill="white" stroke="#9bb5ce"/>
+          <text x="39" y="757">main  ·  6b4f643  ·  D1 offline baseline</text>
+          <rect x="24" y="783" width="472" height="42" rx="9" fill="white" stroke="#9bb5ce"/>
+          <text x="39" y="810">fix/d3-review-startup  ·  a17f230  ·  P1–P3 fixes</text>
+          <path class="wf-line" d="M498 751H540Q552 751 552 763V778H594"/>
+          <path class="wf-line" d="M498 804H540Q552 804 552 792V778H594"/>
+          <rect x="599" y="730" width="577" height="95" rx="11" fill="#10283d"/>
+          <text x="619" y="758" style="fill:#93ead2;font-size:14px;font-weight:bold">CONTINUE HERE   /   COMBINED AT b499874</text>
+          <text x="619" y="788" style="fill:white;font-size:22px;font-weight:bold">wip/d2-d3-tools</text>
+          <text x="619" y="812" class="wf-sub">Use this preview for the remaining checks before a release.</text>
+        </svg>
+      </div>
+      <p class="notice"><strong>Tested does not mean running.</strong> The isolated preview services were stopped after verification. Only the D1 database was last reported running; the later Docker status check was blocked. This page never contacts your PC, GitHub or a broker to refresh its figures.</p>
+      <div class="card stack">
+        <div class="bar">
+          <h2 id="manual-title" tabindex="-1">1. Trace one manual trade</h2>
+          <div class="options" id="manual-actions" role="group" aria-label="Explore a recorded workflow action"></div>
+        </div>
+        <div id="manual-result" class="junction" role="status"></div>
+        <p><strong>What connects:</strong> Node-RED on port 1880 calls the authenticated FastAPI service on port 8000. Python checks the fictional fills and writes to PostgreSQL. Streamlit on port 8501 reads curated views, not the workflow editor. These are test addresses on the deployment PC, not links to running services.</p>
+        <p><strong>What doesn't connect yet:</strong> a list of current notes cannot tell you which evidence a past run used. The dated search has its own cutoff rules. No real equity prices, forecasting agent, model account or recurring schedule participates in this test.</p>
+        <div class="bar"><a href="local-service-api.md">Manual flow and API checks &rarr;</a><a href="#connections">Explore the proposed tool connections &rarr;</a></div>
+      </div>
+      <div class="card stack">
+        <div class="bar">
+          <h2 id="progress-title" tabindex="-1">2. How much is ready?</h2>
+          <strong id="checks-total"></strong>
+        </div>
+        <div class="progress-strip" id="checks-strip" aria-hidden="true"></div>
+        <p>One segment per tool-stack acceptance check. D1’s 15 archived tasks are separate. This is <strong>not</strong> a percentage of the whole trading system, trading accuracy or uptime.</p>
+        <div class="grid two">
+          <div><h3 class="good">Verified in the handoff</h3><div id="checks-passed"></div></div>
+          <div><h3 class="warn">Still open</h3><div id="checks-open"></div></div>
+        </div>
+        <p class="small">The preview checkpoint reported 22 tests passed and one optional macro test skipped. <a href="current-implementation-status.md">Read the status snapshot</a> &middot; <a href="../openspec/changes/full-local-tool-stack/tasks.md">Read the acceptance checklist</a></p>
+      </div>
+      <div class="card stack">
+        <h2 id="branches-title" tabindex="-1">3. Why not combine all the branches?</h2>
+        <p><strong>The code is already combined in the preview.</strong> A branch is a name for a line of Git history, not a new installation, database or workspace. The two arrows at the bottom of the diagram show which changes the preview includes.</p>
+        <div class="grid compact">
+          <div class="card"><span class="badge">Baseline</span><h3 class="path">main</h3><p>Default branch, not a separate “master”. Keep the working D1 ledger available while the optional tools are tested.</p></div>
+          <div class="card"><span class="badge grey">Already included</span><h3 class="path">fix/d3-review-startup</h3><p>Isolated the Streamlit, API and Node-RED repairs. Its last commit is already in the preview. No second merge or fresh checkout is needed for these fixes.</p></div>
+          <div class="card"><span class="badge blue">Continue here</span><h3 class="path">wip/d2-d3-tools</h3><p>Includes main and the fix. The reverse merge has not happened. Review the remaining checks and agree on release scope before proposing a merge into main.</p></div>
+        </div>
+        <p class="small">A Git merge combines files, not running services or Docker volumes. Do not merge or delete a branch just to make a service start. On the deployment PC, verify which remote points to GitHub before updating: that PC reported <code>github</code> for GitHub and <code>origin</code> for a local copy.</p>
+      </div>
+      <div class="card stack">
+        <h2 id="next-title" tabindex="-1">4. What to do next, in order</h2>
+        <ol>
+          <li><strong>Now &middot; 1.3:</strong> verify native Obsidian can open the project’s fictional <a href="../vault/Example.md">example note</a> without plugins or an account. Report a missing app or permission. Do not mount a personal vault.</li>
+          <li><strong>Then &middot; 4.1–4.3:</strong> save and reload one fictional MLflow experiment, link the actual evidence IDs to each run, then verify Prometheus and Grafana. Test one group at a time.</li>
+          <li><strong>Finish the preview &middot; 5 and 6:</strong> keep OmniRoute independent and providers off. Verify resource use, restart, backups and safe shutdown under an approved test plan. Review results before merging.</li>
+          <li><strong>Return to the research goal &middot; D2:</strong> test fictional price history, a strict 09:00 IST cutoff, a baseline forecast and later scoring. Keep any recurring timer or forward feed off until the forecast, risk and permissions checks pass. Real orders are out of scope.</li>
+        </ol>
+        <p class="notice">The checklist introduction still names the earlier P1 repair. The <a href="current-implementation-status.md">latest handoff</a> records that work and recommends 1.3. Do not repeat P1–P3; task 4.2 stays open only for its missing evidence link.</p>
+        <div class="bar"><a href="deployment-review.md">Review and acceptance tests &rarr;</a><a href="#workspace">WSL2 + Docker &rarr;</a><a href="market-data-and-paper-trading.md">Research plan &rarr;</a></div>
+      </div>
     </div>
   </section>
   <section id="connections" aria-labelledby="connections-title" hidden>
@@ -1041,7 +1288,8 @@
         <h1 id="workspace-title">Windows now, Linux later</h1>
         <p>Use the current branch's <a href="../DEPLOYMENT.md">deployment handoff</a>. <a href="../DEPLOYMENT.md#verify-d1">Verify the existing D1 worker</a> or <a href="../DEPLOYMENT.md#verify-d0-only">verify D0 without editing</a>. For the D2/D3 tools preview, read the <a href="deployment-review.md">review and acceptance checks</a>. The guide never launches services.</p>
       </div>
-      <div class="row"><a class="btn" href="#connections">All tools &amp; AI connections &rarr;</a>
+      <div class="row"><a class="btn" href="#workflow">Workflow status &rarr;</a>
+        <a href="#connections">All tools &amp; AI connections &rarr;</a>
         <a href="windows-pc.html">Windows PC diagram &rarr;</a>
         <a href="../DEPLOYMENT.md">Deployment instructions &rarr;</a></div>
     </div>
@@ -1236,6 +1484,7 @@
   const byId = id => document.getElementById(id);
   const icons = {
     start:"M4 3v18M4 4h16l-4 5 4 5H4",
+    workflow:"M3 3h18v18H3zM7 12l3 3 7-7",
     connections:"M3 3h7v6H3zM14 15h7v6h-7zM10 6h7v9M7 9v9h7",
     map:"M9 2h6v5H9zM2 17h7v5H2zM15 17h7v5h-7zM12 7v5H5v5m7-5h7v5",
     sources:"M3 4h8v6H3zM15 4h6v6h-6zM7 10v5h10v-5M12 15v6m-3-3 3 3 3-3",
@@ -1255,7 +1504,7 @@
     switch:"M3 8h18l-5-5M21 16H3l5 5"
   };
   const icon = name => `<svg class="mark" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[name]}"/></svg>`;
-  const pages = {start:"Start here", connections:"Connections", map:"System map", sources:"Sources", replay:"Decision replay", memory:"Second brain", learning:"Learning loop", dashboard:"Dashboard", tools:"Tool guide", workspace:"Deployment", costs:"Costs"};
+  const pages = {start:"Start here", workflow:"Workflow", connections:"Connections", map:"System map", sources:"Sources", replay:"Decision replay", memory:"Second brain", learning:"Learning loop", dashboard:"Dashboard", tools:"Tool guide", workspace:"Deployment", costs:"Costs"};
   const nav = document.querySelector("nav");
   nav.innerHTML = Object.entries(pages).map(([id,label]) => `<a href="#${id}">${icon(id)}${label}</a>`).join("");
   function openPage() {
@@ -1417,6 +1666,55 @@
     for (const button of byId(group).children) button.setAttribute("aria-pressed",button.value===id);
   }
   const labels = entries => Object.fromEntries(Object.entries(entries).map(([id,row])=>[id,row[0]]));
+  const manualActions = {
+    submit:["New example","Node-RED → FastAPI → Python → PostgreSQL","A new ID and book produce HTTP 201. ₹1,00,000 buys ten fictional shares at ₹500 plus ₹12 fees. Selling at ₹502 less ₹12 leaves ₹99,996 and zero shares. Gross +₹20, fees ₹24, net −₹4."],
+    retry:["Retry same run","Saved ID + identical inputs → HTTP 200","The API returns the original result. The two existing events stay unchanged. Reusing the ID with a different price returns HTTP 409. Pressing New example creates a different book; it is not a retry."],
+    status:["Check status","Node-RED → GET /runs/{id} → saved settlement","An authenticated status check reads the committed result without a new trade. Streamlit separately reads balances and costs from database views. It does not start a run."],
+    restart:["Restart","Node-RED returns to safe mode","No automatic trade starts. The saved request survives restart. After a manual deploy, the operator can check or retry that request. Stopping the editor does not cancel an accepted settlement."]
+  };
+  function showManualAction(id) {
+    highlight("manual-actions",id);
+    const [,title,note] = manualActions[id];
+    byId("manual-result").innerHTML = `<strong>${title}</strong><p>${note}</p>`;
+  }
+  choices("manual-actions",labels(manualActions),showManualAction);
+  showManualAction("submit");
+
+  // Frozen acceptance evidence from full-local-tool-stack at 40dcd89, not a service probe.
+  const toolChecks = {
+    passed:[
+      ["1.1","Worker image","Pinned library imports checked, not a trained model."],
+      ["1.2","Markdown index","Scoped reads and repeat indexing tested."],
+      ["2.1","Database roles","Ledger, retrieval, tracking and review permissions separated."],
+      ["2.2","Authenticated API","Fictional run, status and duplicate protection checked."],
+      ["2.3","API example","Loopback request and error responses checked."],
+      ["3.1","Docker profiles","Configuration and local port bindings checked."],
+      ["3.2","Node-RED","Manual run, status, retry and restart tested."],
+      ["3.3","Workflow controls","Start, pause and stop instructions tested."]
+    ],
+    open:[
+      ["1.3","Native Obsidian","Open the fictional note on the target desktop."],
+      ["4.1","MLflow","Save an experiment and confirm it survives restart."],
+      ["4.2","Streamlit","The page renders. Link evidence to the specific run."],
+      ["4.3","Monitoring","Confirm real scrape data and Windows dashboard access."],
+      ["5.1","OmniRoute isolation","Prove the worker needs no gateway or provider."],
+      ["5.2","Credential handling","Verify the documented separation without sharing secrets."],
+      ["6.1","Operations guide","Check startup, backup and shutdown instructions end to end."],
+      ["6.2","Combined checks","Measure approved profiles and verify restart and persistence."],
+      ["6.3","Release evidence","Validate OpenSpec and record versions, results and gaps."]
+    ]
+  };
+  const passedCount = toolChecks.passed.length;
+  const totalChecks = passedCount + toolChecks.open.length;
+  byId("checks-total").textContent = `${passedCount} / ${totalChecks} complete (${Math.round(passedCount*100/totalChecks)}%) · ${toolChecks.open.length} open`;
+  for (const [state,rows] of Object.entries(toolChecks)) {
+    byId("checks-strip").insertAdjacentHTML("beforeend",`<span class="${state}"></span>`.repeat(rows.length));
+    byId(`checks-${state}`).innerHTML = rows.map(([id,name,note]) =>
+      `<div class="receipt"><span class="badge ${state==="open"?"amber":""}">${id}</span><p><strong>${name}</strong><small>${note}</small></p></div>`).join("");
+  }
+  const workflowSvg = new XMLSerializer().serializeToString(byId("workflow-chart"));
+  byId("save-workflow").href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(workflowSvg)}`;
+
   function previewScheduler(id) {
     const n8n = id==="n8n";
     highlight("scheduler-preview",id);
@@ -2203,7 +2501,7 @@
       byId("tool-info").close();
     }
   };
-  byId("connections").onclick = event => {
+  function followGuideLink(event) {
     const jump = event.target.closest("[data-jump]");
     if (jump) {
       event.preventDefault();
@@ -2222,7 +2520,9 @@
     byId("info-why").textContent = why;
     byId("info-access").textContent = `${accessType(entry)} · ${access}`;
     byId("tool-info").showModal();
-  };
+  }
+  byId("connections").onclick = followGuideLink;
+  byId("workflow-jumps").onclick = followGuideLink;
   drawNetworks();
   for (const name of Object.keys(directory)) category.add(new Option(name,name));
   function renderTools() {
