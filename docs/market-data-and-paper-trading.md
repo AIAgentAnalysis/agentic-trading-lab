@@ -29,13 +29,13 @@ software; neither is required during a market session.
    both ten years of NSE/BSE stock bars and ongoing private paper fills. Public
    charts, free libraries and downloadable files do not confer those rights.
 
-**Implemented:** manual accounting roles, offline illustrations, a
-[Python round-trip example](../README.md#check-the-existing-python-worker),
-ledger stores, optional HTTP routes and a macro CSV checker. The research PC
-has a one-time macro snapshot. **Still to build or verify:** the Compose
-deployment, PostgreSQL recovery and dated retrieval, equity collection,
-streaming, scheduling, forecasting and automatic promotion. The rest of this
-guide is a design, not evidence that those services are running.
+**Implemented:** the [D1 offline worker](../DEPLOYMENT.md#verify-d1) has
+Compose packaging, a PostgreSQL/pgvector ledger and dated fictional retrieval.
+Its [host exercise](../README.md#check-the-existing-python-worker) uses SQLite
+only for testing. Current vault search is not a dated historical index.
+**Still to prove:** recovery on the target host, reproducible market replay,
+trained forecasts, unattended operation, forward simulation and model promotion.
+An optional tools profile or an installed library is not evidence of any of these.
 
 ## Provider comparison
 

@@ -1,14 +1,29 @@
-# Codex handoff: verify the guide or complete the offline worker
+# Deployment handoff: verify the existing D1 worker
 
-**Two separate checks:** D0 covers the offline guide. The repository also
-contains **Milestone 1 Python code**, which is the starting point for D1.
-Do not rebuild it. D1 completes the containerised ledger, recovery tests
-and dated retrieval. No Compose manifest, provisioned database, trained
-model or market feed ships in this baseline.
+**Read this before using an older chat prompt.** D0 is the offline guide.
+D1 has been implemented and [archived](openspec/changes/archive/2026-12-18-complete-offline-worker/tasks.md).
+Do not recreate D1, initialise OpenSpec again or create the old
+`d1/offline-worker` branch. The [base Compose file](compose.yaml) contains
+PostgreSQL/pgvector and an explicitly invoked Python worker. Only `db` starts
+by default. This is a fictional round trip, not a market replay or a prediction.
+
+| Version | Change since the last handoff | What this proves |
+| --- | --- | --- |
+| `e1532e7` | D0 guide, Milestone 1 CLI and SQLite exercise | Starting point, **not** the revision to redeploy |
+| `3b7ad3e`, `cda198f`, `d597e08` | OpenSpec, private Compose, seven ordered migrations, role-specific connections, run identity, concurrency handling and dated evidence | Source for D1. See [ledger](openspec/specs/paper-ledger/spec.md) and [retrieval](openspec/specs/dated-retrieval/spec.md) requirements. |
+| `ad55904` | D1 archive | Completion record on the original PC, not evidence of a successful install on a fresh clone |
+| Current D1 correction | Restores the missing [vault module](src/agentic_trading_lab/vault_index.py) imported by the CLI, API and tests, and its [offline tests](tests/test_vault_index.py) | The CLI can start from `main` without borrowing files from a preview checkout. |
+
+**Two searches, different purposes.** `retrieve` uses approval, role, issuer,
+horizon, revision, settlement and strict time filters before ranking. D1
+vectors are synthetic. `search-vault` searches current Markdown, not a
+historical snapshot. Never feed the latter into a historical forecast.
+Keep private notes out of tests. No trading account, hosted model, recurring
+timer, real prices or real orders are part of this verification.
 
 **For the operator:** open the [full tool connections](docs/lab-explorer.html#connections)
 or the [short Windows host diagram](docs/windows-pc.html).
-**For Codex:** use the mode in the owner's message. The diagrams describe
+**For GitHub Copilot or Codex:** use the mode in the owner's message. The diagrams describe
 the eventual system, not permission to install it. The [offline spec](openspec/specs/offline-starter/spec.md)
 describes existing behaviour to preserve, not the D1 implementation.
 
@@ -18,15 +33,14 @@ After the [Git handoff](#temporary-transfer-between-workspaces), replace
 `EXPECTED_SHA` with the full commit ID supplied by the owner on PC A.
 Do not infer the expected ID from the target checkout itself.
 
-### Implement D1
+### Verify D1
 
-> Read DEPLOYMENT.md and implement D1 only from EXPECTED_SHA. Follow the
-> D1 implementation brief on a new branch. Extend the existing Milestone 1
-> package and tests with Docker Compose, PostgreSQL/pgvector integration,
-> recovery checks and dated note retrieval. Preserve the existing CLI. Return
-> the changed files, commands, observed test results and blockers using
-> handoff/REPORT.template.txt. Do not stop at a plan or D0 verification.
-> Do not deploy later stages, commit or push.
+> Read DEPLOYMENT.md. Verify the clean checkout at EXPECTED_SHA and run the
+> host checks. If authorised, use only the isolated D1 verification project
+> in the WSL2 Docker runbook. Do not touch a running deployment. Check the
+> acceptance table and fill a new local report. A missing prerequisite or
+> skipped database test is BLOCKED, not PASS. Do not implement D1 again,
+> enable a timer, connect a provider, commit, push or merge.
 
 ### Verify D0 only
 
@@ -41,56 +55,19 @@ Use only approved devices, repositories and tools. Do not access Hugging
 Face or send project data to external AI services. If the mode is unclear,
 verify only; do not edit or provision the host.
 
-## D1 implementation brief
+## D1 verification sequence
 
-**Only for an explicit “Implement D1” request.** PC B is now a development
-checkout. The D0 read-only instructions apply to the baseline check, not to
-the new branch. Implement the following small vertical slice and stop.
-
-1. **Verify the base.** Run [step 1](#1-verify-the-release) in the repository
-   root before editing. Require the exact expected SHA, clean tree and all
-   baseline paths. If blocked, stop without writing. Use Ubuntu in WSL2
-   or native Linux. Run `git switch -c d1/offline-worker` from that verified
-   commit. If the branch already exists, stop and confirm how to resume; do
-   not reset it or work on detached HEAD or `main`.
-2. **Establish the baseline.** Run the [Python checks](README.md#check-the-existing-python-worker)
-   before changing the [package](src/agentic_trading_lab/), then repeat them
-   after implementation. Inspect [the tests](tests/test_milestone1.py),
-   [the journal](vault/Example.md) and
-   [retrieval rules](docs/market-data-and-paper-trading.md#retrieval-from-the-first-build).
-   Use `openspec/changes/complete-offline-worker/` for the proposal, design, tasks
-   and requirements delta. This brief defines the requested scope. Proceed
-   to implementation unless you find a conflict. Do not rewrite the D0 spec
-   to make failing tests pass. No OpenSpec installation is required.
-3. **Extend, do not replace.** Keep [the CLI](src/agentic_trading_lab/cli.py),
-   [simulator](src/agentic_trading_lab/simulator.py), [service](src/agentic_trading_lab/service.py)
-   and [ledger stores](src/agentic_trading_lab/storage.py). Add a reproducible
-   Compose manifest, pinned worker dependencies, versioned migrations over
-   the existing schema, fictional fixtures and automated tests. Use one
-   worker image and one private PostgreSQL
-   service with pgvector enabled, a health check and persistent storage.
-   Keep the build context limited to required code and fictional fixtures.
-   Never package or mount private notes, local datasets, `.env` or Git history.
-   No secrets in tracked files or logs. Keep retrieval access separate from
-   ledger writes. Preserve the optional FastAPI contract, but do not
-   expose an HTTP service for D1. Require a PostgreSQL connection for the
-   Compose run; never silently fall back to the exercise's SQLite backend.
-4. **Implement and verify the checks below.** Start only an isolated test
-   project on an approved engine. Use approved dependency sources; if a
-   download or installation needs permission, stop that operation and
-   report it. No host provisioning, privileged commands, public ports,
-   existing database changes or deletion of volumes. The worker must run
-   offline after build. If Docker is unavailable, run available offline
-   checks and mark database verification **BLOCKED**, not passed.
-5. **Return evidence.** Document exact setup, migration, test, CLI, backup,
-   restore and stop commands for the new branch. Check the original guide
-   still works. Record `git status --short`, the branch, base SHA, changed
-   paths, test outputs and unrun checks in a new copy of the
-   [return form](handoff/REPORT.template.txt) named
-   `handoff/REPORT-<short-sha>-<attempt>.txt`. Stop only the test services
-   you started. The D1 tree should contain
-   only intended changes. Leave those edits on the branch for owner review.
-   The owner transfers reviewed code through Git separately from the report.
+1. Run the [revision checks](#1-verify-the-release), then the
+   [standard-library tests](README.md#check-the-existing-python-worker).
+   Stop on a mismatch. Do not skip to Docker to hide a broken import.
+2. Read the [WSL2 prerequisites](#d1-deploy-the-offline-worker-with-docker-compose).
+   For verification, **skip the working deployment** and go to
+   [isolated D1 verification](#isolated-d1-verification). Do not run
+   integration tests against `agentic-d1` or an existing paper book.
+3. Record each result below and the exact versions in a copy of the
+   [return form](handoff/REPORT.template.txt). Follow
+   [the reporting rules](#4-return-this-report-and-stop). Separate
+   fresh-test results from claims about an existing deployment.
 
 ### D1 acceptance checks
 
@@ -104,8 +81,7 @@ the new branch. Implement the following small vertical slice and stop.
 
 No D2-D4 work: no equity downloads, live feeds, broker or order integrations,
 training, hosted AI, full-vault ingestion, scheduler, API expansion or dashboard.
-Fix defects in the D1 implementation and retest. Escalate missing permissions,
-architecture changes or unresolved requirements. **PASS** requires actual
+Report defects, missing permissions or unresolved requirements. **PASS** requires actual
 test evidence for every row, not a successful container startup.
 
 ## Tool choices and installation locations
@@ -171,7 +147,7 @@ Follow the [retrieval design and acceptance checks](docs/market-data-and-paper-t
 before enabling any model calls. Neither failing Docker checks nor an
 unavailable AI service authorises an unreviewed installation or provider.
 
-## What Codex can fix during D0 verification
+## What the assistant can fix during D0 verification
 
 | Situation | Action |
 | --- | --- |
@@ -187,32 +163,31 @@ not install anything or start services for this check.
 ```text
 PC A: instructions + code  -->  reviewed Git revision  -->  PC B: D0 or D1
       review evidence      <--  approved manual copy   <--  REPORT-...txt
-      review D1 code       <--  owner shares branch    <--  D1 only
+      review future code   <--  owner shares branch    <--  approved development
 ```
 
 - **Instructions from A:** put each approved command in the numbered steps
   for its release in this file. Include the step ID, OS/shell, working
   directory, expected result and stop condition. Keep proposals in OpenSpec,
   not in the executable steps. Send the expected SHA separately after commit.
-- **Owner on A:** for the initial baseline, review and commit the files
-  listed in [step 1](#1-verify-the-release), including
-  the blank [return form](handoff/REPORT.template.txt). Before committing, review
+- **Owner on A:** share a complete tested revision, including the blank
+  [return form](handoff/REPORT.template.txt). The preflight lists essential
+  paths, not a commit manifest. Before committing, review
   `git diff --cached --name-only`. Publish only material cleared for the
   destination's visibility. Use an approved Git remote or a Git bundle. A local commit
   alone does not reach B. Send B the full output of `git rev-parse HEAD`.
 - **Owner on B:** use a fresh clone of that repository and check out the
   supplied revision. For example, substitute the actual values in
   `git clone --branch main APPROVED_URL_OR_BUNDLE agentic-trading-lab`, `cd agentic-trading-lab`,
-  `git switch --detach EXPECTED_SHA`. D0 stays read-only at that revision;
-  D1 creates its own branch after checking the base. Do not type secrets into URLs. If a
+  `git switch --detach EXPECTED_SHA`. D0 and D1 verification do not edit
+  tracked files. Do not type secrets into URLs. If a
   checkout already exists, preserve local work; use a new directory rather
   than resetting it. A bundle clone uses the file as its origin, not GitHub.
   Complete the transfer before starting offline checks.
 - **Neither PC** needs a connection to the other during use. Do not copy
   chat history, API keys, `.env`, virtual environments, private journals,
   broker data, database volumes or experiment artifacts through Git. Return
-  the sanitised report and any small proposed documentation diff. For D1,
-  the owner must also review and share the implementation branch. A reviews
+  the sanitised report and any small proposed documentation diff. A reviews
   the fix or resolves the design question in a new commit; B verifies that
   SHA again. This temporary relay is not the trading system's second brain.
   When development moves to one PC, drop the relay and keep the release checks.
@@ -232,7 +207,7 @@ After a fix the owner shares a new SHA; B repeats the checks with a new report.
 ## D0: run from the repository root
 
 D0 runs all four steps. D1 reuses only step 1 as its preflight, then
-continues with the [implementation brief](#d1-implementation-brief).
+continues with [D1 verification](#d1-verification-sequence).
 
 ### 1. Verify the release
 
@@ -243,11 +218,13 @@ git --version
 git rev-parse --show-toplevel
 git rev-parse --verify HEAD
 git status --short
-git ls-files --error-unmatch README.md .gitignore .env.example DEPLOYMENT.md handoff/REPORT.template.txt docs/windows-pc.html docs/lab-explorer.html docs/market-data-and-paper-trading.md openspec/specs/offline-starter/spec.md vault/Example.md .github/agents/paper-analyst.agent.md .github/agents/paper-reviewer.agent.md
-git ls-files --error-unmatch pyproject.toml tests/test_milestone1.py src/agentic_trading_lab/__init__.py src/agentic_trading_lab/__main__.py src/agentic_trading_lab/api.py src/agentic_trading_lab/cli.py src/agentic_trading_lab/macro.py src/agentic_trading_lab/models.py src/agentic_trading_lab/service.py src/agentic_trading_lab/simulator.py src/agentic_trading_lab/storage.py
+git ls-files --error-unmatch README.md DEPLOYMENT.md handoff/REPORT.template.txt docs/windows-pc.html docs/lab-explorer.html docs/market-data-and-paper-trading.md openspec/specs/offline-starter/spec.md vault/Example.md
+git ls-files --error-unmatch compose.yaml Dockerfile .dockerignore requirements.lock pyproject.toml scripts/init-d1-secrets.py src/agentic_trading_lab/cli.py src/agentic_trading_lab/vault_index.py src/agentic_trading_lab/retrieval.py tests/test_d1_postgres.py
+git ls-files --deleted
 ```
 
-Require the intended root, exact supplied SHA, empty status and all 23 baseline paths.
+Require the intended root, exact supplied SHA, all named paths and empty
+status/deleted output. The previous 23-file list predates the D1 package.
 If the ID was not supplied, Git is unavailable, a command fails or the tree
 differs, report **BLOCKED**. Do not switch branches on a failed check, delete
 files or guess the right version. A folder of files without Git history is not
@@ -345,13 +322,11 @@ openspec --version
 openspec validate offline-starter --type spec --strict --no-interactive
 ```
 
-CLI validation checks document structure, not deployment. If absent, report
-it as optional. For later integration, review the [official CLI instructions](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
-and agree on a version. Only on an authorised development branch, initialise
-once if needed with `openspec init --tools none` to avoid generating model
-integrations. Inspect the diff and preserve existing specs and agent profiles.
+CLI validation checks document structure, not deployment. If absent, read
+the Markdown. [OpenSpec is already configured](openspec/config.yaml); do not
+reinitialise it or change completed migrations or archived tasks.
 
-For each future change, e.g. `complete-offline-worker`, keep proposal, changed
+For each future change, keep proposal, changed
 requirements with WHEN/THEN examples, design and tasks together under
 `openspec/changes/<change-id>/`. Review the scope before coding. Implement,
 test the scenarios, validate the change, then archive and review the updated
@@ -360,34 +335,51 @@ turn future requirements into claims about the current release.
 
 ## D1: deploy the offline worker with Docker Compose
 
-This runbook applies to the D1 branch. It starts only PostgreSQL with pgvector.
+This runbook uses [compose.yaml](compose.yaml) alone. It starts only PostgreSQL with pgvector.
 The Python worker is a one-shot command in the same private Compose network; it
 does not start FastAPI, a scheduler, model gateway, market feed, broker client
 or dashboard. The worker image is built once from the pinned Python and package
 versions. Its runtime network is internal to Compose, so the worker cannot make
 provider or model calls after the build.
 
-Run these commands from the repository root inside Ubuntu WSL2. On this PC the
-WSL user can use Docker through sudo; the user is not added to the Docker group.
-The Compose file defaults the worker UID/GID to 1000. On a Linux host with
-different IDs, export D1_UID and D1_GID to the values from id -u and id -g
-before running Compose. Do not put credentials in those variables.
+Use Bash from a clean Linux-filesystem checkout in Ubuntu WSL2 or native
+Linux. Confirm this is the intended local Docker context. Run one block at
+a time, stopping at the first error. Do not change host permissions. If
+Docker is not already authorised, stop and request operator help.
+
+```bash
+git status --short
+docker context show
+docker version
+docker compose version
+export D1_UID="$(id -u)" D1_GID="$(id -g)"
+docker compose -f compose.yaml --profile tools config --quiet
+docker compose -f compose.yaml --profile tools config --services
+```
+
+Expect exactly `db` and `worker`. The exported IDs must match the WSL user
+owning the credential files. Do not generate credentials as root or print
+file contents. Keep the same shell for subsequent commands. Compose projects
+isolate volumes but share the **image tag** `agentic-trading-lab-worker:d1`:
+do not rebuild another branch concurrently or replace a working image without
+the owner's approval. Record the image ID before and after a build.
 
 ### First start
 
-Create local random credentials once. The script refuses to overwrite existing
-secrets and does not print their values. These files are ignored by Git and
-excluded from the Docker build context.
+**Working deployment only, with owner approval.** If a volume already exists,
+match it to its original secrets, revision and backup first. Never regenerate
+missing credentials against an existing database. The initializer creates
+missing files and preserves existing values. The files are excluded from Git
+and the Docker build context. Use [isolated verification](#isolated-d1-verification)
+instead for a fresh test.
 
 ```bash
 python3 scripts/init-d1-secrets.py
-sudo docker compose -p agentic-d1 config --quiet
-sudo docker compose -p agentic-d1 build --pull worker
-sudo docker compose -p agentic-d1 pull db
-sudo docker compose -p agentic-d1 up -d db
-sudo docker compose -p agentic-d1 run --rm worker migrate
-sudo docker compose -p agentic-d1 run --rm worker load-fixtures
-sudo docker compose -p agentic-d1 ps
+docker compose -p agentic-d1 -f compose.yaml --profile tools build worker
+docker compose -p agentic-d1 -f compose.yaml up -d --wait db
+docker compose -p agentic-d1 -f compose.yaml run --rm worker migrate
+docker compose -p agentic-d1 -f compose.yaml run --rm worker load-fixtures
+docker compose -p agentic-d1 -f compose.yaml ps
 ```
 
 Require the migration output to list all applied migrations and the database
@@ -398,25 +390,26 @@ D1_GID, preserve owner-only permissions on .secrets.
 ### Run the paper example and dated retrieval
 
 ```bash
-sudo docker compose -p agentic-d1 run --rm worker paper-run \
+docker compose -p agentic-d1 -f compose.yaml run --rm worker paper-run \
   --run-id paper-example-20261217-a \
   --snapshot-hash fictional-snapshot-20261217
-sudo docker compose -p agentic-d1 run --rm worker retrieve \
+docker compose -p agentic-d1 -f compose.yaml run --rm worker retrieve \
   --query "cash reserve risk control" \
   --issuer-id FIC-ISSUER-01 --trading-horizon next_session \
   --session 2026-12-17 --cutoff-ist 09:00 \
   --vector "0.95,0.10,0.05"
 ```
 
-Use a unique run ID for a new paper decision. Repeating an identical request
-with that ID returns its original settlement; changing its inputs conflicts.
+Reuse the exact ID **and** snapshot hash for the same example. A different
+ID with the same book, session, instrument, decision and fill sequence also
+conflicts. Do not invent another ID to bypass a conflict.
 Retrieval takes its note cutoff as the market session plus local cutoff time
 in Asia/Kolkata. Omitting --vector runs full-text search only. D1 vectors are
 synthetic test values in the d1-synthetic-v1 vector space; the worker does not
 generate embeddings or call a model. Add --evidence-id to require an exact
 evidence identifier match.
 
-The results command returns status, the session and cutoff, the snapshot hash,
+The `paper-run` command returns status, the session and cutoff, the snapshot hash,
 balances, holdings, charges, and stable event keys. Confirm the example has
 INR 94,988 and ten shares after entry, INR 99,996 and zero shares after exit,
 gross INR 20, charges INR 24, net INR -4, and two events. PostgreSQL has no
@@ -425,53 +418,80 @@ published host port; docker compose ps should show only the container port
 
 ### Isolated D1 verification
 
-Use a separate Compose project name so its database volume cannot mix with the
-working paper ledger. This requires Docker access, but does not need a provider
-API, market data or an internet connection after the images are built.
+The integration suite installs a temporary failure trigger. **Never run it
+on the working ledger.** Use a fresh checkout, a fresh project and a dedicated
+test volume. Check `docker compose ls -a` and `docker volume ls` for collisions
+before starting. Do not reuse the name of an old check. Build or pull only
+from approved sources. No broker credentials, real prices or AI are needed.
 
 ```bash
-sudo docker compose -p d1-check config --quiet
-sudo docker compose -p d1-check build worker
-sudo docker compose -p d1-check up -d db
-sudo docker compose -p d1-check run --rm worker migrate
-sudo docker compose -p d1-check run --rm worker load-fixtures
-sudo docker compose -p d1-check run --rm --entrypoint python worker \
-  -B -m unittest discover -s tests -v
-sudo docker compose -p d1-check run --rm worker paper-run \
-  --run-id d1-check-example-001
-sudo docker compose -p d1-check down
+CHECK="d1-check-$(date -u +%Y%m%d%H%M%S)"
+echo "$CHECK"
+docker compose ls -a
+docker volume ls --filter "label=com.docker.compose.project=$CHECK"
 ```
 
-The final down stops and removes only that test project's containers and
-network; it preserves its named database volume. Never add -v when stopping
-a database whose data you may need.
+Continue only if this project and its volumes are absent. Use the same
+shell as the prerequisites. If interrupted, record the name and do not
+start a different project to mask a failure.
+
+```bash
+python3 scripts/init-d1-secrets.py
+docker compose -p "$CHECK" -f compose.yaml --profile tools build worker
+docker compose -p "$CHECK" -f compose.yaml up -d --wait db
+docker compose -p "$CHECK" -f compose.yaml run --rm worker migrate
+docker compose -p "$CHECK" -f compose.yaml run --rm worker migrate
+docker compose -p "$CHECK" -f compose.yaml run --rm worker load-fixtures
+docker compose -p "$CHECK" -f compose.yaml run --rm --entrypoint python worker \
+  -B -m unittest discover -s tests -v
+docker compose -p "$CHECK" -f compose.yaml run --rm worker paper-run \
+  --run-id d1-check-example-001 --snapshot-hash fictional-check
+docker compose -p "$CHECK" -f compose.yaml restart db
+docker compose -p "$CHECK" -f compose.yaml up -d --wait db
+docker compose -p "$CHECK" -f compose.yaml run --rm worker paper-run \
+  --run-id d1-check-example-001 --snapshot-hash fictional-check
+docker compose -p "$CHECK" -f compose.yaml run --rm worker retrieve \
+  --query "cash reserve risk control" --issuer-id FIC-ISSUER-01 \
+  --trading-horizon next_session --session 2026-12-17 --cutoff-ist 09:00 \
+  --vector "0.95,0.10,0.05"
+```
+
+Expect migrations `0001` through `0007` on this revision, `applied: []` on
+the second call, ten fixture files, all PostgreSQL tests executed and a
+settled retry with two unchanged event keys. Only the optional local macro
+snapshot test may skip. At 09:00 IST expect `FIC-NOTE-001`, `FIC-CASE-001`
+and revision `FIC-NOTE-003-R1`, not `R2`. Compare with the
+[acceptance table](#d1-acceptance-checks) before continuing.
 
 ### Back up and test a restore
 
-Write a custom-format backup outside the checkout. The test restore creates a
-new database in the same PostgreSQL service, leaving the source database alone.
+Use the **same isolated project** as above. This checks restoration into a
+separate database on that cluster; it does not prove a cross-host restore.
+Stop if any command fails, including `createdb`. Never overwrite an existing
+database. Use a restricted directory outside Git.
 
 ```bash
-backup_file="$HOME/agentic-lab-$(date +%F-%H%M%S).dump"
-sudo docker compose -p agentic-d1 exec -T db \
+umask 077
+backup_file="$(mktemp "$HOME/agentic-lab-XXXXXXXX.dump")"
+docker compose -p "$CHECK" -f compose.yaml exec -T db \
   pg_dump -Fc -U lab_admin -d agentic_lab > "$backup_file"
 test -s "$backup_file"
 
-sudo docker compose -p agentic-d1 exec -T db \
+docker compose -p "$CHECK" -f compose.yaml exec -T db \
   createdb -U lab_admin d1_restore_check
-cat "$backup_file" | sudo docker compose -p agentic-d1 exec -T db \
+docker compose -p "$CHECK" -f compose.yaml exec -T db \
   pg_restore --exit-on-error --single-transaction --no-owner \
-  -U lab_admin -d d1_restore_check
-sudo docker compose -p agentic-d1 exec -T db \
-  psql -U lab_admin -d d1_restore_check -c \
-  "SELECT run_id, cash_after_exit, shares_after_exit FROM runs WHERE run_id = 'paper-example-20261217-a';"
-sudo docker compose -p agentic-d1 exec -T db \
-  psql -U lab_admin -d d1_restore_check -c \
-  "SELECT id, fill_sequence, book, session, instrument, decision FROM ledger_events WHERE run_id = 'paper-example-20261217-a' ORDER BY id;"
-sudo docker compose -p agentic-d1 run --rm \
+  -U lab_admin -d d1_restore_check < "$backup_file"
+for database in agentic_lab d1_restore_check; do
+  docker compose -p "$CHECK" -f compose.yaml exec -T db \
+    psql -X -v ON_ERROR_STOP=1 -U lab_admin -d "$database" -c \
+    "SELECT r.cash_after_exit, r.shares_after_exit, e.id, e.fill_sequence
+     FROM runs r JOIN ledger_events e USING (run_id)
+     WHERE r.run_id = 'd1-check-example-001' ORDER BY e.fill_sequence;" || break
+done
+docker compose -p "$CHECK" -f compose.yaml run --rm \
   -e LEDGER_DB_URL=postgresql://d1_ledger_login@db:5432/d1_restore_check \
-  worker paper-run --run-id paper-example-20261217-a \
-  --snapshot-hash fictional-snapshot-20261217
+  worker paper-run --run-id d1-check-example-001 --snapshot-hash fictional-check
 ```
 
 Require the restored balances and event IDs to match the source, and the final
@@ -479,10 +499,10 @@ retry to report an idempotent replay with exactly two events. Keep the backup
 outside Git and outside the Docker image. A failed restore stays in the
 separate test database for diagnosis; do not restore over the source database.
 
-To stop the running D1 database while preserving its volume, use
-sudo docker compose -p agentic-d1 stop db. To stop the isolated test
-project, use sudo docker compose -p d1-check down. Do not run a scheduler
-or start both the SQLite exercise and PostgreSQL worker as operational ledgers.
+After collecting evidence stop only the isolated test with
+`docker compose -p "$CHECK" -f compose.yaml stop db`. Keep its volume and
+backup. Never use `down -v` or prune volumes. For an owner-requested stop of
+the working database use `docker compose -p agentic-d1 -f compose.yaml stop db`.
 
 ## Future service deployment: design only, not D0 commands
 
@@ -526,7 +546,7 @@ Native Linux skips WSL2. A Windows-only backend without WSL is not validated.
 | --- | --- | --- |
 | Use it for | Only when Compose is unavailable or not approved and the release supports direct installation | Preferred from D1 for repeatable moves between hosts |
 | Processes | PostgreSQL service, Python project environment, Node.js for Node-RED. Use an approved service manager such as systemd where available for restart, not another timer. | One approved engine, private network and pinned images. Do not also start native copies. |
-| Node-RED calls the worker | `http://127.0.0.1:8000/runs` when both run in the same Linux environment | `http://worker:8000/runs` on the same Compose network, not container localhost |
+| Node-RED calls the API in a future manual workflow | `http://127.0.0.1:8000/runs` when both run in the same Linux environment | `http://api:8000/runs` in the preview, not container localhost or the one-shot worker |
 | Keep across restarts | Database storage and private files outside the checkout | Persistent volumes and private file mounts |
 | Release must include | Tested dependency versions, service definitions, startup, stop and recovery steps | Tested manifest, image versions, startup, stop and recovery steps |
 
@@ -546,8 +566,8 @@ Neither service layout ships in D0. Do not improvise a missing release.
    are `http://127.0.0.1:8501` for results and `http://127.0.0.1:1880` for
    controls. Neither address is expected to respond in D0.
 4. Node-RED calls `POST /runs` at the address for its layout and checks
-   `GET /runs/{id}`. Test pause, restart and retry. Enable one
-   scheduler only after release checks pass. Closing the editor is fine;
+   `GET /runs/{id}`. Test manual operation, restart and retry. Keep the
+   scheduler disabled pending separate approval. Closing the editor is fine;
    a sleeping host cannot process market sessions.
 
 **Compose only**, when a reviewed release supplies the manifest and runbook:

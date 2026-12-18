@@ -892,7 +892,8 @@
         <p class="small">Fictional records &middot; same equity, forecast horizon and model version. Day 21 is the cutoff. Changing this filter also changes the example in <a href="#replay">Decision replay</a>.</p>
       </div>
       <div class="card stack">
-        <div class="bar"><h2>From an Obsidian note to a cited answer</h2><span class="badge blue">D1 design &middot; not connected</span></div>
+        <div class="bar"><h2>From an Obsidian note to a cited answer</h2><span class="badge blue">D1 uses fictional evidence only</span></div>
+        <p class="notice">Dated retrieval checks permissions, availability and settlement using synthetic vectors. Current vault search is separate: it cannot reconstruct a past revision. Do not use it for forecasts.</p>
         <p>Example: “What did a weaker rupee mean for this airline?” Start with fictional documents. A search can return useful evidence even when no language model is allowed.</p>
         <div class="flow">
           <div class="branch dark"><h3>1 &middot; Obsidian</h3><p>Write dated Markdown with issuer and source IDs. Index only approved sections. Keep the original version after edits.</p></div>
@@ -1010,7 +1011,7 @@
       <div class="bar">
         <h2 id="decisions-title">Our choices vs alternatives</h2>
         <button class="btn outline" id="find-tool" type="button">Jump to search &darr;</button>
-        <a href="../DEPLOYMENT.md#tool-choices-and-installation-locations">Full installation table for Codex &rarr;</a>
+        <a href="../DEPLOYMENT.md#tool-choices-and-installation-locations">Full installation table &rarr;</a>
       </div>
       <p class="notice"><strong>Docker-first from D1:</strong> use Compose for approved services, one worker image for Python libraries and native desktop apps for editing. Without Docker, use the tested direct-service alternative only. <a href="../DEPLOYMENT.md#what-goes-inside-docker">Where each tool belongs</a>.</p>
       <div class="grid compact">
@@ -1038,11 +1039,11 @@
       <div>
         <div class="eyebrow">08 / Deployment &middot; one repository</div>
         <h1 id="workspace-title">Windows now, Linux later</h1>
-        <p>Choose the correct Codex prompt: <a href="../DEPLOYMENT.md#implement-d1">implement D1 on a new branch</a> or <a href="../DEPLOYMENT.md#verify-d0-only">verify D0 without editing</a>. The guide never launches the worker.</p>
+        <p>Use the current branch's <a href="../DEPLOYMENT.md">Copilot handoff</a>. <a href="../DEPLOYMENT.md#verify-d1">Verify the existing D1 worker</a> or <a href="../DEPLOYMENT.md#verify-d0-only">verify D0 without editing</a>. The guide never launches services.</p>
       </div>
       <div class="row"><a class="btn" href="#connections">All tools &amp; AI connections &rarr;</a>
         <a href="windows-pc.html">Windows PC diagram &rarr;</a>
-        <a href="../DEPLOYMENT.md">Instructions for Codex &rarr;</a></div>
+        <a href="../DEPLOYMENT.md">Deployment instructions &rarr;</a></div>
     </div>
     <div class="stack">
       <div class="card dark stack">
@@ -1050,7 +1051,7 @@
         <div class="flow">
           <div class="branch"><h3>A &middot; Design and test</h3><p>Use your preferred approved assistant. Write the requirements, examples and tests in the repository, not just in a chat.</p></div>
           <div class="branch"><h3>Git &middot; Transfer a version</h3><p>The owner reviews and shares one approved revision. Send its full commit ID. Exclude secrets, datasets and private notes.</p></div>
-          <div class="branch"><h3>B &middot; Verify or implement</h3><p>Verify that exact commit. D0 checks the guide. Only an explicit D1 request starts work on a development branch. Return reviewed code separately from the report.</p></div>
+          <div class="branch"><h3>B &middot; Verify or implement</h3><p>Verify the supplied revision. D0 checks the guide; D1 checks the existing worker. Use a separate branch for approved development. Return reviewed code separately from the report.</p></div>
         </div>
         <p class="feedback"><strong>&#8630; B returns evidence, not commands.</strong> Record the revision, steps, observed results and blockers. A checks the figures and publishes reviewed changes in a new revision.</p>
       </div>
@@ -1090,8 +1091,8 @@
       </div>
       <div class="bar"><h2>Bring up only what you need</h2><button class="btn outline" id="open-tools">Show open &amp; local tools &rarr;</button></div>
       <div class="stack build">
-        <details><summary>D1 &middot; Extend the Milestone 1 worker</summary>
-          <p>Run the <a href="../README.md#check-the-existing-python-worker">existing tests and CLI</a>. Keep the simulator and ledger stores. Package the worker and PostgreSQL with pgvector using Compose. Give the indexer read-only access to fictional notes and verify persistence and recovery.</p>
+        <details><summary>D1 &middot; Verify the offline worker</summary>
+          <p>Run the <a href="../README.md#check-the-existing-python-worker">host checks</a>. Use the existing Compose database and one-shot worker in a separate test project. Verify migration, fixture retrieval, settlement retries and restoration.</p>
           <p><strong>Ready when:</strong> two attempts with the same run ID give identical balances, one set of ledger events and no future rows. Test this before scheduling runs.</p>
         </details>
         <details><summary>D2 &middot; Historical replay, memory and evaluation</summary>
@@ -1099,7 +1100,7 @@
           <p><strong>Ready when:</strong> the same snapshot reproduces the result and a late release stays invisible at the earlier cutoff.</p>
         </details>
         <details><summary>D3 &middot; Connect services only after the worker exists</summary>
-          <p>FastAPI routes exist, but no scheduler or Compose deployment ships today. <strong>Compose:</strong> Node-RED calls <code>http://worker:8000/runs</code> on the private service network. <strong>Without Docker:</strong> use Node-RED on Node.js and <code>http://127.0.0.1:8000/runs</code> only when both processes share the same Linux environment. Never run both layouts.</p>
+          <p>The base Compose stack has no listener or scheduler. The separate development overlay targets <code>http://api:8000/runs</code> from Node-RED, not the one-shot worker. Keep recurring schedules disabled.</p>
           <p>POST the run ID, session, cutoff, mode, book and version. Return the saved status on retry. Streamlit reads results without editing them. Keep private storage and tested backups. Disable the previous timer before enabling a new schedule.</p>
           <p><strong>Ready when:</strong> stopping the optional LLM or dashboard cannot create extra fills. A failed mandatory input blocks the run and emits a visible status.</p>
         </details>
@@ -1164,9 +1165,9 @@
             <p><span class="path">docs/lab-explorer.html</span> <span class="badge">This guide</span><br>Offline illustrations. No saved state, credentials or live integrations.</p>
             <p><a class="path" href="market-data-and-paper-trading.md">docs/market-data-and-paper-trading.md</a> <span class="badge">Guide</span><br>Provider checks, dataset provenance, training and recovery rules.</p>
             <p><span class="path">data/macro/2016-2025/</span> <span class="badge">Local only</span><br>Federal Reserve CSV snapshot, ignored by Git. No Indian stock bars.</p>
-            <p><span class="path">src/ + tests/</span> <span class="badge">Existing</span><br>Python CLI, simulation, ledger stores, optional FastAPI routes, macro checker and Milestone 1 tests. Dated retrieval is planned.</p>
+            <p><span class="path">src/ + tests/</span> <span class="badge">Existing</span><br>Python CLI, simulation, ledger stores, optional API, dated retrieval, macro checker and PostgreSQL tests.</p>
             <p><span class="path">data/equities/ + models/</span> <span class="badge grey">Proposed</span><br>Private equity snapshots and model versions. Keep outside shared Git history.</p>
-            <p><span class="path">workflows/</span> <span class="badge grey">Proposed</span><br>Exported flows and direct service definitions or a Compose manifest, without credentials.</p>
+            <p><span class="path">compose.yaml</span> <span class="badge">Existing</span><br>D1 database and manual worker. The development tools overlay is separate.</p>
           </div>
         </div>
         <div class="card stack">
