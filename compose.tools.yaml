@@ -86,6 +86,7 @@ services:
       - ./scripts/run_mlflow.py:/opt/agentic/run_mlflow.py:ro
       - mlflow_artifacts:/mlartifacts
     secrets: [mlflow_password]
+    group_add: ["${D1_GID:-1000}"]
     depends_on:
       db:
         condition: service_healthy
@@ -195,7 +196,7 @@ services:
     depends_on:
       prometheus:
         condition: service_healthy
-    networks: [tools_private]
+    networks: [tools_private, tools_loopback]
     ports:
       - "127.0.0.1:3000:3000"
     mem_limit: 640m

@@ -27,7 +27,7 @@ os.chmod(secret_dir, 0o700)
 created = []
 for name in names:
     path = secret_dir / name
-    mode = 0o640 if name == "grafana_admin_password" else 0o600
+    mode = 0o640 if name in {"grafana_admin_password", "mlflow_password"} else 0o600
     if path.exists():
         if path.is_symlink() or not path.is_file():
             print(f"Refusing to use a non-regular secret path: {path.name}", file=sys.stderr)

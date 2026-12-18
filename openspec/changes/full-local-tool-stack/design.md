@@ -35,7 +35,7 @@ See proposal.md for motivation and the two capability deltas for behavior. The c
 
 7. **Mount only the project vault.** Configure a single explicit read-only bind mount for the project vault directory. The database index is derived and replaceable; Markdown remains authoritative. Use PostgreSQL full-text search when no model provider is configured. Leave actual private-vault paths out of Compose and Git.
 
-8. **Use local secrets and profile resource limits.** Extend the local secret initializer for unique UI credentials and database roles. Keep provider keys absent until the owner configures them locally. Set conservative memory caps and start services by profile so the complete stack does not exceed WSL memory.
+8. **Use local secrets and profile resource limits.** Keep provider credentials in OmniRoute's persistent local SQLite store encrypted with `STORAGE_ENCRYPTION_KEY` from an ignored local secret file. Generate unique dashboard, JWT, and API-key signing secrets locally; never commit or log their values. Keep provider keys absent until the owner configures them locally. Set conservative memory caps and start services by profile so the complete stack does not exceed WSL memory.
 
 ## Risks / Trade-offs
 

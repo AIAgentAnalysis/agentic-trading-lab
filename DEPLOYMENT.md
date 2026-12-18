@@ -76,7 +76,7 @@ preserve its data and credentials; do not repeat [first start](#first-start).
 | Node-RED `:1880` and API `:8000/health` | Manual controls call the authenticated API by service name. The API runs simulator code; health returns data, not a dashboard. | Run, retry, status and restart tested. Safe mode on startup; no timer. |
 | Streamlit `:8501` | Reads curated PostgreSQL views, not the Node-RED editor | Page rendered. Linking evidence to each run remains open (4.2). |
 | MLflow `:5000` | Experiment tracking, not the paper ledger | Worker tracking destination and a persisted experiment still needed (4.1). No replay engine implied. |
-| Grafana `:3000` | Queries private Prometheus, which reads `api:8000/metrics` | Verify the internal-only network's actual publication and live metrics separately (4.3). |
+| Grafana `:3000` | Queries private Prometheus, which reads `api:8000/metrics` | Uses `tools_loopback` for loopback publication and `tools_private` to reach Prometheus. Verify actual publication on the target host. |
 | Obsidian desktop | Local Markdown; only explicitly scoped notes may be indexed | Indexing tested; native app and project vault check pending (1.3). |
 
 PostgreSQL and Prometheus have **no host ports**. pgvector is a database
@@ -995,8 +995,8 @@ intended service operation, not evidence that all profiles work. Follow
 the [review gates](docs/deployment-review.md) first. The examples use
 `agentic-d3` only for a separate, owner-approved deployment. Do not reuse
 its database for automated tests or overwrite a live worker image.
-The API and Node-RED workflow were verified on the current preview branch;
-other profiles remain unchecked in the OpenSpec task list.
+The API and Node-RED workflow and monitoring profile have been checked on
+the current preview branch; see the OpenSpec task list for remaining work.
 
 The `compose.tools.yaml` overlay is for local development on
 `wip/d2-d3-tools`; it is not part of the D1 deployment. It adds opt-in
@@ -1012,6 +1012,8 @@ For a new deployment only, initialise local credentials before starting
 services. The script fills missing values and adjusts file permissions.
 If the deployment already exists, check its credentials and backups first.
 Never print secret values. Check the host IDs match service file access.
+The MLflow and Grafana password files are group-readable (`640`) so their
+containers can read them through `D1_GID`; use a trusted, private group.
 
 ```bash
 export D1_UID="$(id -u)" D1_GID="$(id -g)"
@@ -1071,12 +1073,63 @@ defines a read-only dashboard. Prometheus targets `api:8000/metrics`; that
 same API also has a loopback mapping. A successful scrape is not a ledger
 or forecast check.
 
+MLflow tracking and artifacts were verified with a fictional run in an
+isolated test project. The run page showed its parameters and metric, but
+the optional MLflow Assistant endpoints returned HTTP 500 in the pinned
+image; keep 4.1 open while that UI issue is investigated.
+
 Leave `development-gateway` **off during paper runs**. Use the
-[separate gateway check](#gateway-check-51) for setup. The regular
-profile has its own bridge and persistent
-volume. The optional `.secrets/omniroute.env` is not needed for paper work.
-Absence of this file does not prove absence of stored configuration or
-outbound requests. Never include credentials in Git, chat, traces or reports.
+[separate gateway check](#gateway-check-51) before configuring providers. The
+regular profile has its own bridge and persistent volume. The optional
+`.secrets/omniroute.env` is not needed for paper work. Absence of this file
+does not prove absence of stored configuration or outbound requests. Never
+include credentials in Git, chat, traces or reports.
+
+### Configure an approved OmniRoute provider (5.2; separate from paper runs)
+
+OmniRoute does not grant free quotas or create provider accounts. Review the
+pinned [free-tier catalog](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/docs/getting-started/FREE-TIERS-GUIDE.md)
+and [provider reference](https://github.com/cheaper-inference/OmniRoute/blob/v3.8.55/docs/reference/PROVIDER_REFERENCE.md).
+Free offers can require payment methods, identity checks, or send prompts to
+third parties; do not connect `tos: avoid`, discontinued, cookie/session, or
+unreviewed routes.
+
+OmniRoute 3.8.55 stores provider credentials in its local SQLite database.
+Its security guide says these values are plaintext if
+`STORAGE_ENCRYPTION_KEY` is unset. Initialize the local-only environment file
+before first start:
+
+```bash
+python3 scripts/init-omniroute-secrets.py
+stat -c '%a %n' .secrets .secrets/omniroute.env
+```
+
+The script creates unique `JWT_SECRET`, `API_KEY_SECRET`, a readable random
+12-character `INITIAL_PASSWORD`, and `STORAGE_ENCRYPTION_KEY`, enables API-key
+authentication, and does not print the values. It refuses to overwrite an
+existing file. Require mode `700` for `.secrets/` and `600` for
+`.secrets/omniroute.env`. Open that file locally to obtain the initial
+dashboard password; never paste it into chat. `INITIAL_PASSWORD` is a
+bootstrap value used only before a password has been saved. Changing it later
+does not reset an existing database password; after login, change it under
+**Settings → Security**. Do not delete the data volume to recover access.
+Back up the encryption key securely and separately from the SQLite volume:
+losing it makes stored provider credentials unrecoverable.
+
+Start only the `omniroute` service in a dedicated project, with the
+development-gateway profile, after confirming the approved providers and
+local key backup. Use the same Compose files as the 5.1 procedure, and verify
+the actual published listener is only `127.0.0.1:20128`. In the dashboard,
+connect one provider at a time under **Providers**. The owner signs into each
+provider account and enters the API key directly in the local dashboard. Do
+not send keys through chat, shell command arguments, reports, or Git.
+
+Before any real provider credential is entered, verify the pinned build's
+credential encryption behavior with a disposable test credential and confirm
+the stored SQLite value is encrypted, logs do not reveal it, and the worker
+image contains no provider configuration. Do not test by sending a prompt to
+a provider. Keep 5.2 open until those checks pass. Never use provider
+credentials for paper-worker or broker access.
 
 For shutdown of this whole **dedicated** preview project only, after
 checking its name, containers and ownership:

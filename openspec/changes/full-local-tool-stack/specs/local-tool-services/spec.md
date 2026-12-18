@@ -7,14 +7,21 @@ Defines how the local development and operations services are started and connec
 ## ADDED Requirements
 
 ### Requirement: Local tool services stay private
-The service stack SHALL keep administrative interfaces and service endpoints on loopback or on a private container network, with credentials kept in local secret files.
+The service stack SHALL keep administrative interfaces and service endpoints on loopback or on a private container network. Service secrets SHALL be read from local secret files. Provider credentials configured in OmniRoute SHALL be encrypted in its persistent local SQLite store using a `STORAGE_ENCRYPTION_KEY` kept in a local secret file.
 
 #### Scenario: Start the local service stack
 - **WHEN** the operator starts the documented service profiles on the WSL host
 - **THEN** browser interfaces bind only to loopback addresses
 - **AND** the database has no host-published port
 - **AND** the worker API is published only on loopback for documented local requests
-- **AND** the services read credentials from local secret files
+- **AND** service secrets are read from local secret files
+
+#### Scenario: Store model provider credentials
+- **WHEN** the operator connects a provider through the local OmniRoute dashboard
+- **THEN** OmniRoute encrypts the provider credential in its local SQLite store
+- **AND** the encryption key is supplied from an ignored local secret file
+- **AND** no provider credential is committed, logged, or included in the worker image
+- **AND** the operator preserves a protected backup of the encryption key
 
 ### Requirement: Workflow scheduling requires explicit enablement
 The workflow service SHALL provide one scheduler and SHALL start with all recurring schedules disabled.

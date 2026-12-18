@@ -29,12 +29,12 @@ its acceptance checks pass. Do not archive this change early.
 
 - [ ] 4.1 Deploy MLflow with a separate tracking database role and local persistent artifacts; verify one fictional replay experiment can be recorded and viewed without ledger-write privileges.
 - [ ] 4.2 Add a read-only Streamlit paper review using only curated views; verify it displays run balances, costs, and evidence provenance and cannot mutate ledger rows.
-- [ ] 4.3 Add Prometheus scraping for API health/metrics and provision Grafana with a local read-only dashboard; verify targets are healthy and the Grafana UI is loopback-only.
+- [x] 4.3 Add Prometheus scraping for API health/metrics and provision Grafana with a local read-only dashboard; verify targets are healthy and the Grafana UI is loopback-only.
 
 ## 5. Development model gateway
 
 - [ ] 5.1 Verify the [isolated gateway](../../../DEPLOYMENT.md#gateway-check-51) only. In one authorised session record container health, actual loopback mapping, WSL HTTP, native Windows HTTP/UI, scoped resource samples and evidence of no provider credentials or requests. Always confirm shutdown. Only if those checks pass, verify worker independence including isolated fictional PostgreSQL settlement and identical retry. Leave open for missing evidence.
-- [ ] 5.2 Document adding provider credentials through local secret files only; verify no credential values are committed, logged, or included in the worker image.
+- [ ] 5.2 Document local OmniRoute provider setup; encrypt credentials in its persistent SQLite store with a key from an ignored local secret file, then verify encrypted-at-rest storage, no credential values in Git/logs/worker image, and recovery-key handling.
 
 ## 6. Integrated local setup
 
