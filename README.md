@@ -8,13 +8,7 @@ agents, connect to a broker or place orders.
 
 ## Opening this project on another PC
 
-**On `wip/d2-d3-tools`:** start at the [Copilot instructions](DEPLOYMENT.md#start-here-on-wipd2-d3-tools).
-Read the [review and next task](docs/deployment-review.md). Run P0, then
-repair **P1 only** if requested. Do not start the entire stack. This
-branch contains a [development overlay](compose.tools.yaml), not an
-accepted historical replay engine. The `replay` profile is for tracking.
-
-**On `main`:** D1 is the
+**Start with [DEPLOYMENT.md](DEPLOYMENT.md).** On `main`, D1 is the
 implemented offline baseline: a one-shot Python worker and a private
 PostgreSQL/pgvector service in [Compose](compose.yaml). The current
 checkout is the authority for available files. Do not follow an old
@@ -28,8 +22,8 @@ Compare Node-RED with n8n, trace a coding request through optional OmniRoute,
 and select any tool to see its role. The [Windows one-pager](docs/windows-pc.html)
 is a smaller host view, not the complete architecture.
 
-**For verification only**, send the correct branch's full commit ID and
-choose one of these alternatives to the development task:
+**For GitHub Copilot or Codex on the target PC:**
+Send the full commit ID and choose **one** prompt:
 
 - [Verify D1](DEPLOYMENT.md#verify-d1) for an isolated ledger, restore and
   dated retrieval check on Ubuntu in WSL2 or native Linux.

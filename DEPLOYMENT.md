@@ -1,64 +1,4 @@
-# Deployment handoff: Copilot on WSL2 and Docker
-
-## Start here on wip/d2-d3-tools
-
-**Do not rebuild D1 or start all services.** This is the development preview,
-not `main`. The base brings up a private database. The overlay adds optional
-services, **not** historical replay, a trained model or an autonomous trader.
-Read the [review and ordered repairs](docs/deployment-review.md) for the
-evidence and the next small assignment. Use [the active OpenSpec checklist](openspec/changes/full-local-tool-stack/tasks.md)
-for completion status. A checked box is not a substitute for tests on this PC.
-
-### Copy this prompt into GitHub Copilot Agent mode
-
-Replace `EXPECTED_SHA` with the full **preview** commit ID supplied by PC A.
-
-> Read DEPLOYMENT.md and docs/deployment-review.md. Check that the starting
-> branch is wip/d2-d3-tools and HEAD is EXPECTED_SHA. Run P0, then implement
-> and test **P1 only** on a new local branch. Leave the existing deployments,
-> secrets and volumes intact. Do not start any other profile, timer, model
-> or feed. If blocked, say which step failed and stop. Do not commit, push,
-> merge or archive. Return the sanitised report as specified in P1.
-
-### P0: verify before editing
-
-In a **WSL Ubuntu terminal** in the repository root, run the
-[revision checks](#1-verify-the-release). Also check:
-
-```bash
-git branch --show-current
-git ls-files --error-unmatch compose.tools.yaml docs/deployment-review.md docs/local-service-api.md src/agentic_trading_lab/review_app.py node-red/flows.json
-docker context show
-docker version
-docker compose version
-docker compose ls -a
-free -h
-df -h .
-export D1_UID="$(id -u)" D1_GID="$(id -g)"
-docker compose -f compose.yaml config --services
-docker compose -f compose.yaml -f compose.tools.yaml --profile '*' config --quiet
-docker compose -f compose.yaml -f compose.tools.yaml --profile review config --services
-```
-
-Expect a clean matching revision, local approved engine, `db` alone by
-default and `db`, `api`, `streamlit` in the review model before repairs.
-`config` parses YAML; it does not start or verify services. Do not print
-expanded configuration. Run the [host checks](README.md#check-the-existing-python-worker).
-If this is the wrong branch, dirty, detached, low on resources, missing
-prerequisites or running a deployment that would be affected, **stop**.
-Do not reset, pull over edits, change Docker access, replace a running
-image, regenerate credentials, start another project blindly or remove
-volumes. Record the first blocker. Do not run D0/D1 deployment steps
-as part of P0.
-
-### P1: repair the read-only review screen
-
-Use [the exact P1 task and test](docs/deployment-review.md#p1--make-the-review-screen-start).
-This is OpenSpec task 4.2. Work only on that task. The later profile
-commands below are reference material, **not** P1 startup instructions.
-This prompt does not authorise a different task if P1 is blocked.
-
-## Base D1 reference
+# Deployment handoff: verify the existing D1 worker
 
 **Read this before using an older chat prompt.** D0 is the offline guide.
 D1 has been implemented and [archived](openspec/changes/archive/2026-12-18-complete-offline-worker/tasks.md).
@@ -72,7 +12,7 @@ by default. This is a fictional round trip, not a market replay or a prediction.
 | `e1532e7` | D0 guide, Milestone 1 CLI and SQLite exercise | Starting point, **not** the revision to redeploy |
 | `3b7ad3e`, `cda198f`, `d597e08` | OpenSpec, private Compose, seven ordered migrations, role-specific connections, run identity, concurrency handling and dated evidence | Source for D1. See [ledger](openspec/specs/paper-ledger/spec.md) and [retrieval](openspec/specs/dated-retrieval/spec.md) requirements. |
 | `ad55904` | D1 archive | Completion record on the original PC, not evidence of a successful install on a fresh clone |
-| `6b4f643` on `main` | Restores the missing [vault module](src/agentic_trading_lab/vault_index.py) and [offline tests](tests/test_vault_index.py) already present on the preview | No need to copy files or merge branches on the deployment PC. |
+| Current D1 correction | Restores the missing [vault module](src/agentic_trading_lab/vault_index.py) imported by the CLI, API and tests, and its [offline tests](tests/test_vault_index.py) | The CLI can start from `main` without borrowing files from a preview checkout. |
 
 **Two searches, different purposes.** `retrieve` uses approval, role, issuer,
 horizon, revision, settlement and strict time filters before ranking. D1
@@ -236,13 +176,16 @@ PC A: instructions + code  -->  reviewed Git revision  -->  PC B: D0 or D1
   `git diff --cached --name-only`. Publish only material cleared for the
   destination's visibility. Use an approved Git remote or a Git bundle. A local commit
   alone does not reach B. Send B the full output of `git rev-parse HEAD`.
-- **Owner on B:** run `git status --short --branch` first. Stop on any
-  edits, untracked files, local commits ahead of the upstream or unrelated
-  checkout. For this preview only, in a clean checkout use
-  `git fetch origin`, `git switch wip/d2-d3-tools`, then
-  `git pull --ff-only origin wip/d2-d3-tools`. Verify the full SHA before
-  starting P0. Do not pull this branch into `main`. If already working on
-  a different task, preserve it and use a fresh checkout instead.
+- **Owner on B:** use a fresh clone of that repository and check out the
+  supplied revision. For example, substitute the actual values in
+  `git clone --branch main APPROVED_URL_OR_BUNDLE agentic-trading-lab`, `cd agentic-trading-lab`,
+  `git switch --detach EXPECTED_SHA`. D0 and D1 verification do not edit
+  tracked files. Do not type secrets into URLs. If a
+  checkout already exists, preserve local work; use a new directory rather
+  than resetting it. For the D2/D3 preview, use the supplied
+  `wip/d2-d3-tools` revision; never pull preview work into `main`. A bundle
+  clone uses the file as its origin, not GitHub. Complete the transfer before
+  starting offline checks.
 - **Neither PC** needs a connection to the other during use. Do not copy
   chat history, API keys, `.env`, virtual environments, private journals,
   broker data, database volumes or experiment artifacts through Git. Return
@@ -570,6 +513,8 @@ intended service operation, not evidence that all profiles work. Follow
 the [review gates](docs/deployment-review.md) first. The examples use
 `agentic-d3` only for a separate, owner-approved deployment. Do not reuse
 its database for automated tests or overwrite a live worker image.
+The API and Node-RED workflow were verified on the current preview branch;
+other profiles remain unchecked in the OpenSpec task list.
 
 The `compose.tools.yaml` overlay is for local development on
 `wip/d2-d3-tools`; it is not part of the D1 deployment. It adds opt-in

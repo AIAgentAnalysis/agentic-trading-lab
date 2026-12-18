@@ -2,7 +2,7 @@ PC B -> PC A | Verification or implementation result (not a command file)
 Copy to REPORT-<short-sha>-<attempt>.txt. Fill only the copy. Never commit a completed report.
 Remove credentials, private paths, internal identifiers and licensed data before sharing.
 
-Mode (verify D0 / verify D1 / P0+P1 / other named task) / attempt / date:
+Mode (verify D0 / verify D1 / named development task) / attempt / date:
 Expected full base Git SHA:
 Actual full base Git SHA:
 OS / shell / Git version / browser:

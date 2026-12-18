@@ -1,6 +1,6 @@
 # Deployment review and Copilot work queue
 
-**18 December 2026 | Review through `a38f16b` on `wip/d2-d3-tools`**
+**18 December 2026 | Updated through P1–P3 checkpoint `a17f230`**
 
 **Verdict: keep WSL2 and Docker.** The offline ledger and dated retrieval
 follow the plan. The principal deviation is sequencing: dashboards and
@@ -8,11 +8,12 @@ tracking arrived before a replay engine. Keep them as an optional manual
 preview, not proof of D2, unattended D3 or live-data readiness. Do not
 replace PostgreSQL, switch schedulers or start a second implementation.
 
-**Copilot: do [P0](../DEPLOYMENT.md#p0-verify-before-editing), then
-[P1](#p1--make-the-review-screen-start) only.** The remaining items are
-separate assignments. Use the [existing tasks](../openspec/changes/full-local-tool-stack/tasks.md).
-Do not open a second OpenSpec change for the same tools or mark tasks done
-because a file exists. No need to install a specific AI model or CLI.
+P1–P3 implementation and verification are recorded in the WIP history.
+**Eight of 17** OpenSpec tasks are checked; P1's 4.2 acceptance remains open
+because run-specific evidence provenance is not linked in the curated views.
+Do not repeat the completed P1/P2/P3 work or create another implementation.
+Continue one task at a time using the
+[active OpenSpec checklist](../openspec/changes/full-local-tool-stack/tasks.md).
 
 ## What changed and how it compares with the plan
 
@@ -22,7 +23,7 @@ because a file exists. No need to install a specific AI model or CLI.
 | D1, `3b7ad3e`, `cda198f`, `d597e08`, archived `ad55904` | OpenSpec, [base Compose](../compose.yaml), pinned [worker build](../Dockerfile), seven [migrations](../src/agentic_trading_lab/migrations/), [ledger](../src/agentic_trading_lab/storage.py) and [integration tests](../tests/test_d1_postgres.py). Transactional event keys, concurrency, rollback, snapshot hash, roles and cutoff rules align with the plan. | The archive missed an imported module on `main`. That caused `run-example` to fail before argument parsing. Corrected separately on `main` at `6b4f643`; this preview already had it. Do not reimplement D1. |
 | D1 retrieval | [Dated evidence](../src/agentic_trading_lab/retrieval.py) first checks eligibility, revision, issuer, horizon, settlement and time. Full text and synthetic three-value vectors combine via reciprocal rank fusion. | Synthetic vectors prove plumbing, not natural-language quality. `search-vault` returns current text without historical cutoffs. Never mix it into replay. Text and vector version handling needs a mixed-version policy before real embeddings. |
 | Preview, `e074753`, merges `f825bb3` and `0e86e99` | [Vault indexing](../src/agentic_trading_lab/vault_index.py), [review UI](../src/agentic_trading_lab/review_app.py), [API tests](../tests/test_api.py), [vault tests](../tests/test_vault_index.py) and tool profiles. Base and preview share the same worker code. | The overlay is **not on main**. Indexing code exists; no checkout vault is mounted by default. The example in the image is not a live Obsidian integration. |
-| D3 preview, `a38f16b` | [Manual Node-RED flow](../node-red/flows.json), [settings](../node-red/settings.js), [monitoring](../monitoring/prometheus.yml), [profile definitions](../compose.tools.yaml) and [API guide](local-service-api.md). | Four of 17 active OpenSpec tasks were marked complete at review. These are task records, not a percentage of the trading system. The remaining UI, restart, manual retry, experiment and combined acceptance checks need evidence. |
+| D3 preview, `a17f230` | Streamlit launch repair, authenticated API contract and [manual Node-RED flow](../node-red/flows.json) with isolated data-volume seed and persistent retry context. | API and Node-RED run/retry/restart checks passed. Streamlit startup/render smoke check passed; 4.2 remains unchecked until run-specific evidence provenance exists. MLflow, monitoring, OmniRoute and integrated-stack acceptance remain open. |
 | D2 research | A macro CSV quality checker and pinned numerical libraries exist. The `replay` profile provides MLflow and API infrastructure. | No historical session iterator, eligible equity universe, price adapter, walk-forward forecasts or cost-adjusted comparison yet. The optional macro snapshot is neither equity history nor a release-time database. |
 | D3 automation / D4 forward paper | Node-RED remains the only planned scheduler. No recurring inject is configured. The [API](../src/agentic_trading_lab/api.py) settles a supplied fictional round trip synchronously. | Supplying both fills is accounting, not a prospective decision. No pause/resume execution state machine, feed freshness monitor, broker connection, model promotion or live paper book. Keep all disabled. |
 
@@ -43,25 +44,35 @@ because a file exists. No need to install a specific AI model or CLI.
 - **Reproduced before P1:** sending the resolved Streamlit command to
   the image's `agentic-lab` entrypoint exits 2 (`invalid choice: 'python'`).
   This is a command mismatch, not evidence that Docker or WSL needs reinstalling.
-- **Not verified here:** building the full pinned images, the exact
-  `pgvector/pgvector:1.0.0-pg17-bookworm` deployment, host restart,
-  Windows forwarding, native Obsidian, Node-RED, MLflow, Streamlit, Grafana
-  and gateway behaviour. The local test used a different pgvector build,
-  not evidence to change the pin. Repeat checks on PC B; leave tests
-  **BLOCKED** if prerequisites are unavailable. Do not downgrade silently.
+- **P1–P3 checkpoint:** the worker suite passed 22 tests with one optional
+  macro test skipped. P1's page/render check and P2's API acceptance passed.
+  Node-RED was tested in an isolated Compose project: manual run, same-input
+  retry (`200`, idempotent), status, safe restart, pause/resume and persisted
+  context. The test services were stopped and their volumes retained.
+- **Still unverified:** native Obsidian, MLflow experiment tracking,
+  Prometheus/Grafana runtime, OmniRoute startup/provider configuration,
+  Windows port forwarding and full integrated-stack acceptance. Leave those
+  tasks open until their target checks pass; do not infer them from Compose
+  configuration alone.
 
-## P1 — Make the review screen start
+## P1 — Review screen (implementation verified; acceptance remains open)
+
+The launch repair and focused smoke test are in `a17f230`. The rendered
+fictional run/retry check passed. The original task below is retained as its
+acceptance record, not as a request to create another branch or repeat the
+implementation. Keep OpenSpec 4.2 unchecked until evidence can be linked to
+individual runs without inventing provenance or granting ledger writes.
 
 **One job: OpenSpec 4.2.** Files: [compose.tools.yaml](../compose.tools.yaml),
 [review_app.py](../src/agentic_trading_lab/review_app.py) and focused checks
 for this path. No migrations, new stack, scheduler, provider or replay work.
 
-1. Pass P0. From the verified preview base, create a fresh branch with
-   `git switch -c fix/d3-review-startup`. If it already exists, stop and
-   confirm whether to resume. Do not reset anyone's edits.
-2. **Fix the launch contract.** The image entrypoint is `agentic-lab`.
-   The current Streamlit command appends `python -m streamlit ...` to that
-   CLI; `python` is not a CLI subcommand. Override the entrypoint **only**
+1. **Historical setup:** P0 was completed on the verified preview base.
+   The repair is now part of the canonical WIP line; do not create another
+   `fix/d3-review-startup` branch or reset anyone's edits.
+2. **Launch-contract finding:** the old image entrypoint was `agentic-lab`.
+   The old Streamlit command appended `python -m streamlit ...` to that
+   CLI; `python` is not a CLI subcommand. The repair overrides the entrypoint **only**
    for `streamlit` (for example `entrypoint: ["python", "-m", "streamlit"]`
    and a command starting with `run`). Keep the worker and API entrypoints.
    A file run by Streamlit is a script: replace the package-relative
@@ -129,23 +140,18 @@ python3 scripts/init-d1-secrets.py
    the exact `paper-run` command above: expect `idempotent_replay: true`,
    the same event keys and count 2. Confirm no extra rows or balances
    changed on refresh. A green health check alone is not a pass.
-7. **Stop and return.** In the same shell stop only the services started
-   here with `"${review[@]}" stop streamlit db`. Preserve volumes. If
-   the browser or database tests cannot run, state exactly what remains
-   unverified. Only tick 4.2 when the entire scenario is evidenced; if
-   run-specific evidence links are required but unavailable leave it open.
-   Record the starting SHA, diff summary, versions, results and blockers in
-   a copy of [the form](../handoff/REPORT.template.txt) at
-   `handoff/REPORT-<short-sha>-<attempt>.txt`. Keep changes on the local
-   repair branch. The owner reviews them and returns the sanitised report.
-   **Stop here. Do not continue into P2 without a new instruction.**
+7. **Completion record:** P1 launch repair and focused smoke test passed on
+   `a17f230`. Keep 4.2 open until run-specific evidence can be linked without
+   inventing provenance. P2 and P3 have since been completed in the WIP line;
+   see the table below. Do not rerun this historical recipe or create a
+   separate repair branch.
 
-## Subsequent assignments, one at a time
+## Remaining assignments, one at a time
 
 | Order / OpenSpec | Concrete gap | Acceptance evidence on PC B |
 | --- | --- | --- |
-| P2 / 2.3, 3.1 | The CLI and API examples previously reused the same economic key with different run IDs. Use the separate API book in [the corrected example](local-service-api.md). Check the API's own loopback port, not `worker:8000`. | New request 201, identical retry 200, durable GET 200, two events, changed inputs 409, unauthenticated request 401. Same ID after restart. No credentials in output. |
-| P3 / 3.2–3.3 | Manual Node-RED `Date.now()` creates a new run and book every click. Checking latest status is not retrying. The flow is currently mounted read/write from Git; the editor can change tracked files. Its settings read owner-only secret files. | Seed an editable working flow into dedicated data storage, not the tracked source. Verify the container user can read only the required secrets without making them public. Test a deliberate identical retry independently of “new example”. Restart with no automatic runs, unchanged Git checkout and a recoverable run ID. Do not assume safe mode from an environment variable alone. |
+| P2 / 2.3, 3.1 — complete | The corrected API example uses a separate fictional book and checks conflict and authentication responses. | Verified loopback API: create 201, identical retry 200, status 200, changed inputs 409, missing authentication 401; durable state after API restart. |
+| P3 / 3.2–3.3 — complete | Node-RED seeds an editable flow into its volume, runs only manually in safe mode and persists retry context. | Verified manual run/status/retry, two ledger events, safe restart without an automatic run, unchanged tracked flow and pause/resume. |
 | P4 / 1.2–1.3 | No explicit host-note bind is supplied. `index-vault` on the packaged example does not index the Windows desktop. Current vault updates replace the current revision. | Use a separate opt-in, read-only mount of a small approved **fictional subfolder** only. Verify two imports, no source changes, correct source IDs, changed revisions and removed files. Document the empty-folder behaviour. Do not expose the whole vault or use this search as dated evidence. |
 | P5 / 4.1 | The MLflow service is tracking infrastructure only. The one-shot worker has no configured tracking destination. | Verify an explicit internal tracking URI, a single fictional experiment, parameters, metrics, saved artifact, persistence after restart, and no ledger-write access. Do not use the gateway. |
 | P6 / 4.3 | Grafana currently uses only the internal network; verify the published loopback UI is actually reachable on the target. `/metrics` shares the API listener, not a dedicated private-only port. | Verify Windows loopback access, authenticated Grafana, scrape target `api:8000`, `up=1`, and a request-rate change after a manual request. Reconcile the metrics exposure with the design. The panels are not forecasts, P&L or feed-freshness checks. |
