@@ -1,0 +1,14 @@
+# Task 5.1 only. Use last, after compose.yaml and compose.tools.yaml.
+services:
+  omniroute:
+    env_file: !reset []
+    restart: "no"
+    volumes: !override
+      - type: tmpfs
+        target: /app/data
+        tmpfs:
+          size: 67108864
+
+networks:
+  omniroute_private:
+    internal: true

@@ -1,4 +1,162 @@
-# Deployment handoff: verify the existing D1 worker
+# Deployment handoff: gateway first, paper trading independent
+
+## Start here on the preview
+
+**Next task: 5.1 only.** This supersedes the older P1 and Obsidian-first
+prompts. Use `wip/d2-d3-tools`, not `main`. Keep `main` as the D1 baseline.
+The old fix commit `a17f230` is already included at `b499874`. Do not
+recreate its branch, switch worktrees or merge the preview into `main`.
+
+**Copy into GitHub Copilot Agent mode.** Replace `EXPECTED_SHA` with the
+full preview revision supplied by the owner. No other chat history needed.
+
+> Verify clean `wip/d2-d3-tools` at EXPECTED_SHA. Follow only “Gateway
+> check 5.1” below: check OmniRoute with no providers, stop it, review
+> account needs without signing in, then prove the worker works without it.
+> No setup changes, no other profiles, no live data. Return a short local
+> report and stop. If blocked, report the failed step; do not improvise.
+
+**Why this order?** We are checking the development tools first, not
+putting AI in charge of trading. See the [workflow diagram](docs/lab-explorer.html#workflow).
+
+```text
+Setup order:   check gateway -> review account needs -> prove independence
+Coding later:  compatible client <-> OmniRoute <-> one approved model API
+Paper run:     manual Node-RED -> FastAPI -> Python -> PostgreSQL -> Streamlit
+```
+
+Starting the gateway is not a model call. A person's Google login is not
+an API key. Node-RED coordinates the manual run; it does not connect
+every account. The [workflow tests](docs/local-service-api.md#node-red-manual-flow)
+already cover manual run, status and retry. No timer or model is required.
+
+### Gateway check 5.1
+
+Use Bash in the existing WSL2 preview checkout. Work one block at a time.
+No installs, downloads, credential changes, edits to tracked files or
+existing services. Never start a whole profile with an unqualified `up`.
+Use [the local report form](handoff/REPORT.template.txt), not screenshots of
+account details. If access is denied, stop; do not change host permissions.
+
+**1. Preflight.** Confirm the branch, full SHA and clean working tree before
+continuing. Docker must be the intended local engine. Check the name is new,
+the pinned image is cached, and port 20128 is free on WSL **and Windows**.
+If another gateway is active or the port is unavailable, leave it alone.
+
+```bash
+git status --short --branch
+git rev-parse --verify HEAD
+docker context show
+docker version
+docker compose version
+docker compose ls -a
+docker ps --format '{{.Image}} {{.Ports}}'
+ss -ltn 'sport = :20128'
+```
+
+Use Compose 2.24.4+ with `!override` support. Use this **same shell**
+through shutdown. The [test override](compose.gateway-check.yaml) removes
+the optional provider file, replaces persisted app data with temporary
+memory, disables restart and makes the gateway-only network internal.
+Do not omit it. `--env-file /dev/null` skips the checkout's default `.env`.
+
+```bash
+CHECK="gateway-check-$(date -u +%Y%m%d%H%M%S)"
+echo "$CHECK"
+docker ps -a --filter "label=com.docker.compose.project=$CHECK" --format '{{.Names}}'
+gateway=(docker compose --env-file /dev/null -p "$CHECK" -f compose.yaml -f compose.tools.yaml -f compose.gateway-check.yaml --profile development-gateway)
+"${gateway[@]}" config --quiet
+"${gateway[@]}" config --images omniroute
+docker image inspect cheaperinference/omniroute:3.8.55 --format '{{.Id}}'
+```
+
+Require no existing test container, valid configuration and the matching
+local image. If missing, return **BLOCKED** and name the prerequisite.
+Do not use the normal gateway volume, load account files or display
+expanded config, container environments, authentication screens or raw logs.
+
+**2. Check the gateway, then stop it.** Start only `omniroute`. A health
+check alone is insufficient: verify the Windows browser opens the local UI
+at `http://127.0.0.1:20128` without adding accounts. If that is not possible,
+report the actual result. Do not loosen network isolation. Verify that
+no upstream provider was requested using approved local observation; if
+that cannot be observed, record it as unverified. A blocked network alone
+does not prove the application made no attempts.
+
+```bash
+"${gateway[@]}" up --no-deps --no-build --pull never --wait --wait-timeout 90 -d omniroute
+"${gateway[@]}" ps
+"${gateway[@]}" port omniroute 20128
+```
+
+Expect only the test gateway, bound to `127.0.0.1:20128`. No database,
+editor, worker or model connection in this project. Do not click a login,
+connect a provider or send a prompt. If startup or a check fails, still
+stop only the new test gateway before reporting the failure.
+
+```bash
+"${gateway[@]}" stop omniroute
+"${gateway[@]}" ps --status running --services
+```
+
+The last command must list no running services. Never remove volumes.
+
+**3. Check accounts, not credentials.** Use the matrix below. Record only
+`not required`, `available`, `unknown` or `needs approval` per service.
+No personal email, login, browser session, token, API key or password in
+the repository, chat, gateway test or report.
+
+**4. Prove independence.** With the gateway stopped, use an existing,
+approved worker image from the matching build. Do not rebuild a shared tag.
+This command runs only the fictional in-memory exercise without a network,
+secrets, mounted files or access to the working ledger.
+
+```bash
+docker image inspect agentic-trading-lab-worker:d1 --format '{{.Id}}'
+docker run --rm --pull=never --network none --read-only --tmpfs /tmp \
+  agentic-trading-lab-worker:d1 run-example
+```
+
+Expect `sqlite-test-only`, `SETTLED`, INR 99,996, two events after retry
+and no live orders. This is a worker smoke test, **not** a PostgreSQL
+deployment test. For full acceptance, also require a recorded successful
+`paper-run` and identical retry on a separate PostgreSQL test project with
+the gateway stopped. If that evidence is missing, request a separate
+[isolated D1 check](#isolated-d1-verification) and leave 5.1 open. Never
+use an existing deployment or its credentials to fill this gap.
+
+**5. Stop here.** Complete a copy of [the form](handoff/REPORT.template.txt)
+as `handoff/REPORT-<short-sha>-<attempt>.txt`. Return only: revision, local
+gateway result, provider observation, account status, independent worker
+results and first blocker. Use **BLOCKED** for missing evidence and **FAIL**
+for a wrong result. Do not commit, push or start task 5.2 automatically.
+
+### Account map
+
+One owner-controlled project Google identity can reduce sign-in work **only
+where the service offers Google sign-in and policy permits it**. This is not
+shared authentication across Docker. The owner signs in personally, with
+MFA, in the approved app. Use separate service credentials and keep the
+recovery method private. The assistant never needs the mailbox or password.
+
+| Tool | Sign-in or access needed | What to do for this check |
+| --- | --- | --- |
+| OmniRoute `:20128` | Local gateway setup is separate from any upstream model account | No provider login. Do not reuse an existing account store. |
+| VS Code / GitHub Copilot | Entitled GitHub account via the native client | Keep the approved sign-in. Do not force Copilot through OmniRoute. |
+| Google / OpenAI / Anthropic APIs | Provider-specific project, permitted API access, budget and model entitlement | Inventory only. Google sign-in, a chat plan and API credits are different things. |
+| Node-RED `:1880` / Grafana `:3000` | Separate local operator accounts | Not Google sign-in. No changes or new users. |
+| FastAPI `:8000` / PostgreSQL | Local bearer token / distinct database roles | Service-to-service access only; never reuse a personal password. |
+| Streamlit `:8501`, MLflow `:5000`, Prometheus | Local services; no Google sign-in configured in this preview | Keep private. A loopback mapping is not authentication. |
+| Obsidian / OpenSpec | Local Markdown needs no cloud account | No sync, plugins or unrestricted vault mounts. |
+| Broker or market-data vendor | Separate identity, rights and read-only entitlement | Not part of this check. No account creation or connection. |
+
+**Next, only on separate instructions:** 5.2 documents the approved account
+and secret boundaries without provisioning a provider. Then 1.3 (Obsidian),
+4.1–4.3 (tracking, evidence links, monitoring) and 6.1–6.3 (integration).
+Keep the [task list](openspec/changes/full-local-tool-stack/tasks.md) open
+until each result is evidenced. D2 replay remains a separate proposal.
+
+## Existing D1 worker
 
 **Read this before using an older chat prompt.** D0 is the offline guide.
 D1 has been implemented and [archived](openspec/changes/archive/2026-12-18-complete-offline-worker/tasks.md).
@@ -176,16 +334,13 @@ PC A: instructions + code  -->  reviewed Git revision  -->  PC B: D0 or D1
   `git diff --cached --name-only`. Publish only material cleared for the
   destination's visibility. Use an approved Git remote or a Git bundle. A local commit
   alone does not reach B. Send B the full output of `git rev-parse HEAD`.
-- **Owner on B:** use a fresh clone of that repository and check out the
-  supplied revision. For example, substitute the actual values in
-  `git clone --branch main APPROVED_URL_OR_BUNDLE agentic-trading-lab`, `cd agentic-trading-lab`,
-  `git switch --detach EXPECTED_SHA`. D0 and D1 verification do not edit
-  tracked files. Do not type secrets into URLs. If a
-  checkout already exists, preserve local work; use a new directory rather
-  than resetting it. For the D2/D3 preview, use the supplied
-  `wip/d2-d3-tools` revision; never pull preview work into `main`. A bundle
-  clone uses the file as its origin, not GitHub. Complete the transfer before
-  starting offline checks.
+- **Owner on B:** reuse the clean preview checkout. Check `git status -sb`
+  and `git remote` first. Verify the GitHub remote locally; on this PC it
+  was named `github`, not `origin`. Only if already on `wip/d2-d3-tools`
+  with no local edits or unique commits, run
+  `git pull --ff-only github wip/d2-d3-tools` using the confirmed remote.
+  Compare `git rev-parse HEAD` to the supplied SHA. Do not reset, pull into
+  `main` or delete local worktrees. An old local fix branch can remain.
 - **Neither PC** needs a connection to the other during use. Do not copy
   chat history, API keys, `.env`, virtual environments, private journals,
   broker data, database volumes or experiment artifacts through Git. Return
@@ -589,7 +744,9 @@ defines a read-only dashboard. Prometheus targets `api:8000/metrics`; that
 same API also has a loopback mapping. A successful scrape is not a ledger
 or forecast check.
 
-Leave `development-gateway` **off**. It has its own bridge and persistent
+Leave `development-gateway` **off during paper runs**. Use the
+[separate gateway check](#gateway-check-51) for setup. The regular
+profile has its own bridge and persistent
 volume. The optional `.secrets/omniroute.env` is not needed for paper work.
 Absence of this file does not prove absence of stored configuration or
 outbound requests. Never include credentials in Git, chat, traces or reports.

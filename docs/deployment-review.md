@@ -1,6 +1,11 @@
 # Deployment review and Copilot work queue
 
-**18 December 2026 | Updated through P1–P3 checkpoint `a17f230`**
+**18 December 2026 | Evidence through P1–P3 checkpoint `a17f230`**
+
+**Next: [gateway check 5.1](../DEPLOYMENT.md#gateway-check-51) only.**
+The owner has moved this isolated development check ahead of Obsidian.
+The gateway does not trigger Node-RED. Keep accounts disconnected and verify
+that the fictional worker can run after the gateway stops.
 
 **Verdict: keep WSL2 and Docker.** The offline ledger and dated retrieval
 follow the plan. The principal deviation is sequencing: dashboards and
@@ -150,12 +155,13 @@ python3 scripts/init-d1-secrets.py
 
 | Order / OpenSpec | Concrete gap | Acceptance evidence on PC B |
 | --- | --- | --- |
+| First / 5.1, then 5.2 separately | The regular gateway can read a provider file and saved configuration. | Use the [test-only overlay](../compose.gateway-check.yaml), verify no provider requests and stop the test gateway. Prove independent worker operation. For 5.2 review account and secret handling without connecting a provider. |
 | P2 / 2.3, 3.1 — complete | The corrected API example uses a separate fictional book and checks conflict and authentication responses. | Verified loopback API: create 201, identical retry 200, status 200, changed inputs 409, missing authentication 401; durable state after API restart. |
 | P3 / 3.2–3.3 — complete | Node-RED seeds an editable flow into its volume, runs only manually in safe mode and persists retry context. | Verified manual run/status/retry, two ledger events, safe restart without an automatic run, unchanged tracked flow and pause/resume. |
 | P4 / 1.2–1.3 | No explicit host-note bind is supplied. `index-vault` on the packaged example does not index the Windows desktop. Current vault updates replace the current revision. | Use a separate opt-in, read-only mount of a small approved **fictional subfolder** only. Verify two imports, no source changes, correct source IDs, changed revisions and removed files. Document the empty-folder behaviour. Do not expose the whole vault or use this search as dated evidence. |
 | P5 / 4.1 | The MLflow service is tracking infrastructure only. The one-shot worker has no configured tracking destination. | Verify an explicit internal tracking URI, a single fictional experiment, parameters, metrics, saved artifact, persistence after restart, and no ledger-write access. Do not use the gateway. |
 | P6 / 4.3 | Grafana currently uses only the internal network; verify the published loopback UI is actually reachable on the target. `/metrics` shares the API listener, not a dedicated private-only port. | Verify Windows loopback access, authenticated Grafana, scrape target `api:8000`, `up=1`, and a request-rate change after a manual request. Reconcile the metrics exposure with the design. The panels are not forecasts, P&L or feed-freshness checks. |
-| P7 / 5.1–5.2, 6.1–6.3 | OmniRoute is optional and the full stack can exceed the original WSL memory budget. | Keep the gateway off unless separately authorised. Record the independent paper run with it stopped. Record actual image IDs, profile resource peaks, restarts, retained volumes, unresolved tasks and OpenSpec validation. Leave untested items unchecked. |
+| P7 / 6.1–6.3 | The full stack can exceed the original WSL memory budget. | Keep the gateway off for the paper workflow. Record actual image IDs, profile resource peaks, restarts, retained volumes, unresolved tasks and OpenSpec validation. Leave untested items unchecked. |
 
 The [design](../openspec/changes/full-local-tool-stack/design.md) recorded
 7.5 GiB at planning time, not a permanent host specification. The seven

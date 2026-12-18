@@ -37,6 +37,9 @@ Test services stopped / resources retained:
 
 Preview only (record NOT RUN when out of scope):
 OpenSpec task ID / proof for each box changed:
+5.1: Local UI / provider requests observed or unverified / gateway stopped:
+Account needs (status only; no identifiers or secrets):
+Independent worker: offline smoke / isolated PostgreSQL run and retry:
 Resolved process / actual Windows URL checked / screen contents or error:
 Smoke run ID / snapshot / balances and event count before and after refresh:
 Manual workflow only / other profiles left off / existing deployment untouched:

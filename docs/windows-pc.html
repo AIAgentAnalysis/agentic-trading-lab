@@ -102,7 +102,7 @@
     </nav>
   </div>
   <h1>What runs on my Windows PC?</h1>
-  <p>The goal is a <strong>private paper-trading app</strong>. Codex helps set it up; it does not run the trading day. See the <a href="lab-explorer.html#connections">complete tool diagram</a> for AI accounts, workflows and agent connections.</p>
+  <p><strong>First: <a href="../DEPLOYMENT.md#gateway-check-51">check OmniRoute locally</a> without providers, then stop it.</strong> The paper run below works independently. See <a href="lab-explorer.html#workflow">setup order, accounts and workflow</a>.</p>
 </header>
 <main>
   <div class="milestones">
@@ -120,7 +120,7 @@
       <h2 id="pc-title"><svg class="windows" viewBox="0 0 18 18" aria-hidden="true"><path d="M0 0h8v8H0zm10 0h8v8h-8zM0 10h8v8H0zm10 0h8v8h-8z"/></svg>Windows PC &middot; future layout</h2>
       <span class="label">Planned &middot; no services started here</span>
     </div>
-    <p class="startup"><b>Start services in this order:</b> database (05) &rarr; one Python worker (02&ndash;04) &rarr; dashboard (06) &rarr; scheduler (01), with its timer off until checks pass.</p>
+    <p class="startup"><b>Separate paper setup:</b> database (05) &rarr; API and Python (02&ndash;04) &rarr; manual Node-RED controls (01). Streamlit (06) reads the database separately. No timer or AI credits required.</p>
     <div class="browser">
       <b>&darr; Browser: controls on port 1880</b>
       <span>Local access only (127.0.0.1) &middot; no connection to the development PC</span>
@@ -132,8 +132,8 @@
         <span class="hint">Select a step for a fictional example</span>
       </div>
       <ol aria-label="Proposed paper run">
-        <li><button type="button" class="step" aria-pressed="true" data-example="On a trading day, the timer requests run 21. A retry uses the same ID. Closing Codex does not stop this workflow; putting the host to sleep can.">
-          <span>01 &middot; Node-RED</span><b>Start one run</b><small>One timer calls FastAPI. n8n can replace Node-RED, not run alongside it.</small>
+        <li><button type="button" class="step" aria-pressed="true" data-example="In the preview, a person presses a button in Node-RED. An identical retry uses the same ID. This example illustrates future forecast steps, not a running forecast.">
+          <span>01 &middot; Node-RED</span><b>Start one run</b><small>A manual button calls FastAPI. No active timer or gateway call.</small>
         </button></li>
         <li><button type="button" class="step" aria-pressed="false" data-example="At 09:00 IST, all required prices have arrived. Python freezes the snapshot. If a required price arrived at 09:10 instead, the worker would block new entries.">
           <span>02 &middot; FastAPI + Python</span><b>Check inputs</b><small>Read permitted files or quotes. Reject stale inputs. Freeze a dated snapshot.</small>

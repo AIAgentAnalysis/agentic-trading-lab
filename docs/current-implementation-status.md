@@ -116,9 +116,9 @@ do not mark a task done from configuration alone.
 ## Git and worktree context
 
 The WIP commit `b499874` is a merge commit containing both the verified P1–P3
-checkpoint `a17f230` and GitHub `main` at `6b4f643`. The old
-`fix/d3-review-startup` branch points to `a17f230`, which is already an
-ancestor of WIP; it is a historical/reference branch, not unmerged work.
+checkpoint `a17f230` and GitHub `main` at `6b4f643`. The original
+`fix/d3-review-startup` label referred to `a17f230`. The commit remains
+in the preview history after retiring the remote label.
 
 The local Git remotes have nonstandard names: `github` points to GitHub, while
 `origin` points to a local Windows checkout. Do not assume `origin/main` is
@@ -128,7 +128,8 @@ worktree was clean and checked out on the fix branch. Git branch names remain
 after merges unless explicitly deleted; their continued presence does not
 mean they contain uncommitted changes.
 
-No branch deletion or cleanup is requested by this handoff.
+Maintain `main` and `wip/d2-d3-tools` on GitHub. No change to a deployment
+PC's local branches or worktrees is required.
 
 ## Runtime deployment status and limits of observation
 
@@ -151,9 +152,10 @@ complete tool stack was deployed to a hosted cloud runtime.
    before acting. Continue on `wip/d2-d3-tools`; do not infer that a local
    branch is unpublished or that a GitHub code push means a service is
    running.
-3. Continue one unchecked acceptance item at a time, beginning with 1.3
-   unless the owner reprioritizes. Do not redo checked work without a
-   concrete failing check.
+3. **Owner priority update:** start with [5.1](../DEPLOYMENT.md#gateway-check-51)
+   before 5.2 and 1.3. Verify OmniRoute without providers and the worker
+   with it stopped. This changes the order of checks, not their completion
+   status. Do not repeat P1–P3 or assume hosted access.
 4. Preserve all existing instructions and evidence. Do not delete branches,
    alter secrets, start all profiles, or connect external providers as part
    of routine continuation.

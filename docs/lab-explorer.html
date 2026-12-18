@@ -315,6 +315,15 @@
   #workflow .receipt .badge {letter-spacing:.04em}
   #workflow .path {font-size:.88rem}
   #workflow h2:focus {outline-offset:5px}
+  .entry-route {display:grid; grid-template-columns:11rem 1fr; align-items:center; gap:8px 18px}
+  .entry-route p {color:var(--ink)}
+  .entry-route small {display:block; color:var(--muted); margin-top:3px}
+  .entry-route .chip {width:100%; justify-content:center}
+  #account-title {scroll-margin-top:12px}
+  @media(max-width:760px) {
+    .entry-route {grid-template-columns:1fr}
+    .entry-route .chip {width:fit-content}
+  }
   @media screen and (max-width:1600px) {
     .nav .mark {display:none}
   }
@@ -474,24 +483,33 @@
   <section id="start" aria-labelledby="start-title">
     <div class="heading">
       <div>
-        <div class="eyebrow">00 / Recommended design &middot; Indian cash equities</div>
-        <h1 id="start-title">From market history to the next trading day</h1>
-        <p>Replay the past one session at a time. Then try the same rules on new observations with virtual rupees. Start daily, not tick by tick.</p>
+        <div class="eyebrow">00 / WSL2 + Docker &middot; Indian cash equities</div>
+        <h1 id="start-title">Check OmniRoute first. Run the paper lab without it.</h1>
+        <p>OmniRoute can send an AI question to a model. Node-RED starts a paper run. A model outage or an exhausted AI budget need not stop the fictional exercise.</p>
       </div>
       <button class="btn" id="picked-tools">See our tool picks &rarr;</button>
     </div>
     <div class="stack">
+      <div class="card stack">
+        <div class="bar"><h2>Where do I start?</h2><a class="btn" href="#workflow">Open the workflow &amp; account guide &rarr;</a></div>
+        <div class="entry-route">
+          <span class="chip amber">First check &middot; 5.1</span>
+          <p>Local OmniRoute &rarr; verify an empty setup &rarr; stop the gateway<small>Next on the Windows PC. No provider sign-in or AI credits. This page does not start anything.</small></p>
+          <span class="chip purple">AI help &middot; optional</span>
+          <p>Compatible coding client &harr; OmniRoute &harr; one approved model API<small>Only after separate approval. GitHub Copilot can keep using its own native sign-in instead.</small></p>
+          <span class="chip">Paper run &middot; tested</span>
+          <p>Manual Node-RED button &rarr; FastAPI &rarr; Python &rarr; PostgreSQL &rarr; read-only dashboard<small>Manual tests used fictional fills. No model, broker or automatic timer. Start the database and API before pressing the button.</small></p>
+        </div>
+        <div class="bar"><a href="../DEPLOYMENT.md#gateway-check-51">Copilot: gateway check 5.1 &rarr;</a><a href="#connections">Compare AI access routes &rarr;</a><a href="#workspace">See the Windows setup &rarr;</a></div>
+      </div>
       <div class="bar">
         <div class="options" id="clocks" role="group" aria-label="Choose a market clock"></div>
         <span class="chip grey">Offline design demo &middot; no feed, training or orders</span>
       </div>
       <div class="bar">
-        <a class="btn" href="#workflow">What works today? &rarr;</a>
-        <a href="#connections">All tool connections &rarr;</a>
         <a href="windows-pc.html">Windows PC in one page &rarr;</a>
         <a href="#map" data-view="architecture">Workflow and agents &rarr;</a>
         <a href="#tools">Which tool, where and when? &rarr;</a>
-        <a href="#workspace">Deploy on Windows or Linux &rarr;</a>
         <a href="../DEPLOYMENT.md">Other PC: read the handoff (Markdown) &rarr;</a>
       </div>
       <div class="card dark stack">
@@ -570,23 +588,24 @@
     <div class="heading">
       <div>
         <div class="eyebrow">WSL2 + Docker &middot; preview status</div>
-        <h1 id="workflow-title">What works today?</h1>
-        <p>In tests, a manual trade settled once even after a retry. The lab cannot yet predict tomorrow’s opening price or run unattended.</p>
+        <h1 id="workflow-title">OmniRoute first for setup, Node-RED first for a run</h1>
+        <p>The top row is a checklist, not a wire between services. A paper trade never travels through the development gateway. No accounts are connected by this guide.</p>
       </div>
       <a class="btn" id="save-workflow" download="trading-lab-workflow.svg">Save diagram (SVG) &darr;</a>
     </div>
     <div class="stack">
       <div class="bar net-links no-print" id="workflow-jumps">
-        <button type="button" data-jump="manual-title">1. Trace one trade</button>
-        <button type="button" data-jump="progress-title">2. See all 17 checks</button>
-        <button type="button" data-jump="branches-title">3. Understand the branches</button>
-        <button type="button" data-jump="next-title">4. What to do next</button>
+        <button type="button" data-jump="account-title">1. Who signs in?</button>
+        <button type="button" data-jump="manual-title">2. Trace a trade</button>
+        <button type="button" data-jump="progress-title">3. See all 17 checks</button>
+        <button type="button" data-jump="branches-title">4. Two branches</button>
+        <button type="button" data-jump="next-title">5. Next steps</button>
       </div>
       <p class="small pan-note">Swipe across the diagram or use the numbered sections for a text walkthrough.</p>
       <div class="workflow-frame" role="region" tabindex="0" aria-label="Scrollable workflow and branch diagram">
-        <svg id="workflow-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 846" width="1200" height="846" role="img" aria-labelledby="wf-title wf-desc">
-          <title id="wf-title">Agentic Trading Lab: verified manual workflow, remaining work and Git branches</title>
-          <desc id="wf-desc">18 December 2026 snapshot. Eight of seventeen tool checks passed. In an isolated test, Node-RED sent a manual request to FastAPI. Python settled the fictional trade in PostgreSQL. Streamlit can display it, but the notes are not linked to individual runs. Historical replay and unattended trading are not ready. The tools preview includes main and the fixes.</desc>
+        <svg id="workflow-chart" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1032" width="1200" height="1032" role="img" aria-labelledby="wf-title wf-desc">
+          <title id="wf-title">Agentic Trading Lab: gateway setup and the independent paper workflow</title>
+          <desc id="wf-desc">First verify OmniRoute without accounts, stop it and check account requirements. The paper run is independent: manual Node-RED to FastAPI, Python and PostgreSQL. Streamlit displays results without per-run note links. Eight of seventeen tool checks passed; replay and forecasting are missing. Keep main and the tools preview.</desc>
           <style>
             #workflow-chart text {font-family:"Liberation Sans",Arial,sans-serif;fill:#294354;font-size:16px}
             #workflow-chart .wf-head {font-size:27px;font-weight:bold;fill:white}
@@ -608,7 +627,7 @@
           <defs>
             <marker id="wf-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#446579"/></marker>
           </defs>
-          <rect width="1200" height="846" fill="#ffffff"/>
+          <rect width="1200" height="1032" fill="#ffffff"/>
           <rect width="1200" height="86" fill="#10283d"/>
           <text x="24" y="36" class="wf-head">Agentic Trading Lab  /  Workflow and readiness</text>
           <text x="24" y="64" class="wf-sub">18 Dec 2026   ·   Evidence through 40dcd89   ·   Isolated tests, not live container status</text>
@@ -622,7 +641,35 @@
             <path d="M670 0h35" class="wf-line"/><text x="715" y="6">Tested handoff</text>
             <path d="M880 0h35" class="wf-line wf-dash"/><text x="925" y="6">Planned connection</text>
           </g>
-          <text x="24" y="154" class="wf-section">1   Manual paper run</text>
+          <rect x="0" y="128" width="1200" height="186" fill="#f2f0fb"/>
+          <text x="24" y="156" class="wf-section">A   Setup order   /   next on the Windows PC</text>
+          <text x="1176" y="156" text-anchor="end">No sign-in, purchase or model call for this test.</text>
+          <g transform="translate(0 170)">
+            <g class="wf-part" transform="translate(24 0)">
+              <rect width="364" height="100" rx="11"/>
+              <text class="wf-key" x="15" y="23">1   NEXT CHECK   /   5.1</text>
+              <text class="wf-name" x="15" y="49">Verify OmniRoute locally</text>
+              <text x="15" y="72">Empty setup on 127.0.0.1:20128.</text>
+              <text x="15" y="91">No providers. Stop after the check.</text>
+            </g>
+            <g class="wf-off" transform="translate(418 0)">
+              <rect width="364" height="100" rx="11"/>
+              <text class="wf-key" x="15" y="23">2   OWNER REVIEW   /   NO SIGN-IN</text>
+              <text class="wf-name" x="15" y="49">Check account requirements</text>
+              <text x="15" y="72">Google sign-in works only where offered.</text>
+              <text x="15" y="91">It does not grant API access or credits.</text>
+            </g>
+            <g class="wf-part" transform="translate(812 0)">
+              <rect width="364" height="100" rx="11"/>
+              <text class="wf-key" x="15" y="23">3   PROVE INDEPENDENCE</text>
+              <text class="wf-name" x="15" y="49">Test the worker with AI off</text>
+              <text x="15" y="72">Run the fictional example without a model.</text>
+              <text x="15" y="91">Confirm the database retry separately.</text>
+            </g>
+          </g>
+          <text x="600" y="297" text-anchor="middle" style="font-weight:bold;fill:#513983">Optional AI route later:  compatible coding client  ↔  OmniRoute  ↔  approved provider API.  No link to the ledger.</text>
+          <g transform="translate(0 186)">
+          <text x="24" y="154" class="wf-section">B   Manual paper run   /   independent of A</text>
           <text x="1176" y="154" text-anchor="end">Fictional buy and sell prices supplied up front. No broker calls.</text>
           <g transform="translate(0 170)">
             <g class="wf-yes" transform="translate(24 0)">
@@ -663,12 +710,12 @@
             <text x="482" y="156" text-anchor="middle">Status via FastAPI: retry the same ID and inputs → same result, still two events.</text>
           </g>
           <rect x="0" y="345" width="1200" height="181" fill="#f1f5f8"/>
-          <text x="24" y="374" class="wf-section">2   Supporting tools</text>
+          <text x="24" y="374" class="wf-section">C   Supporting tools</text>
           <text x="1176" y="374" text-anchor="end">Separate checks, not a chain. These tools do not place trades.</text>
           <g transform="translate(0 392)">
             <g class="wf-part" transform="translate(24 0)">
               <rect width="208" height="114" rx="11"/>
-              <text class="wf-key" x="14" y="24">NEXT   /   1.3</text>
+              <text class="wf-key" x="14" y="24">UNVERIFIED   /   1.3</text>
               <text class="wf-name" x="14" y="50">Obsidian</text>
               <text x="14" y="76">Note index tested</text><text x="14" y="97">Desktop check open</text>
             </g>
@@ -693,11 +740,11 @@
             <g class="wf-off" transform="translate(968 0)">
               <rect width="208" height="114" rx="11"/>
               <text class="wf-key" x="14" y="24">OFF   /   OPTIONAL</text>
-              <text class="wf-name" x="14" y="50">OmniRoute</text>
-              <text x="14" y="76">Development only</text><text x="14" y="97">No provider selected</text>
+              <text class="wf-name" x="14" y="50">Hosted AI</text>
+              <text x="14" y="76">Separate API approval</text><text x="14" y="97">No provider selected</text>
             </g>
           </g>
-          <text x="24" y="555" class="wf-section">3   Still to build</text>
+          <text x="24" y="555" class="wf-section">D   Still to build</text>
           <text x="1176" y="555" text-anchor="end">The original goal: predict before the outcome, then learn from settled results.</text>
           <g transform="translate(0 572)">
             <g class="wf-gap" transform="translate(24 0)">
@@ -736,24 +783,34 @@
             </g>
           </g>
           <rect y="685" width="1200" height="161" fill="#edf2fa"/>
-          <text x="24" y="714" class="wf-section">4   One repository, three branch names</text>
-          <text x="1176" y="714" text-anchor="end">Both inputs are already in the preview. Nothing flows back to main automatically.</text>
-          <rect x="24" y="730" width="472" height="42" rx="9" fill="white" stroke="#9bb5ce"/>
-          <text x="39" y="757">main  ·  6b4f643  ·  D1 offline baseline</text>
-          <rect x="24" y="783" width="472" height="42" rx="9" fill="white" stroke="#9bb5ce"/>
-          <text x="39" y="810">fix/d3-review-startup  ·  a17f230  ·  P1–P3 fixes</text>
-          <path class="wf-line" d="M498 751H540Q552 751 552 763V778H594"/>
-          <path class="wf-line" d="M498 804H540Q552 804 552 792V778H594"/>
-          <rect x="599" y="730" width="577" height="95" rx="11" fill="#10283d"/>
-          <text x="619" y="758" style="fill:#93ead2;font-size:14px;font-weight:bold">CONTINUE HERE   /   COMBINED AT b499874</text>
-          <text x="619" y="788" style="fill:white;font-size:22px;font-weight:bold">wip/d2-d3-tools</text>
-          <text x="619" y="812" class="wf-sub">Use this preview for the remaining checks before a release.</text>
+          <text x="24" y="714" class="wf-section">E   One repository, two maintained branches</text>
+          <text x="1176" y="714" text-anchor="end">The P1–P3 fixes are already in the preview. No second merge needed.</text>
+          <rect x="24" y="730" width="530" height="95" rx="11" fill="white" stroke="#9bb5ce"/>
+          <text x="44" y="758" class="wf-key">KEEP AS BASELINE</text>
+          <text x="44" y="788" class="wf-name">main</text>
+          <text x="44" y="812">D1 offline ledger and dated retrieval. No tools overlay.</text>
+          <path class="wf-line" d="M558 777h82"/>
+          <rect x="646" y="730" width="530" height="95" rx="11" fill="#10283d"/>
+          <text x="666" y="758" style="fill:#93ead2;font-size:14px;font-weight:bold">CONTINUE HERE</text>
+          <text x="666" y="788" style="fill:white;font-size:22px;font-weight:bold">wip/d2-d3-tools</text>
+          <text x="666" y="812" class="wf-sub">Includes the baseline. Verify the preview before release.</text>
+          </g>
         </svg>
       </div>
       <p class="notice"><strong>Tested does not mean running.</strong> The isolated preview services were stopped after verification. Only the D1 database was last reported running; the later Docker status check was blocked. This page never contacts your PC, GitHub or a broker to refresh its figures.</p>
       <div class="card stack">
+        <div class="bar"><h2 id="account-title" tabindex="-1">1. Who signs in, and where?</h2><a href="../DEPLOYMENT.md#gateway-check-51">First task for Copilot &rarr;</a></div>
+        <p>One project Google account can be your sign-in where it is offered and approved. It cannot automatically log you into every tool or pay for model calls. Keep sign-ins private and use MFA. Do not give a coding assistant your email password or session.</p>
+        <div class="grid compact">
+          <div class="card"><span class="badge amber">Local test first</span><h3>OmniRoute · 20128</h3><p>Verify the local page with no providers or saved account data. Stop it. This proves neither model access nor available credit.</p></div>
+          <div class="card"><span class="badge purple">Owner only</span><h3>GitHub and model APIs</h3><p>Copilot uses an entitled GitHub account. A future provider needs its own approved project, API permission and budget. Use Google sign-in only if supported.</p></div>
+          <div class="card"><span class="badge">Local access</span><h3>Paper services</h3><p>Node-RED and Grafana each use a local operator login. FastAPI and PostgreSQL use separate service credentials. No Google login or AI credits are needed for the fictional run.</p></div>
+        </div>
+        <p class="small">Streamlit and MLflow have no Google sign-in configured here. Obsidian can open a local note without sync. A broker account is separate and not needed. <a href="../DEPLOYMENT.md#account-map">Account checklist</a> &middot; <a href="#connections">Preview model routes</a></p>
+      </div>
+      <div class="card stack">
         <div class="bar">
-          <h2 id="manual-title" tabindex="-1">1. Trace one manual trade</h2>
+          <h2 id="manual-title" tabindex="-1">2. Trace one manual trade</h2>
           <div class="options" id="manual-actions" role="group" aria-label="Explore a recorded workflow action"></div>
         </div>
         <div id="manual-result" class="junction" role="status"></div>
@@ -763,7 +820,7 @@
       </div>
       <div class="card stack">
         <div class="bar">
-          <h2 id="progress-title" tabindex="-1">2. How much is ready?</h2>
+          <h2 id="progress-title" tabindex="-1">3. How much is ready?</h2>
           <strong id="checks-total"></strong>
         </div>
         <div class="progress-strip" id="checks-strip" aria-hidden="true"></div>
@@ -775,24 +832,24 @@
         <p class="small">The preview checkpoint reported 22 tests passed and one optional macro test skipped. <a href="current-implementation-status.md">Read the status snapshot</a> &middot; <a href="../openspec/changes/full-local-tool-stack/tasks.md">Read the acceptance checklist</a></p>
       </div>
       <div class="card stack">
-        <h2 id="branches-title" tabindex="-1">3. Why not combine all the branches?</h2>
-        <p><strong>The code is already combined in the preview.</strong> A branch is a name for a line of Git history, not a new installation, database or workspace. The two arrows at the bottom of the diagram show which changes the preview includes.</p>
-        <div class="grid compact">
+        <h2 id="branches-title" tabindex="-1">4. Why keep two branches?</h2>
+        <p><strong>The preview already includes all the fixes.</strong> Commit <code>a17f230</code> remains in its history. Retiring the temporary fix branch does not remove code or stop a service.</p>
+        <div class="grid two compact">
           <div class="card"><span class="badge">Baseline</span><h3 class="path">main</h3><p>Default branch, not a separate “master”. Keep the working D1 ledger available while the optional tools are tested.</p></div>
-          <div class="card"><span class="badge grey">Already included</span><h3 class="path">fix/d3-review-startup</h3><p>Isolated the Streamlit, API and Node-RED repairs. Its last commit is already in the preview. No second merge or fresh checkout is needed for these fixes.</p></div>
           <div class="card"><span class="badge blue">Continue here</span><h3 class="path">wip/d2-d3-tools</h3><p>Includes main and the fix. The reverse merge has not happened. Review the remaining checks and agree on release scope before proposing a merge into main.</p></div>
         </div>
         <p class="small">A Git merge combines files, not running services or Docker volumes. Do not merge or delete a branch just to make a service start. On the deployment PC, verify which remote points to GitHub before updating: that PC reported <code>github</code> for GitHub and <code>origin</code> for a local copy.</p>
       </div>
       <div class="card stack">
-        <h2 id="next-title" tabindex="-1">4. What to do next, in order</h2>
+        <h2 id="next-title" tabindex="-1">5. What to do next, in order</h2>
         <ol>
-          <li><strong>Now &middot; 1.3:</strong> verify native Obsidian can open the project’s fictional <a href="../vault/Example.md">example note</a> without plugins or an account. Report a missing app or permission. Do not mount a personal vault.</li>
+          <li><strong>Now &middot; 5.1:</strong> test OmniRoute alone, stop it, review account needs and verify the worker independently. <a href="../DEPLOYMENT.md#gateway-check-51">Return the report and stop.</a></li>
+          <li><strong>Next &middot; 5.2, then 1.3:</strong> document separate access requirements without connecting any account. Check native Obsidian with the fictional <a href="../vault/Example.md">example note</a>. Do not mount a personal vault.</li>
           <li><strong>Then &middot; 4.1–4.3:</strong> save and reload one fictional MLflow experiment, link the actual evidence IDs to each run, then verify Prometheus and Grafana. Test one group at a time.</li>
-          <li><strong>Finish the preview &middot; 5 and 6:</strong> keep OmniRoute independent and providers off. Verify resource use, restart, backups and safe shutdown under an approved test plan. Review results before merging.</li>
+          <li><strong>Finish the preview &middot; 6.1–6.3:</strong> verify resource use, restart, backups and safe shutdown under an approved test plan. Review results before merging.</li>
           <li><strong>Return to the research goal &middot; D2:</strong> test fictional price history, a strict 09:00 IST cutoff, a baseline forecast and later scoring. Keep any recurring timer or forward feed off until the forecast, risk and permissions checks pass. Real orders are out of scope.</li>
         </ol>
-        <p class="notice">The checklist introduction still names the earlier P1 repair. The <a href="current-implementation-status.md">latest handoff</a> records that work and recommends 1.3. Do not repeat P1–P3; task 4.2 stays open only for its missing evidence link.</p>
+        <p class="notice">The <a href="current-implementation-status.md">handoff</a> records P1–P3. Do not repeat them. Changing the order of checks does not mark a task complete.</p>
         <div class="bar"><a href="deployment-review.md">Review and acceptance tests &rarr;</a><a href="#workspace">WSL2 + Docker &rarr;</a><a href="market-data-and-paper-trading.md">Research plan &rarr;</a></div>
       </div>
     </div>
@@ -1286,7 +1343,7 @@
       <div>
         <div class="eyebrow">08 / Deployment &middot; one repository</div>
         <h1 id="workspace-title">Windows now, Linux later</h1>
-        <p>Use the current branch's <a href="../DEPLOYMENT.md">deployment handoff</a>. <a href="../DEPLOYMENT.md#verify-d1">Verify the existing D1 worker</a> or <a href="../DEPLOYMENT.md#verify-d0-only">verify D0 without editing</a>. For the D2/D3 tools preview, read the <a href="deployment-review.md">review and acceptance checks</a>. The guide never launches services.</p>
+        <p>Start with <a href="../DEPLOYMENT.md#gateway-check-51">gateway check 5.1</a> on the preview. No account creation, model calls or background schedules. <a href="../DEPLOYMENT.md#verify-d1">D1 verification</a> and <a href="../DEPLOYMENT.md#verify-d0-only">D0 guide checks</a> are separate tasks. This guide never launches services.</p>
       </div>
       <div class="row"><a class="btn" href="#workflow">Workflow status &rarr;</a>
         <a href="#connections">All tools &amp; AI connections &rarr;</a>
@@ -1693,12 +1750,12 @@
       ["3.3","Workflow controls","Start, pause and stop instructions tested."]
     ],
     open:[
+      ["5.1","First: OmniRoute isolation","Check the empty gateway, stop it and verify the worker independently."],
+      ["5.2","Credential handling","Verify the documented separation without sharing secrets."],
       ["1.3","Native Obsidian","Open the fictional note on the target desktop."],
       ["4.1","MLflow","Save an experiment and confirm it survives restart."],
       ["4.2","Streamlit","The page renders. Link evidence to the specific run."],
       ["4.3","Monitoring","Confirm real scrape data and Windows dashboard access."],
-      ["5.1","OmniRoute isolation","Prove the worker needs no gateway or provider."],
-      ["5.2","Credential handling","Verify the documented separation without sharing secrets."],
       ["6.1","Operations guide","Check startup, backup and shutdown instructions end to end."],
       ["6.2","Combined checks","Measure approved profiles and verify restart and persistence."],
       ["6.3","Release evidence","Validate OpenSpec and record versions, results and gaps."]
@@ -1722,7 +1779,7 @@
     byId("diagram-trigger").textContent = n8n ? "Schedule Trigger → HTTP" : "Inject → HTTP Request";
     byId("clock-route").textContent = n8n
       ? "n8n instead of Node-RED: Schedule Trigger → HTTP Request (POST /runs) → check status (GET /runs/{id}) → Switch on completed, waiting or failed. Reuse the same run ID. No AI Agent node is needed to run a timer."
-      : "Node-RED: Inject → HTTP Request (POST /runs) → check status (GET /runs/{id}) → Switch → Debug or alert. The worker checks the trading calendar. The dotted AI path is optional and does not start a run.";
+      : "Node-RED: manual Inject → HTTP Request (POST /runs) → check status (GET /runs/{id}) → sanitised result. Calendar scheduling is future work. OmniRoute is not part of this request.";
   }
   choices("scheduler-preview",{node:"Node-RED · recommended",n8n:"Compare n8n"},previewScheduler);
   previewScheduler("node");
@@ -2254,7 +2311,7 @@
     ["Agent control","Python functions","LangGraph adds branching and resumable agent loops, not a second scheduler.","Later if needed · inside the worker"],
     ["Model integration","No language model initially","LangChain can connect an approved model to tools. It complements LangGraph; neither is required.","Optional · inside the worker"],
     ["Agent tools","Direct functions first","MCP can expose the same dated, read-only lookup to several compatible clients. No write tools.","Optional · adapter or isolated shared service"],
-    ["Coding AI access","Native approved access","OmniRoute or LiteLLM only for multiple permitted APIs. Chat plans do not grant API access.","Optional · private development container"],
+    ["Coding AI access","Check OmniRoute first, without providers","Native Copilot access is separate. Chat plans do not grant API access. LiteLLM is an alternative.","Task 5.1 · isolated development container"],
     ["Dashboard","Streamlit for results","Read-only financial views. No scheduling or changes to the ledger.","D3 · app container, view in browser"],
     ["Operations","Prometheus + Grafana","Consider SigNoz instead if logs, metrics and traces must be investigated in one place.","D3 · monitoring containers"],
     ["AI evaluation","Retrieval metrics, then Langfuse","Phoenix is an alternative if fewer supporting services matter. Check its licence. Do not run both by default.","Optional · isolated stack when model calls begin"],
@@ -2316,7 +2373,7 @@
       ["Stable-Baselines3","Later","Open source","Train reinforcement learning policies in a Gymnasium environment.","Compare with simple strategies on unseen dates. Do not allow the learner to change rewards or bypass risk limits."]
     ],
     "Language models & AI access":[
-      ["OmniRoute","Later","Open source · MIT; providers separate","Optional self-hosted model gateway for compatible clients. Route a permitted request to one explicitly approved provider API.","Not a subscription, scheduler or model. Check the client, data rights, account entitlement and cost. If access cannot be restricted to approved destinations, leave it off."],
+      ["OmniRoute","Connect","Open source · MIT; providers separate","First setup check: verify the local gateway with no providers. It is optional for coding and never required for settlement.","Stop it before the independent worker test. Sign-in and model API permission are distinct. No account or credits are needed for the local check."],
       ["Ollama + local model","Alternative","Open-source runtime; model terms vary","Run local inference with Ollama or llama.cpp on suitable hardware.","Not selected for this PC. Use structured releases without a language model or an explicitly approved external reader."],
       ["GitHub Copilot SDK / CLI","Alternative","Plan and usage limits","Access a supported Copilot agent runtime programmatically.","An optional adapter, distinct from the manual VS Code roles. Confirm account permissions, usage allowance and provider terms."],
       ["Gemini Developer API / AI Studio","Alternative","Limited free tier on eligible models","Send allowed text to a hosted Gemini model for extraction or summarisation.","Google AI Pro and Gemini CLI access are not unlimited API access. Check project billing and data-use terms before enabling."],

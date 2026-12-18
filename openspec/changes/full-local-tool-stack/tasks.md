@@ -1,9 +1,11 @@
 # Tasks
 
-For the current WSL2 preview, follow the [review sequence](../../../docs/deployment-review.md)
-and [branch instructions](../../../DEPLOYMENT.md) before acting. Start with
-P0 and **4.2 only** when authorised. Keep a box open until all its acceptance
-checks have been observed on the target. Do not archive this change early.
+**Next: [5.1 only](../../../DEPLOYMENT.md#gateway-check-51).** The numbered
+groups describe capabilities, not execution order. After 5.1, request each
+task separately: 5.2, 1.3, 4.1, 4.2, 4.3, then 6.1–6.3. P1–P3 were already
+tested; 4.2 still needs run-specific evidence links. Follow the
+[review](../../../docs/deployment-review.md) and keep each box open until
+its acceptance checks pass. Do not archive this change early.
 
 ## 1. Python toolchain and Obsidian source
 
@@ -31,7 +33,7 @@ checks have been observed on the target. Do not archive this change early.
 
 ## 5. Development model gateway
 
-- [ ] 5.1 Add a pinned OmniRoute development profile on its own network with a loopback UI; verify it starts without provider credentials and the paper worker runs when the profile is stopped.
+- [ ] 5.1 Verify the pinned OmniRoute profile in isolation: local UI only, no provider credentials or requests. Stop it, then verify the worker runs independently, including a fictional PostgreSQL settlement and identical retry.
 - [ ] 5.2 Document adding provider credentials through local secret files only; verify no credential values are committed, logged, or included in the worker image.
 
 ## 6. Integrated local setup

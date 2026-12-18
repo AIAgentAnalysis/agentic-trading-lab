@@ -8,7 +8,24 @@ agents, connect to a broker or place orders.
 
 ## Opening this project on another PC
 
-**Start with [DEPLOYMENT.md](DEPLOYMENT.md).** On `main`, D1 is the
+**On `wip/d2-d3-tools` start with [Gateway check 5.1](DEPLOYMENT.md#gateway-check-51).**
+Use the [short Copilot prompt](DEPLOYMENT.md#start-here-on-the-preview).
+Verify the isolated local gateway with **no providers**, stop it, review
+[which tools need accounts](DEPLOYMENT.md#account-map), then check that
+the worker does not depend on it. No sign-up, purchase or live data is needed.
+
+```text
+Development (optional later): coding client <-> OmniRoute <-> approved API
+Manual paper run:             Node-RED -> FastAPI -> Python -> PostgreSQL
+Read-only review:             PostgreSQL -> Streamlit
+```
+
+Use the [workflow diagram](docs/lab-explorer.html#workflow) for the difference
+between setup order and run order. Keep two remote branches: `main` for
+the verified baseline and `wip/d2-d3-tools` for the next checks. The P1–P3
+repairs are already in the preview. No additional checkout is needed for 5.1.
+
+On `main`, D1 is the
 implemented offline baseline: a one-shot Python worker and a private
 PostgreSQL/pgvector service in [Compose](compose.yaml). The current
 checkout is the authority for available files. Do not follow an old
@@ -22,7 +39,7 @@ Compare Node-RED with n8n, trace a coding request through optional OmniRoute,
 and select any tool to see its role. The [Windows one-pager](docs/windows-pc.html)
 is a smaller host view, not the complete architecture.
 
-**For GitHub Copilot or Codex on the target PC:**
+**Other tasks, only when separately requested:**
 Send the full commit ID and choose **one** prompt:
 
 - [Verify D1](DEPLOYMENT.md#verify-d1) for an isolated ledger, restore and
