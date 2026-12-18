@@ -174,3 +174,20 @@ indexes only approved notes, not everything the editor can open.
 
 None of these extras are required for the example. No broker API key, real
 capital, or paid market feed is needed.
+
+## Plan implementation work with OpenSpec
+
+This workspace uses OpenSpec with project-local Codex skills. OpenSpec keeps
+active proposals and completed change records in `openspec/`; its skills live
+in `.agents/skills/`. The project config records the paper-trading, data-use,
+ledger, and model-promotion guardrails.
+
+In Codex, select `openspec-explore` to clarify an uncertain milestone or
+`openspec-propose` to draft a specific change. Review the proposal, requirements,
+design, and tasks under `openspec/changes/` before starting implementation with
+`openspec-apply-change`. When the implementation is complete, use
+`openspec-sync-specs` and `openspec-archive-change` to update the durable specs
+and retain the change history. Restart Codex if the new skills do not appear.
+
+Start with one bounded milestone at a time. OpenSpec is a planning and review
+workflow; the paper-trading runtime does not depend on it.
